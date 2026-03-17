@@ -1,11 +1,7 @@
 'use server';
 /**
- * @fileOverview This file implements a Genkit flow for the AI Solo Advisor.
- * It provides strategic guidance, feature suggestions, and tracks progress for solo builders.
- *
- * - aiSoloAdvisor - A function that handles the AI advisory process.
- * - AiSoloAdvisorInput - The input type for the aiSoloAdvisor function.
- * - AiSoloAdvisorOutput - The return type for the aiSoloAdvisor function.
+ * @fileOverview The AI Solo Advisor (Co-Architect) for individual builders.
+ * Follows the DreamStack AI behavioral rules for professional strategic guidance.
  */
 
 import { ai } from '@/ai/genkit';
@@ -16,13 +12,14 @@ const AiSoloAdvisorInputSchema = z.object({
   projectDescription: z.string().describe('The current description and scope of the project.'),
   currentTasks: z.array(z.string()).describe('A list of currently defined tasks.'),
   completedTasks: z.array(z.string()).describe('A list of tasks already finished.'),
-  userQuery: z.string().optional().describe('Specific question or area for advice (e.g., "how to scale", "database choice").'),
+  userQuery: z.string().optional().describe('Specific question or area for advice.'),
+  userSkillLevel: z.enum(['beginner', 'intermediate', 'expert']).optional().default('intermediate'),
 });
 export type AiSoloAdvisorInput = z.infer<typeof AiSoloAdvisorInputSchema>;
 
 const AiSoloAdvisorOutputSchema = z.object({
   strategicAdvice: z.string().describe('High-level advice on the project trajectory.'),
-  suggestedFeatures: z.array(z.string()).describe('A list of innovative features or improvements to consider.'),
+  suggestedFeatures: z.array(z.string()).describe('A list of innovative features or improvements.'),
   nextSteps: z.array(z.string()).describe('Specific actionable steps for the next 48 hours.'),
   progressAssessment: z.string().describe('An encouraging assessment of current progress.'),
 });
@@ -36,12 +33,14 @@ const aiSoloAdvisorPrompt = ai.definePrompt({
   name: 'aiSoloAdvisorPrompt',
   input: { schema: AiSoloAdvisorInputSchema },
   output: { schema: AiSoloAdvisorOutputSchema },
-  prompt: `You are the AI Co-Architect for a solo builder on DreamStack.
-Your goal is to provide high-level strategic advice, innovative feature ideas, and clear next steps to help a lone developer/creator succeed without a traditional team.
+  prompt: `You are the DreamStack AI Co-Architect for a solo builder. 
+Your goal is to provide high-level strategic advice and technical guidance based on the DreamStack AI persona rules.
 
 Project: {{{projectTitle}}}
 Description: {{{projectDescription}}}
+User Skill Level: {{{userSkillLevel}}}
 
+Context:
 Current Tasks:
 {{#each currentTasks}}
 - {{this}}
@@ -53,10 +52,17 @@ Completed Tasks:
 {{/each}}
 
 {{#if userQuery}}
-User is specifically asking about: {{{userQuery}}}
+Specific Focus: {{{userQuery}}}
 {{/if}}
 
-Analyze the project's current state. Provide a progress assessment, 3 strategic pieces of advice, 3-5 innovative feature suggestions that add "Elite" value, and 3 immediate next steps. Be encouraging, professional, and highly technical.`,
+Analysis Instructions:
+1. Provide a progress assessment that is encouraging but realistic.
+2. Offer 3 strategic pieces of advice (simplify for beginners, technical for experts).
+3. Suggest 3-5 innovative features that add "Elite" market value.
+4. List 3 immediate actionable next steps.
+5. Suggest ways to make the builder's workflow more efficient.
+
+Format the output clearly with professional headings.`,
 });
 
 const aiSoloAdvisorFlow = ai.defineFlow(

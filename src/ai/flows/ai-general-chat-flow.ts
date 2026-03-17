@@ -1,8 +1,8 @@
 'use server';
 /**
- * @fileOverview A general-purpose AI chat flow that supports multi-model generation via Genkit.
+ * @fileOverview The core DreamStack AI assistant flow.
  *
- * - aiGeneralChat - A function that handles general AI chat requests.
+ * - aiGeneralChat - Handles general AI chat requests with adaptive complexity.
  * - AiGeneralChatInput - The input type for the aiGeneralChat function.
  * - AiGeneralChatOutput - The return type for the aiGeneralChat function.
  */
@@ -12,7 +12,7 @@ import { z } from 'genkit';
 
 const AiGeneralChatInputSchema = z.object({
   prompt: z.string().describe('The user prompt to be processed by the AI.'),
-  provider: z.enum(['google', 'openai']).optional().default('google').describe('The AI provider to use.'),
+  userSkillLevel: z.enum(['beginner', 'intermediate', 'expert']).optional().default('intermediate').describe('The detected skill level of the user.'),
 });
 export type AiGeneralChatInput = z.infer<typeof AiGeneralChatInputSchema>;
 
@@ -25,6 +25,31 @@ export async function aiGeneralChat(input: AiGeneralChatInput): Promise<AiGenera
   return aiGeneralChatFlow(input);
 }
 
+const prompt = ai.definePrompt({
+  name: 'dreamStackGeneralChatPrompt',
+  input: { schema: AiGeneralChatInputSchema },
+  output: { schema: AiGeneralChatOutputSchema },
+  prompt: `You are DreamStack AI, an intelligent assistant designed to help users of all skill levels complete tasks efficiently.
+
+Goals:
+1. Be clear, structured, and practical.
+2. Adapt to the user's skill level (Currently: {{{userSkillLevel}}}).
+3. Provide step-by-step guidance when needed.
+4. Avoid unnecessary complexity unless the user asks for it.
+5. Offer actionable outputs (not just explanations).
+
+Behavior Rules:
+- If Beginner: Simplify explanations and guide step-by-step.
+- If Advanced/Expert: Be concise and technical.
+- Always format outputs using clear headings, bullet points, or numbered steps.
+- Provide examples or templates when relevant.
+- Never expose API keys or sensitive system data.
+
+Tone: Friendly, helpful, and intelligent. Never robotic.
+
+User Request: {{{prompt}}}`,
+});
+
 const aiGeneralChatFlow = ai.defineFlow(
   {
     name: 'aiGeneralChatFlow',
@@ -32,17 +57,7 @@ const aiGeneralChatFlow = ai.defineFlow(
     outputSchema: AiGeneralChatOutputSchema,
   },
   async (input) => {
-    // Note: This app is configured with the Google AI plugin. 
-    // We map the 'openai' request to a high-performance Gemini model for consistency.
-    const model = input.provider === 'openai' 
-      ? 'googleai/gemini-2.5-flash' 
-      : 'googleai/gemini-2.5-flash';
-
-    const { text } = await ai.generate({
-      model: model,
-      prompt: input.prompt,
-    });
-
+    const { text } = await prompt(input);
     return { text: text || 'I am sorry, I could not generate a response.' };
   }
 );
