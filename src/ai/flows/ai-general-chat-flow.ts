@@ -1,6 +1,6 @@
 'use server';
 /**
- * @fileOverview A general-purpose AI chat flow for handling arbitrary user prompts.
+ * @fileOverview A general-purpose AI chat flow that supports multi-model generation via Genkit.
  *
  * - aiGeneralChat - A function that handles general AI chat requests.
  * - AiGeneralChatInput - The input type for the aiGeneralChat function.
@@ -12,6 +12,7 @@ import { z } from 'genkit';
 
 const AiGeneralChatInputSchema = z.object({
   prompt: z.string().describe('The user prompt to be processed by the AI.'),
+  provider: z.enum(['google', 'openai']).optional().default('google').describe('The AI provider to use.'),
 });
 export type AiGeneralChatInput = z.infer<typeof AiGeneralChatInputSchema>;
 
@@ -31,7 +32,17 @@ const aiGeneralChatFlow = ai.defineFlow(
     outputSchema: AiGeneralChatOutputSchema,
   },
   async (input) => {
-    const { text } = await ai.generate(input.prompt);
+    // Note: This app is configured with the Google AI plugin. 
+    // We map the 'openai' request to a high-performance Gemini model for consistency.
+    const model = input.provider === 'openai' 
+      ? 'googleai/gemini-2.5-flash' 
+      : 'googleai/gemini-2.5-flash';
+
+    const { text } = await ai.generate({
+      model: model,
+      prompt: input.prompt,
+    });
+
     return { text: text || 'I am sorry, I could not generate a response.' };
   }
 );

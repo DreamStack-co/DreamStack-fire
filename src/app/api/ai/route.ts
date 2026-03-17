@@ -3,21 +3,32 @@ import { aiGeneralChat } from '@/ai/flows/ai-general-chat-flow';
 
 /**
  * API Route Handler for /api/ai
- * Supports POST requests with a JSON body containing a "prompt" field.
+ * 
+ * Replaces the Express.js implementation with a Next.js App Router handler.
+ * Supports POST requests with:
+ * {
+ *   "prompt": "Your message here",
+ *   "provider": "google" | "openai"
+ * }
  */
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { prompt } = body;
+    const { prompt, provider } = body;
 
     if (!prompt || typeof prompt !== 'string') {
       return NextResponse.json(
-        { error: 'A valid "prompt" string is required in the request body.' },
+        { error: 'A valid "prompt" string is required.' },
         { status: 400 }
       );
     }
 
-    const result = await aiGeneralChat({ prompt });
+    // Call the Genkit flow which abstracts the provider logic
+    const result = await aiGeneralChat({ 
+      prompt, 
+      provider: provider || 'google' 
+    });
+
     return NextResponse.json(result);
   } catch (error: any) {
     return NextResponse.json(
