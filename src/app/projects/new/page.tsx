@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect, Suspense } from 'react';
@@ -37,7 +36,7 @@ function NewProjectForm() {
 
   const handleLaunch = async () => {
     if (!goal || !desc) {
-      toast({ variant: "destructive", title: "Missing fields", description: "Please fill in the goal and description." });
+      toast({ variant: "destructive", title: "Missing fields", description: "Please fill in the mission and vision." });
       return;
     }
 
@@ -48,7 +47,6 @@ function NewProjectForm() {
 
     setLoading(true);
     try {
-      // 1. Generate the plan using AI
       const breakdown = await aiProjectTaskBreakdown({
         projectGoal: goal,
         projectDescription: desc,
@@ -56,11 +54,11 @@ function NewProjectForm() {
         durationWeeks: duration
       });
 
-      // 2. Save project to Firestore
+      // Synchronized with backend.json: use 'creatorId'
       const projectRef = await addDoc(collection(firestore, 'projects'), {
         title: goal,
         description: desc,
-        creatorStudentId: user.uid,
+        creatorId: user.uid,
         status: 'Idea',
         progressPercentage: 0,
         projectType,
@@ -71,14 +69,13 @@ function NewProjectForm() {
         updatedAt: serverTimestamp(),
       });
 
-      // 3. Save generated tasks to subcollection
       const tasksCol = collection(firestore, 'projects', projectRef.id, 'tasks');
       for (const task of breakdown.projectPlan.tasks) {
         await addDoc(tasksCol, {
+          projectId: projectRef.id,
           title: task.name,
           description: task.description,
           status: 'ToDo',
-          priority: 'Medium',
           assignedRole: task.assignedRole,
           projectMembers: {
             [user.uid]: 'owner'
@@ -91,12 +88,10 @@ function NewProjectForm() {
       toast({ title: projectType === 'solo' ? "Solo Venture Initialized!" : "Dream Launched!", description: "AI has successfully generated your project roadmap." });
       router.push(`/workspace/${projectRef.id}`);
     } catch (e: any) {
-      console.error(e);
-      const permissionError = new FirestorePermissionError({
+      errorEmitter.emit('permission-error', new FirestorePermissionError({
         path: 'projects',
         operation: 'create',
-      });
-      errorEmitter.emit('permission-error', permissionError);
+      }));
       toast({ variant: "destructive", title: "Error", description: "Failed to generate project plan. Try again." });
     } finally {
       setLoading(false);
@@ -104,103 +99,89 @@ function NewProjectForm() {
   };
 
   return (
-    <Card className="shadow-2xl border-none">
-      <CardHeader className="text-center pb-8 border-b">
-        <div className="mx-auto bg-primary/10 w-16 h-16 rounded-2xl flex items-center justify-center mb-4">
-          <Rocket className="h-8 w-8 text-primary" />
+    <Card className="shadow-2xl border-none rounded-[3rem] overflow-hidden">
+      <CardHeader className="text-center pb-8 border-b p-10">
+        <div className="mx-auto bg-primary/10 w-20 h-20 rounded-[2rem] flex items-center justify-center mb-6">
+          <Rocket className="h-10 w-10 text-primary" />
         </div>
-        <CardTitle className="text-3xl font-black">Launch Your Venture</CardTitle>
-        <CardDescription className="text-lg font-medium">
+        <CardTitle className="text-4xl font-black">Launch Your Venture</CardTitle>
+        <CardDescription className="text-lg font-bold text-muted-foreground mt-2">
           Define your vision. AI handles the architecture.
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-8 pt-8">
-        <div className="grid grid-cols-2 gap-4">
+      <CardContent className="space-y-10 p-10 pt-12">
+        <div className="grid grid-cols-2 gap-6">
           <button 
             type="button"
             onClick={() => setProjectType('solo')}
-            className={`p-4 rounded-2xl border-2 transition-all flex flex-col items-center gap-2 ${projectType === 'solo' ? 'border-primary bg-primary/5' : 'border-muted hover:border-primary/20'}`}
+            className={`p-6 rounded-[2rem] border-4 transition-all flex flex-col items-center gap-3 ${projectType === 'solo' ? 'border-primary bg-primary/5' : 'border-muted hover:border-primary/20'}`}
           >
-            <User className={`h-6 w-6 ${projectType === 'solo' ? 'text-primary' : 'text-muted-foreground'}`} />
-            <span className="font-bold text-sm">Solo Mode</span>
-            <p className="text-[10px] text-muted-foreground">AI Co-Architect</p>
+            <User className={`h-8 w-8 ${projectType === 'solo' ? 'text-primary' : 'text-muted-foreground'}`} />
+            <span className="font-black text-sm">Solo Mode</span>
+            <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest">AI Co-Architect</p>
           </button>
           <button 
             type="button"
             onClick={() => setProjectType('collaborative')}
-            className={`p-4 rounded-2xl border-2 transition-all flex flex-col items-center gap-2 ${projectType === 'collaborative' ? 'border-primary bg-primary/5' : 'border-muted hover:border-primary/20'}`}
+            className={`p-6 rounded-[2rem] border-4 transition-all flex flex-col items-center gap-3 ${projectType === 'collaborative' ? 'border-primary bg-primary/5' : 'border-muted hover:border-primary/20'}`}
           >
-            <Users className={`h-6 w-6 ${projectType === 'collaborative' ? 'text-primary' : 'text-muted-foreground'}`} />
-            <span className="font-bold text-sm">Team Mode</span>
-            <p className="text-[10px] text-muted-foreground">Elite Collaboration</p>
+            <Users className={`h-8 w-8 ${projectType === 'collaborative' ? 'text-primary' : 'text-muted-foreground'}`} />
+            <span className="font-black text-sm">Team Mode</span>
+            <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest">Elite Squad</p>
           </button>
         </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="goal" className="font-bold">Project Mission</Label>
+        <div className="space-y-3">
+          <Label htmlFor="goal" className="font-black text-xs uppercase tracking-[0.2em] text-muted-foreground">Project Mission</Label>
           <Input 
             id="goal" 
-            placeholder="e.g. Build a mental health app for Gen Z" 
-            className="h-14 rounded-xl border-2 font-medium" 
+            placeholder="e.g. Build a high-performance RAG pipeline" 
+            className="h-16 rounded-2xl border-2 font-bold text-lg focus-visible:ring-primary/20" 
             value={goal}
             onChange={(e) => setGoal(e.target.value)}
           />
         </div>
         
-        <div className="space-y-2">
-          <Label htmlFor="desc" className="font-bold">Vision & Scope</Label>
+        <div className="space-y-3">
+          <Label htmlFor="desc" className="font-black text-xs uppercase tracking-[0.2em] text-muted-foreground">Vision & Scope</Label>
           <Textarea 
             id="desc" 
             placeholder="Describe your vision, core features, and intended impact..." 
-            className="min-h-[120px] rounded-xl border-2 font-medium"
+            className="min-h-[160px] rounded-[2rem] border-2 font-bold text-lg p-6 focus-visible:ring-primary/20"
             value={desc}
             onChange={(e) => setDesc(e.target.value)}
           />
         </div>
         
-        {projectType === 'collaborative' && (
-          <div className="space-y-4">
-            <Label className="font-bold">Squad Roles Needed</Label>
-            <div className="flex flex-wrap gap-2 mb-2">
-              {roles.map((role, i) => (
-                <Badge key={i} variant="secondary" className="px-3 py-1 gap-1 font-bold">
-                  {role}
-                </Badge>
-              ))}
-              <Badge 
-                variant="outline" 
-                className="px-3 py-1 border-dashed cursor-pointer hover:bg-muted"
-                onClick={() => setRoles([...roles, "New Role"])}
-              >
-                <Plus className="h-3 w-3 mr-1" /> Add Role
-              </Badge>
-            </div>
+        <div className="flex items-end gap-6">
+          <div className="space-y-3 flex-1">
+            <Label htmlFor="duration" className="font-black text-xs uppercase tracking-[0.2em] text-muted-foreground">Estimated Timeframe (Weeks)</Label>
+            <Input 
+              id="duration" 
+              type="number" 
+              value={duration} 
+              onChange={(e) => setDuration(parseInt(e.target.value))}
+              className="h-16 rounded-2xl border-2 font-black text-lg text-center" 
+            />
           </div>
-        )}
-
-        <div className="space-y-2">
-          <Label htmlFor="duration" className="font-bold">Estimated Timeframe (Weeks)</Label>
-          <Input 
-            id="duration" 
-            type="number" 
-            value={duration} 
-            onChange={(e) => setDuration(parseInt(e.target.value))}
-            className="h-12 w-24 rounded-xl border-2" 
-          />
+          <div className="flex-1">
+            <Button variant="outline" className="h-16 w-full rounded-2xl border-2 font-black border-dashed">
+              Save as Blueprint
+            </Button>
+          </div>
         </div>
       </CardContent>
-      <CardFooter className="bg-muted/30 p-8 flex justify-between rounded-b-lg">
-        <Button variant="ghost" className="font-bold">Save Draft</Button>
+      <CardFooter className="bg-muted/30 p-10 flex justify-center">
         <Button 
           size="lg" 
-          className="px-10 rounded-full font-black shadow-xl shadow-primary/30 h-14"
+          className="w-full h-20 rounded-[2rem] font-black text-xl shadow-[0_20px_50px_-10px_rgba(var(--primary),0.4)]"
           onClick={handleLaunch}
           disabled={loading}
         >
           {loading ? (
-            <><Loader2 className="h-5 w-5 animate-spin mr-2" /> Architecting...</>
+            <><Loader2 className="h-6 w-6 animate-spin mr-3" /> Architecting Command Hub...</>
           ) : (
-            projectType === 'solo' ? "Initialize Solo Command" : "Launch Team Venture"
+            "Launch Venture"
           )}
         </Button>
       </CardFooter>
@@ -210,12 +191,12 @@ function NewProjectForm() {
 
 export default function NewProject() {
   return (
-    <div className="min-h-screen bg-secondary/30 py-12">
+    <div className="min-h-screen bg-secondary/20 py-12 md:py-20">
       <div className="container max-w-2xl px-4">
-        <Link href="/dashboard" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary mb-8 transition-colors">
-          <ArrowLeft className="h-4 w-4" /> Back to Dashboard
+        <Link href="/dashboard" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary mb-10 transition-colors font-black uppercase tracking-widest">
+          <ArrowLeft className="h-4 w-4" /> Back to command
         </Link>
-        <Suspense fallback={<div className="flex justify-center p-20"><Loader2 className="h-10 w-10 animate-spin text-primary" /></div>}>
+        <Suspense fallback={<div className="flex justify-center p-40"><Loader2 className="h-12 w-12 animate-spin text-primary" /></div>}>
           <NewProjectForm />
         </Suspense>
       </div>
