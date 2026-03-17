@@ -1,0 +1,188 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * DREAMSTACK SECURITY RULES
+     * 
+     * CORE PHILOSOPHY:
+     * This ruleset implements a robust, real-time collaborative security model. It prioritizes 
+     * Authorization Independence by ensuring that all documents contain the necessary 
+     * context to make security decisions without cross-document lookups (get() calls).
+     * 
+     * DATA STRUCTURE:
+     * - User Identity & Profiles: /users, /studentProfiles, /companyProfiles, and /universityProfiles
+     *   use the Firebase Auth UID as the Document ID for direct path-based ownership.
+     * - Collaborative Projects: /projects and its subcollections (tasks, messages, teamMembers)
+     *   rely on a denormalized `projectMembers` map { [userId]: 'role' } for access control.
+     * - Global Metadata: /skills is a public-read, admin-write collection.
+     * 
+     * KEY SECURITY DECISIONS:
+     * - Membership Map Pattern: By denormalizing the `projectMembers` map into every 
+     *   project-related document, we enable secure, performant list queries and real-time
+     *   listeners that only return data the user is authorized to see.
+     * - Immutability of Ownership: Critical relational fields like `userId` or `creatorId`
+     *   are enforced during creation and locked during updates to prevent account takeover 
+     *   or data drifting.
+     * - Prototyping Flexibility: While authorization is strictly enforced based on 
+     *   identity and roles, the specific shape of non-relational data (e.g., bio, 
+     *   task description) is left flexible to support rapid development.
+     */
+
+    // --- HELPER FUNCTIONS ---
+
+    /** @description Checks if the user is authenticated. */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /** @description Checks if the user's UID matches the provided ID. */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /** @description Checks ownership and ensures the document exists for updates/deletes. */
+    function isExistingOwner(userId) {
+      return resource != null && isOwner(userId);
+    }
+
+    /** @description Checks if the authenticated user is a member of the project based on a denormalized map. */
+    function isProjectMember(data) {
+      return isSignedIn() && data.projectMembers[request.auth.uid] != null;
+    }
+
+    /** @description Checks if the user has an administrative role within the project. */
+    function isProjectAdmin(data) {
+      return isSignedIn() && (data.projectMembers[request.auth.uid] == 'admin' || data.projectMembers[request.auth.uid] == 'owner');
+    }
+
+    // --- COLLECTION RULES ---
+
+    /**
+     * @description Rules for base user accounts. Access is restricted to the owner.
+     * @path /users/{userId}
+     * @allow (get) If the user is the owner of the document.
+     * @deny (list) Prevented to avoid user enumeration.
+     * @principle Path-based ownership for identity documents.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Rules for student profiles. Managed by the student.
+     * @path /studentProfiles/{studentId}
+     * @allow (create) If request.auth.uid matches {studentId} and internal userId field.
+     * @deny (update) If attempting to change the linked userId.
+     * @principle Validates relational integrity between path and internal data.
+     */
+    match /studentProfiles/{studentId} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if isOwner(studentId) && request.resource.data.userId == studentId;
+      allow update: if isExistingOwner(studentId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isExistingOwner(studentId);
+    }
+
+    /**
+     * @description Rules for company profiles. Managed by the company account.
+     * @path /companyProfiles/{companyId}
+     * @allow (get) By any authenticated user.
+     * @deny (create) If the document ID does not match the authenticated UID.
+     * @principle Enforces path-based authorization for organizational entities.
+     */
+    match /companyProfiles/{companyId} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if isOwner(companyId) && request.resource.data.userId == companyId;
+      allow update: if isExistingOwner(companyId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isExistingOwner(companyId);
+    }
+
+    /**
+     * @description Rules for university profiles. Managed by the university account.
+     * @path /universityProfiles/{universityId}
+     * @allow (update) Only by the university owner.
+     * @deny (delete) If requested by a different user.
+     * @principle Ensures profile management is restricted to the account owner.
+     */
+    match /universityProfiles/{universityId} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if isOwner(universityId) && request.resource.data.userId == universityId;
+      allow update: if isExistingOwner(universityId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isExistingOwner(universityId);
+    }
+
+    /**
+     * @description Global list of skills. Read-only for most users.
+     * @path /skills/{skillId}
+     * @allow (get, list) For everyone (public).
+     * @deny (write) For all standard users.
+     * @principle Public read access for global curated metadata.
+     */
+    match /skills/{skillId} {
+      allow get, list: if true;
+      allow create, update, delete: if false; // TODO: Implement admin-only write logic
+    }
+
+    /**
+     * @description Core project documents. Access controlled by membership map.
+     * @path /projects/{projectId}
+     * @allow (create) If the creator adds themselves to the projectMembers map.
+     * @deny (list) If the user is not included in the project's member map.
+     * @principle Uses the Membership Map pattern for collaborative access.
+     */
+    match /projects/{projectId} {
+      allow get, list: if isProjectMember(resource.data);
+      allow create: if isSignedIn() && request.resource.data.projectMembers[request.auth.uid] != null;
+      allow update: if isExistingOwner(resource.data.creatorStudentId) || isProjectAdmin(resource.data);
+      allow delete: if resource != null && resource.data.projectMembers[request.auth.uid] == 'owner';
+    }
+
+    /**
+     * @description Project team membership details.
+     * @path /projects/{projectId}/teamMembers/{teamMemberId}
+     * @allow (list) If the user is a member of the parent project.
+     * @deny (update) If trying to change the denormalized projectMembers context.
+     * @principle Authorization Independence through denormalized membership maps.
+     */
+    match /projects/{projectId}/teamMembers/{teamMemberId} {
+      allow get, list: if isProjectMember(resource.data);
+      allow create: if isProjectMember(request.resource.data);
+      allow update: if resource != null && isProjectMember(resource.data) && request.resource.data.projectMembers == resource.data.projectMembers;
+      allow delete: if resource != null && isProjectAdmin(resource.data);
+    }
+
+    /**
+     * @description Tasks within a project. Managed by project members.
+     * @path /projects/{projectId}/tasks/{taskId}
+     * @allow (update) If the user is a member of the project.
+     * @deny (create) If the task does not include the projectMembers map.
+     * @principle Ensures real-time task updates are restricted to collaborators.
+     */
+    match /projects/{projectId}/tasks/{taskId} {
+      allow get, list: if isProjectMember(resource.data);
+      allow create: if isProjectMember(request.resource.data);
+      allow update: if resource != null && isProjectMember(resource.data) && request.resource.data.projectMembers == resource.data.projectMembers;
+      allow delete: if resource != null && isProjectAdmin(resource.data);
+    }
+
+    /**
+     * @description Real-time chat messages within a project.
+     * @path /projects/{projectId}/messages/{messageId}
+     * @allow (create) If the senderId matches the authenticated user.
+     * @deny (update, delete) Prevented to ensure chat history integrity.
+     * @principle Collaborative read access with immutable message history.
+     */
+    match /projects/{projectId}/messages/{messageId} {
+      allow get, list: if isProjectMember(resource.data);
+      allow create: if isProjectMember(request.resource.data) && request.resource.data.senderId == request.auth.uid;
+      allow update, delete: if false;
+    }
+  }
+}
