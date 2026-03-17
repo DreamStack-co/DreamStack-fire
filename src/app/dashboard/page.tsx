@@ -1,8 +1,11 @@
+
+"use client";
+
 import Link from 'next/link';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Search, Calendar, Users, Rocket, TrendingUp, Sparkles } from "lucide-react";
+import { Plus, Search, Calendar, Users, Rocket, TrendingUp, Sparkles, UserCircle } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Progress } from "@/components/ui/progress";
@@ -38,11 +41,11 @@ export default function Dashboard() {
               <Search className="h-5 w-5" />
               Discover
             </Link>
-            <Link href="/messages" className="flex items-center gap-3 px-3 py-2 text-muted-foreground hover:bg-muted rounded-lg transition-colors">
-              <Users className="h-5 w-5" />
-              Network
-            </Link>
             <Link href="/profile" className="flex items-center gap-3 px-3 py-2 text-muted-foreground hover:bg-muted rounded-lg transition-colors">
+              <UserCircle className="h-5 w-5" />
+              My Proof / Profile
+            </Link>
+            <Link href="#" className="flex items-center gap-3 px-3 py-2 text-muted-foreground hover:bg-muted rounded-lg transition-colors">
               <TrendingUp className="h-5 w-5" />
               Portfolio
             </Link>
@@ -162,16 +165,6 @@ export default function Dashboard() {
                       <p className="text-xs text-muted-foreground">EcoTrack AI • Discord</p>
                     </div>
                   </div>
-                  <div className="flex gap-4 items-start p-3 bg-muted/30 rounded-lg">
-                    <div className="bg-accent/10 p-2 rounded text-accent-foreground font-bold text-center w-12 shrink-0">
-                      <div className="text-xs">MAR</div>
-                      <div className="text-lg leading-none">14</div>
-                    </div>
-                    <div>
-                      <h4 className="text-sm font-semibold">Design Feedback</h4>
-                      <p className="text-xs text-muted-foreground">MentalHealth VR • Slack</p>
-                    </div>
-                  </div>
                 </CardContent>
               </Card>
 
@@ -184,10 +177,10 @@ export default function Dashboard() {
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <p className="text-sm opacity-90">
-                    Your skills in <strong>React</strong> and <strong>Figma</strong> are currently in high demand for Fintech projects.
+                    Your skills in <strong>React</strong> and <strong>Figma</strong> are currently in high demand.
                   </p>
-                  <Button variant="secondary" size="sm" className="w-full">
-                    See 12 Opportunities
+                  <Button variant="secondary" size="sm" asChild className="w-full">
+                    <Link href="/profile">Update My Proof</Link>
                   </Button>
                 </CardContent>
               </Card>

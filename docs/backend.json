@@ -1,0 +1,81 @@
+
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Information about a student or builder on the platform.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "bio": { "type": "string" },
+        "skills": { "type": "array", "items": { "type": "string" } },
+        "githubUrl": { "type": "string", "format": "uri" },
+        "portfolioUrl": { "type": "string", "format": "uri" },
+        "verifiedProof": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "type": { "enum": ["code", "image", "document"] },
+              "url": { "type": "string" },
+              "description": { "type": "string" },
+              "aiVerified": { "type": "boolean" },
+              "verificationNote": { "type": "string" }
+            }
+          }
+        }
+      },
+      "required": ["uid", "name", "email"]
+    },
+    "Project": {
+      "title": "Dream Project",
+      "description": "A collaborative project posted by a student.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "requiredRoles": { "type": "array", "items": { "type": "string" } },
+        "durationWeeks": { "type": "number" },
+        "status": { "enum": ["open", "in-progress", "completed"] },
+        "tasks": { "type": "array" },
+        "milestones": { "type": "array" },
+        "finalProofUrl": { "type": "string" }
+      },
+      "required": ["ownerId", "title", "description"]
+    },
+    "TeamApplication": {
+      "title": "Team Application",
+      "description": "A student's request to join a project.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "projectId": { "type": "string" },
+        "studentId": { "type": "string" },
+        "status": { "enum": ["pending", "accepted", "rejected"] },
+        "message": { "type": "string" }
+      }
+    }
+  },
+  "auth": {
+    "providers": ["google.com", "github.com", "password"]
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "User profile documents."
+    },
+    "/projects/{projectId}": {
+      "schema": "Project",
+      "description": "Project documents."
+    },
+    "/applications/{applicationId}": {
+      "schema": "TeamApplication",
+      "description": "Team application records."
+    }
+  }
+}

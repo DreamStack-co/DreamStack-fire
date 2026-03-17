@@ -1,13 +1,55 @@
+
+"use client";
+
+import { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Rocket, ArrowLeft, Plus } from "lucide-react";
+import { Rocket, ArrowLeft, Plus, Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { aiProjectTaskBreakdown } from "@/ai/flows/ai-project-task-breakdown";
+import { toast } from "@/hooks/use-toast";
 
 export default function NewProject() {
+  const router = useRouter();
+  const [loading, setLoading] = useState(false);
+  const [goal, setGoal] = useState("");
+  const [desc, setDesc] = useState("");
+  const [roles, setRoles] = useState<string[]>(["Designer", "Developer"]);
+  const [duration, setDuration] = useState(4);
+
+  const handleLaunch = async () => {
+    if (!goal || !desc) {
+      toast({ variant: "destructive", title: "Missing fields", description: "Please fill in the goal and description." });
+      return;
+    }
+
+    setLoading(true);
+    try {
+      // 1. Generate task breakdown via AI
+      const aiData = await aiProjectTaskBreakdown({
+        projectGoal: goal,
+        projectDescription: desc,
+        requiredRoles: roles,
+        durationWeeks: duration
+      });
+
+      // 2. In a real app, we would save to Firestore here:
+      // await addDoc(collection(db, 'projects'), { ...aiData, title: goal, status: 'open' });
+      
+      toast({ title: "Dream Launched!", description: "AI has successfully generated your project roadmap." });
+      router.push('/dashboard');
+    } catch (e) {
+      toast({ variant: "destructive", title: "Error", description: "Failed to generate project plan. Try again." });
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-secondary/30 py-12">
       <div className="container max-w-2xl px-4">
@@ -28,50 +70,66 @@ export default function NewProject() {
           <CardContent className="space-y-6 pt-8">
             <div className="space-y-2">
               <Label htmlFor="goal">The Goal</Label>
-              <Input id="goal" placeholder="e.g. Build a mental health app for Gen Z" className="text-lg p-6" />
+              <Input 
+                id="goal" 
+                placeholder="e.g. Build a mental health app for Gen Z" 
+                className="text-lg p-6" 
+                value={goal}
+                onChange={(e) => setGoal(e.target.value)}
+              />
             </div>
             
             <div className="space-y-2">
               <Label htmlFor="desc">Full Description</Label>
               <Textarea 
                 id="desc" 
-                placeholder="Describe your vision, scope, and what you've already started (if anything)..." 
+                placeholder="Describe your vision, scope, and what you've already started..." 
                 className="min-h-[150px] text-base"
+                value={desc}
+                onChange={(e) => setDesc(e.target.value)}
               />
             </div>
             
             <div className="space-y-4">
               <Label>Who do you need?</Label>
               <div className="flex flex-wrap gap-2 mb-2">
-                <Badge variant="secondary" className="px-3 py-1 gap-1">
-                  Designer <Plus className="h-3 w-3" />
-                </Badge>
-                <Badge variant="secondary" className="px-3 py-1 gap-1">
-                  Coder <Plus className="h-3 w-3" />
-                </Badge>
-                <Badge variant="secondary" className="px-3 py-1 gap-1">
-                  Marketer <Plus className="h-3 w-3" />
-                </Badge>
-                <Badge variant="outline" className="px-3 py-1 border-dashed cursor-pointer hover:bg-muted">
-                  + Add Custom Role
+                {roles.map((role, i) => (
+                  <Badge key={i} variant="secondary" className="px-3 py-1 gap-1">
+                    {role}
+                  </Badge>
+                ))}
+                <Badge 
+                  variant="outline" 
+                  className="px-3 py-1 border-dashed cursor-pointer hover:bg-muted"
+                  onClick={() => setRoles([...roles, "New Role"])}
+                >
+                  + Add Role
                 </Badge>
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="duration">Estimated Duration</Label>
-                <div className="flex items-center gap-2">
-                  <Input id="duration" type="number" defaultValue="4" className="w-20" />
-                  <span className="text-sm text-muted-foreground">Weeks</span>
-                </div>
+                <Label htmlFor="duration">Estimated Duration (Weeks)</Label>
+                <Input 
+                  id="duration" 
+                  type="number" 
+                  value={duration} 
+                  onChange={(e) => setDuration(parseInt(e.target.value))}
+                  className="w-20" 
+                />
               </div>
             </div>
           </CardContent>
           <CardFooter className="bg-muted/30 p-8 flex justify-between rounded-b-lg">
             <Button variant="ghost">Save Draft</Button>
-            <Button size="lg" className="px-10 rounded-full shadow-lg shadow-primary/30">
-              Launch with AI Team Assembly
+            <Button 
+              size="lg" 
+              className="px-10 rounded-full shadow-lg shadow-primary/30"
+              onClick={handleLaunch}
+              disabled={loading}
+            >
+              {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : "Launch with AI Team Assembly"}
             </Button>
           </CardFooter>
         </Card>
