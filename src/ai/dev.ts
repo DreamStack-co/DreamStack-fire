@@ -1,3 +1,4 @@
+
 import { config } from 'dotenv';
 config();
 
@@ -6,3 +7,4 @@ import '@/ai/flows/ai-team-matchmaking-flow.ts';
 import '@/ai/flows/ai-verify-proof-flow.ts';
 import '@/ai/flows/ai-verify-institution-flow.ts';
 import '@/ai/flows/ai-solo-advisor-flow.ts';
+import '@/ai/flows/ai-skill-test-flow.ts';
