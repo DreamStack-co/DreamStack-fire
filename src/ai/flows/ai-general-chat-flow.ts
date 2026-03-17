@@ -1,8 +1,8 @@
 'use server';
 /**
- * @fileOverview The core DreamStack AI assistant flow for educators and mentors.
+ * @fileOverview The core DreamStack AI assistant flow for educational organizations and administrators.
  *
- * - aiGeneralChat - Handles general task-oriented chat requests for teachers.
+ * - aiGeneralChat - Handles strategic organizational chat requests.
  * - AiGeneralChatInput - The input type for the aiGeneralChat function.
  * - AiGeneralChatOutput - The return type for the aiGeneralChat function.
  */
@@ -12,13 +12,13 @@ import { z } from 'genkit';
 import { DREAMSTACK_AI_SYSTEM_PROMPT } from '@/ai/constants';
 
 const AiGeneralChatInputSchema = z.object({
-  prompt: z.string().describe('The educator\'s query or task (e.g., lesson plan request, assignment help).'),
-  userSkillLevel: z.enum(['beginner', 'intermediate', 'expert']).optional().default('intermediate').describe('The intended student audience level or educator expertise.'),
+  prompt: z.string().describe('The administrator\'s query (e.g., system optimization, staff management, institutional strategy).'),
+  userSkillLevel: z.enum(['beginner', 'intermediate', 'expert']).optional().default('intermediate').describe('The complexity of the organization or query depth.'),
 });
 export type AiGeneralChatInput = z.infer<typeof AiGeneralChatInputSchema>;
 
 const AiGeneralChatOutputSchema = z.object({
-  text: z.string().describe('The structured educational response.'),
+  text: z.string().describe('The structured strategic response.'),
 });
 export type AiGeneralChatOutput = z.infer<typeof AiGeneralChatOutputSchema>;
 
@@ -31,16 +31,16 @@ const prompt = ai.definePrompt({
   input: { schema: AiGeneralChatInputSchema },
   output: { schema: AiGeneralChatOutputSchema },
   system: DREAMSTACK_AI_SYSTEM_PROMPT,
-  prompt: `Target Level: {{{userSkillLevel}}}
+  prompt: `Institutional Complexity: {{{userSkillLevel}}}
 
 Request: {{{prompt}}}
 
-Please provide a structured response for an educator. Follow the mandatory structure: 
-1. Topic Overview 
-2. Detailed Explanation 
-3. Teaching Plan 
-4. Activities or Assignments 
-5. Summary.`,
+Please provide a strategic response for an educational administrator. You MUST follow the mandatory structure: 
+1. Objective 
+2. Strategy 
+3. Steps to Implement 
+4. Tools or Systems Needed 
+5. Expected Outcome.`,
 });
 
 const aiGeneralChatFlow = ai.defineFlow(
@@ -51,6 +51,6 @@ const aiGeneralChatFlow = ai.defineFlow(
   },
   async (input) => {
     const { text } = await prompt(input);
-    return { text: text || 'I am sorry, I could not generate an educational response at this time.' };
+    return { text: text || 'I am sorry, I could not generate a strategic organizational response at this time.' };
   }
 );
