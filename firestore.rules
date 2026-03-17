@@ -24,6 +24,10 @@ service cloud.firestore {
       return isSignedIn() && (data.projectMembers[request.auth.uid] == 'admin' || data.projectMembers[request.auth.uid] == 'owner');
     }
 
+    function isInstitutionMember(institutionData) {
+      return isSignedIn() && (request.auth.uid in institutionData.members);
+    }
+
     // --- COLLECTION RULES ---
 
     match /users/{userId} {
@@ -42,20 +46,18 @@ service cloud.firestore {
       allow delete: if isExistingOwner(userId);
     }
 
-    match /institutions/{userId} {
+    match /institutions/{institutionId} {
       allow get: if isSignedIn();
       allow list: if isSignedIn();
-      allow create: if isOwner(userId);
-      allow update: if isExistingOwner(userId);
-      allow delete: if isExistingOwner(userId);
+      allow create: if isSignedIn(); // Owner logic handled by initial members array
+      allow update: if isInstitutionMember(resource.data);
+      allow delete: if isInstitutionMember(resource.data); // Should ideally check for admin role in members
     }
 
     match /projects/{projectId} {
-      // Allow exploration for all signed-in users
       allow get, list: if isSignedIn();
       allow create: if isSignedIn() && request.resource.data.projectMembers[request.auth.uid] == 'owner';
-      // Use 'creatorId' to match backend.json
-      allow update: if isExistingOwner(resource.data.creatorId) || isProjectAdmin(resource.data);
+      allow update: if isProjectAdmin(resource.data);
       allow delete: if resource != null && resource.data.projectMembers[request.auth.uid] == 'owner';
     }
 

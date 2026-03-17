@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from 'react';
@@ -7,21 +6,27 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { School, ShieldCheck, Loader2, ArrowLeft, Upload } from "lucide-react";
 import { aiVerifyInstitution } from "@/ai/flows/ai-verify-institution-flow";
 import { toast } from "@/hooks/use-toast";
 import Link from 'next/link';
+import { useFirestore, useUser } from '@/firebase';
+import { collection, addDoc, doc, updateDoc, serverTimestamp } from 'firebase/firestore';
 
 export default function InstitutionRegister() {
   const [loading, setLoading] = useState(false);
   const [name, setName] = useState("");
   const [regId, setRegId] = useState("");
   const [docUrl, setDocUrl] = useState("");
+  const [type, setType] = useState<"university" | "college" | "school" | "company">("university");
+  const { firestore } = useFirestore();
+  const { user } = useUser();
   const router = useRouter();
 
   const handleRegister = async () => {
-    if (!name || !regId || !docUrl) {
-      toast({ variant: "destructive", title: "Missing Information", description: "Please fill in all official fields." });
+    if (!name || !regId || !docUrl || !user || !firestore) {
+      toast({ variant: "destructive", title: "Error", description: "Please ensure you are signed in and all fields are filled." });
       return;
     }
 
@@ -34,8 +39,24 @@ export default function InstitutionRegister() {
       });
 
       if (result.isVerified) {
+        // Create Institution Doc
+        const instRef = await addDoc(collection(firestore, 'institutions'), {
+          name,
+          type,
+          regId,
+          isVerified: true,
+          contactEmail: user.email,
+          members: [user.uid],
+          createdAt: serverTimestamp()
+        });
+
+        // Link User to Institution
+        await updateDoc(doc(firestore, 'users', user.uid), {
+          orgId: instRef.id,
+          userType: 'institution'
+        });
+
         toast({ title: "Institution Verified", description: result.verificationNote });
-        // In a real app: saveDoc(db, 'institutions', { ... })
         router.push('/dashboard');
       } else {
         toast({ 
@@ -45,7 +66,7 @@ export default function InstitutionRegister() {
         });
       }
     } catch (e) {
-      toast({ variant: "destructive", title: "Error", description: "Verification service is currently busy. Please try later." });
+      toast({ variant: "destructive", title: "Error", description: "Verification service failed. Please try again." });
     } finally {
       setLoading(false);
     }
@@ -79,6 +100,20 @@ export default function InstitutionRegister() {
                   onChange={(e) => setName(e.target.value)}
                   className="h-12"
                 />
+              </div>
+              <div className="space-y-2">
+                <Label>Institution Type</Label>
+                <Select value={type} onValueChange={(val: any) => setType(val)}>
+                  <SelectTrigger className="h-12">
+                    <SelectValue placeholder="Select type" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="university">University</SelectItem>
+                    <SelectItem value="college">College</SelectItem>
+                    <SelectItem value="school">School</SelectItem>
+                    <SelectItem value="company">Company / Accelerator</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="regId">Government Registration ID / License</Label>

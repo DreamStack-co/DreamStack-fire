@@ -9,25 +9,42 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { 
   Github, Globe, Plus, CheckCircle2, AlertCircle, Loader2, Star, Zap, User, 
-  GraduationCap, ShieldCheck, Rocket, BrainCircuit, Trophy, CircleDollarSign, TrendingUp 
+  GraduationCap, ShieldCheck, Rocket, BrainCircuit, Trophy, CircleDollarSign, TrendingUp,
+  School
 } from "lucide-react";
 import { aiVerifyProof } from "@/ai/flows/ai-verify-proof-flow";
 import { toast } from "@/hooks/use-toast";
 import Link from 'next/link';
+import { useFirestore, useUser, useDoc, useMemoFirebase } from '@/firebase';
+import { doc, updateDoc, serverTimestamp } from 'firebase/firestore';
 
 export default function ProfilePage() {
+  const { firestore } = useFirestore();
+  const { user, isUserLoading } = useUser();
   const [isVerifying, setIsVerifying] = useState(false);
   const [proofUrl, setProofUrl] = useState("");
   const [proofDesc, setProofDesc] = useState("");
-  const [profileType, setProfileType] = useState<'individual' | 'student'>('individual');
-  const [skillLevel, setSkillLevel] = useState<'beginner' | 'intermediate' | 'advanced'>('intermediate');
   
+  // Real-time user data
+  const userRef = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return doc(firestore, 'users', user.uid);
+  }, [firestore, user]);
+  const { data: userData } = useDoc(userRef);
+
+  // Institution data if linked
+  const instRef = useMemoFirebase(() => {
+    if (!firestore || !userData?.orgId) return null;
+    return doc(firestore, 'institutions', userData.orgId);
+  }, [firestore, userData]);
+  const { data: instData } = useDoc(instRef);
+
   const [verifiedWork, setVerifiedWork] = useState([
     { id: '1', type: 'code', url: 'github.com/jason/ecotrack', description: 'Backend for EcoTrack', aiVerified: true, contribution: 85 },
     { id: '2', type: 'code', url: 'github.com/jason/neuralnote', description: 'Vector Search Logic', aiVerified: true, contribution: 100 }
   ]);
 
-  const [skills, setSkills] = useState([
+  const [skills] = useState([
     { name: "React", verified: true, level: "Diamond" },
     { name: "Node.js", verified: true, level: "Gold" },
     { name: "Python", verified: false, level: null }
@@ -65,44 +82,41 @@ export default function ProfilePage() {
     }
   };
 
+  const updateUserRole = (role: string) => {
+    if (!firestore || !user) return;
+    updateDoc(doc(firestore, 'users', user.uid), { role });
+  };
+
+  if (isUserLoading) return <div className="flex h-screen items-center justify-center"><Loader2 className="h-8 w-8 animate-spin" /></div>;
+
   return (
     <div className="container py-12 max-w-6xl px-4 mx-auto">
       <div className="flex flex-col gap-12">
         <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 border-b pb-12">
           <div className="space-y-2">
             <h1 className="text-5xl font-black tracking-tight">Venture Portfolio</h1>
-            <p className="text-muted-foreground text-xl font-medium">Verified Identity: <span className="text-primary font-bold">Elite Builder</span>.</p>
+            <p className="text-muted-foreground text-xl font-medium">Verified Identity: <span className="text-primary font-bold">{userData?.userType === 'institution' ? 'Institutional Partner' : 'Elite Builder'}</span>.</p>
           </div>
           <div className="flex flex-col md:flex-row gap-4 items-end">
             <div className="space-y-1 w-full md:w-48">
-              <Label className="text-[10px] font-black uppercase text-muted-foreground">My Skill Tier</Label>
-              <Select value={skillLevel} onValueChange={(val: any) => setSkillLevel(val)}>
+              <Label className="text-[10px] font-black uppercase text-muted-foreground">Functional Role</Label>
+              <Select value={userData?.role || 'student'} onValueChange={updateUserRole}>
                 <SelectTrigger className="rounded-xl border-2 h-10 font-bold">
-                  <SelectValue placeholder="Skill Level" />
+                  <SelectValue placeholder="Role" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="beginner" className="font-bold">Beginner</SelectItem>
-                  <SelectItem value="intermediate" className="font-bold">Intermediate</SelectItem>
-                  <SelectItem value="advanced" className="font-bold">Advanced</SelectItem>
+                  <SelectItem value="student" className="font-bold">Student</SelectItem>
+                  <SelectItem value="mentor" className="font-bold">Mentor</SelectItem>
+                  <SelectItem value="admin" className="font-bold">Admin</SelectItem>
+                  <SelectItem value="entrepreneur" className="font-bold">Entrepreneur</SelectItem>
                 </SelectContent>
               </Select>
             </div>
-            <div className="flex gap-4 p-2 bg-muted rounded-2xl">
-              <Button 
-                variant={profileType === 'individual' ? 'default' : 'ghost'} 
-                className="rounded-xl font-bold gap-2"
-                onClick={() => setProfileType('individual')}
-              >
-                <User className="h-4 w-4" /> Individual
-              </Button>
-              <Button 
-                variant={profileType === 'student' ? 'default' : 'ghost'} 
-                className="rounded-xl font-bold gap-2"
-                onClick={() => setProfileType('student')}
-              >
-                <GraduationCap className="h-4 w-4" /> Student
-              </Button>
-            </div>
+            {instData && (
+              <Badge className="h-10 px-4 rounded-xl gap-2 bg-accent text-accent-foreground font-black">
+                <School className="h-4 w-4" /> {instData.name}
+              </Badge>
+            )}
           </div>
         </header>
 
@@ -113,14 +127,14 @@ export default function ProfilePage() {
                <div className="px-6 -mt-12 text-center pb-8">
                   <div className="relative inline-block mb-4">
                     <div className="h-24 w-24 rounded-3xl border-4 border-background overflow-hidden bg-muted mx-auto">
-                       <img src="https://picsum.photos/seed/jason/200/200" alt="Avatar" className="object-cover h-full w-full" />
+                       <img src={`https://picsum.photos/seed/${user?.uid}/200/200`} alt="Avatar" className="object-cover h-full w-full" />
                     </div>
                     <div className="absolute -bottom-2 -right-2 bg-yellow-400 p-1.5 rounded-xl border-4 border-background shadow-lg">
                        <Star className="h-4 w-4 text-white fill-white" />
                     </div>
                   </div>
-                  <h3 className="text-xl font-black">Jason Miller</h3>
-                  <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-6">Reputation: 842</p>
+                  <h3 className="text-xl font-black">{userData?.name || user?.email?.split('@')[0]}</h3>
+                  <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-6">Reputation: {userData?.reputation || 0}</p>
                   
                   <div className="flex flex-wrap justify-center gap-2 mb-8 px-2">
                      {skills.map(s => (
@@ -139,8 +153,10 @@ export default function ProfilePage() {
                     <Button variant="outline" className="w-full justify-start gap-3 rounded-xl border-2">
                       <Github className="h-5 w-5" /> Connected
                     </Button>
-                    <Button variant="outline" className="w-full justify-start gap-3 rounded-xl border-2">
-                      <CircleDollarSign className="h-5 w-5" /> Earning Setup
+                    <Button variant="outline" className="w-full justify-start gap-3 rounded-xl border-2" asChild>
+                      <Link href="/institutions/register">
+                        <School className="h-5 w-5" /> Link Institution
+                      </Link>
                     </Button>
                   </div>
                </div>

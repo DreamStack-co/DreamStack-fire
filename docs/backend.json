@@ -3,11 +3,14 @@
     "User": {
       "title": "User",
       "type": "object",
-      "description": "Base user account for authentication and top-level settings.",
+      "description": "Base user account for authentication and institutional linking.",
       "properties": {
         "uid": { "type": "string" },
         "email": { "type": "string", "format": "email" },
+        "name": { "type": "string" },
+        "role": { "type": "string", "description": "e.g., 'student', 'mentor', 'admin'" },
         "userType": { "type": "string", "enum": ["individual", "student", "institution"] },
+        "orgId": { "type": "string", "description": "Reference to an Institution ID, null if solo." },
         "reputation": { "type": "number" },
         "createdAt": { "type": "string", "format": "date-time" }
       },
@@ -30,13 +33,16 @@
     "Institution": {
       "title": "Institution",
       "type": "object",
-      "description": "Official details for Universities/Schools.",
+      "description": "Official details for Universities/Schools with member tracking.",
       "properties": {
         "name": { "type": "string" },
+        "type": { "type": "string", "enum": ["university", "college", "school", "company"] },
         "regId": { "type": "string" },
         "isVerified": { "type": "boolean" },
-        "contactEmail": { "type": "string" }
-      }
+        "contactEmail": { "type": "string" },
+        "members": { "type": "array", "items": { "type": "string" }, "description": "List of user UIDs belonging to this institution." }
+      },
+      "required": ["name", "type", "members"]
     },
     "Project": {
       "title": "Project",
@@ -87,7 +93,7 @@
   "firestore": {
     "/users/{userId}": { "schema": "User", "description": "Owner access only." },
     "/profiles/{userId}": { "schema": "Profile", "description": "Public read, owner write." },
-    "/institutions/{userId}": { "schema": "Institution", "description": "Public read, owner write." },
+    "/institutions/{institutionId}": { "schema": "Institution", "description": "Public read, members or owner write." },
     "/projects/{projectId}": { "schema": "Project", "description": "Member access based on projectMembers map." },
     "/projects/{projectId}/tasks/{taskId}": { "schema": "Task", "description": "Inherits access from parent projectMembers map." },
     "/projects/{projectId}/messages/{messageId}": { "schema": "Message", "description": "Inherits access from parent projectMembers map." }
