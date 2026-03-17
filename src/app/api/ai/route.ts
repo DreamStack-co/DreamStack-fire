@@ -3,18 +3,12 @@ import { aiGeneralChat } from '@/ai/flows/ai-general-chat-flow';
 
 /**
  * API Route Handler for /api/ai
- * 
- * Replaces the Express.js implementation with a Next.js App Router handler.
- * Supports POST requests with:
- * {
- *   "prompt": "Your message here",
- *   "provider": "google" | "openai"
- * }
+ * Supports adaptive persona-based AI requests.
  */
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { prompt, provider } = body;
+    const { prompt, skillLevel } = body;
 
     if (!prompt || typeof prompt !== 'string') {
       return NextResponse.json(
@@ -23,10 +17,10 @@ export async function POST(request: Request) {
       );
     }
 
-    // Call the Genkit flow which abstracts the provider logic
+    // Call the adaptive flow which handles role detection internally
     const result = await aiGeneralChat({ 
       prompt, 
-      provider: provider || 'google' 
+      userSkillLevel: skillLevel || 'intermediate' 
     });
 
     return NextResponse.json(result);
