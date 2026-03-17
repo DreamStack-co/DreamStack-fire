@@ -7,7 +7,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Github, Globe, Plus, CheckCircle2, AlertCircle, Loader2, Star, Zap, User, GraduationCap, ShieldCheck, Rocket, BrainCircuit, Trophy } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { 
+  Github, Globe, Plus, CheckCircle2, AlertCircle, Loader2, Star, Zap, User, 
+  GraduationCap, ShieldCheck, Rocket, BrainCircuit, Trophy, CircleDollarSign, TrendingUp 
+} from "lucide-react";
 import { aiVerifyProof } from "@/ai/flows/ai-verify-proof-flow";
 import { toast } from "@/hooks/use-toast";
 import Link from 'next/link';
@@ -17,10 +21,11 @@ export default function ProfilePage() {
   const [proofUrl, setProofUrl] = useState("");
   const [proofDesc, setProofDesc] = useState("");
   const [profileType, setProfileType] = useState<'individual' | 'student'>('individual');
+  const [skillLevel, setSkillLevel] = useState<'beginner' | 'intermediate' | 'advanced'>('intermediate');
   
   const [verifiedWork, setVerifiedWork] = useState([
-    { id: '1', type: 'code', url: 'github.com/jason/ecotrack', description: 'Backend for EcoTrack', aiVerified: true },
-    { id: '2', type: 'code', url: 'github.com/jason/neuralnote', description: 'Vector Search Logic', aiVerified: true }
+    { id: '1', type: 'code', url: 'github.com/jason/ecotrack', description: 'Backend for EcoTrack', aiVerified: true, contribution: 85 },
+    { id: '2', type: 'code', url: 'github.com/jason/neuralnote', description: 'Vector Search Logic', aiVerified: true, contribution: 100 }
   ]);
 
   const [skills, setSkills] = useState([
@@ -45,7 +50,8 @@ export default function ProfilePage() {
           type: proofUrl.includes('github') ? 'code' : 'image',
           url: proofUrl,
           description: proofDesc,
-          aiVerified: true
+          aiVerified: true,
+          contribution: 100
         }]);
         toast({ title: "Proof Verified!", description: result.verificationNote });
       } else {
@@ -66,23 +72,38 @@ export default function ProfilePage() {
         <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 border-b pb-12">
           <div className="space-y-2">
             <h1 className="text-5xl font-black tracking-tight">Venture Portfolio</h1>
-            <p className="text-muted-foreground text-xl font-medium">Your verified identity as an <span className="text-primary font-bold">Elite Builder</span>.</p>
+            <p className="text-muted-foreground text-xl font-medium">Verified Identity: <span className="text-primary font-bold">Elite Builder</span>.</p>
           </div>
-          <div className="flex gap-4 p-2 bg-muted rounded-2xl">
-             <Button 
-               variant={profileType === 'individual' ? 'default' : 'ghost'} 
-               className="rounded-xl font-bold gap-2"
-               onClick={() => setProfileType('individual')}
-             >
-               <User className="h-4 w-4" /> Individual
-             </Button>
-             <Button 
-               variant={profileType === 'student' ? 'default' : 'ghost'} 
-               className="rounded-xl font-bold gap-2"
-               onClick={() => setProfileType('student')}
-             >
-               <GraduationCap className="h-4 w-4" /> Student
-             </Button>
+          <div className="flex flex-col md:flex-row gap-4 items-end">
+            <div className="space-y-1 w-full md:w-48">
+              <Label className="text-[10px] font-black uppercase text-muted-foreground">My Skill Tier</Label>
+              <Select value={skillLevel} onValueChange={(val: any) => setSkillLevel(val)}>
+                <SelectTrigger className="rounded-xl border-2 h-10 font-bold">
+                  <SelectValue placeholder="Skill Level" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="beginner" className="font-bold">Beginner</SelectItem>
+                  <SelectItem value="intermediate" className="font-bold">Intermediate</SelectItem>
+                  <SelectItem value="advanced" className="font-bold">Advanced</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex gap-4 p-2 bg-muted rounded-2xl">
+              <Button 
+                variant={profileType === 'individual' ? 'default' : 'ghost'} 
+                className="rounded-xl font-bold gap-2"
+                onClick={() => setProfileType('individual')}
+              >
+                <User className="h-4 w-4" /> Individual
+              </Button>
+              <Button 
+                variant={profileType === 'student' ? 'default' : 'ghost'} 
+                className="rounded-xl font-bold gap-2"
+                onClick={() => setProfileType('student')}
+              >
+                <GraduationCap className="h-4 w-4" /> Student
+              </Button>
+            </div>
           </div>
         </header>
 
@@ -100,7 +121,7 @@ export default function ProfilePage() {
                     </div>
                   </div>
                   <h3 className="text-xl font-black">Jason Miller</h3>
-                  <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-6">Elite Solo Architect</p>
+                  <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-6">Reputation: 842</p>
                   
                   <div className="flex flex-wrap justify-center gap-2 mb-8 px-2">
                      {skills.map(s => (
@@ -120,7 +141,7 @@ export default function ProfilePage() {
                       <Github className="h-5 w-5" /> Connected
                     </Button>
                     <Button variant="outline" className="w-full justify-start gap-3 rounded-xl border-2">
-                      <Globe className="h-5 w-5" /> Link Portfolio
+                      <CircleDollarSign className="h-5 w-5" /> Earning Setup
                     </Button>
                   </div>
                </div>
@@ -128,129 +149,86 @@ export default function ProfilePage() {
 
             <Card className="border-none shadow-xl bg-primary text-primary-foreground p-6">
                <h4 className="font-bold flex items-center gap-2 mb-4">
-                  <Trophy className="h-5 w-5" /> Skill Badges
+                  <TrendingUp className="h-5 w-5" /> Contribution Pulse
                </h4>
                <div className="space-y-4">
-                  {skills.filter(s => s.verified).map(s => (
-                    <div key={s.name} className="flex items-center gap-3 bg-white/10 p-3 rounded-xl group hover:bg-white/20 transition-colors">
-                       <div className="h-8 w-8 rounded-lg bg-white/20 flex items-center justify-center">
-                          <Zap className={`h-4 w-4 ${s.level === 'Diamond' ? 'text-blue-300' : 'text-yellow-300'}`} />
-                       </div>
-                       <div className="flex flex-col">
-                          <span className="text-xs font-bold">{s.name}</span>
-                          <span className="text-[10px] font-medium opacity-75">{s.level} Certified</span>
-                       </div>
-                    </div>
-                  ))}
-                  <Button asChild variant="secondary" size="sm" className="w-full rounded-xl font-bold mt-4 text-[10px] uppercase">
-                    <Link href="/verify-skill/Python">Verify New Skill</Link>
-                  </Button>
+                  <div className="bg-white/10 p-3 rounded-xl">
+                    <span className="text-[10px] uppercase font-black opacity-80">Reliability</span>
+                    <p className="text-xl font-black">98.4%</p>
+                  </div>
+                  <div className="bg-white/10 p-3 rounded-xl">
+                    <span className="text-[10px] uppercase font-black opacity-80">Total Bounties</span>
+                    <p className="text-xl font-black">$4,250</p>
+                  </div>
                </div>
             </Card>
           </aside>
 
           <div className="lg:col-span-3 space-y-12">
-            <Card className="border-2 border-primary/20 bg-primary/5 shadow-2xl rounded-3xl overflow-hidden relative">
-              <div className="absolute top-0 right-0 p-8 opacity-5">
-                 <Rocket className="h-32 w-32" />
-              </div>
-              <CardHeader className="p-8">
-                <CardTitle className="text-2xl font-black flex items-center gap-2">
-                  <Plus className="h-6 w-6 text-primary" /> Mint New Proof
-                </CardTitle>
-                <CardDescription className="text-lg font-medium">Submit your work for AI-audit and unlock Elite builder status.</CardDescription>
-              </CardHeader>
-              <CardContent className="px-8 space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="space-y-2">
-                    <Label className="font-bold uppercase text-[10px] tracking-widest text-muted-foreground">Proof URL</Label>
-                    <Input 
-                      placeholder="https://github.com/your-repo" 
-                      className="h-14 rounded-xl border-2 focus-visible:ring-primary/20 text-lg"
-                      value={proofUrl}
-                      onChange={(e) => setProofUrl(e.target.value)}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label className="font-bold uppercase text-[10px] tracking-widest text-muted-foreground">Venture Context</Label>
-                    <Input 
-                      placeholder="What does this work solve?" 
-                      className="h-14 rounded-xl border-2 focus-visible:ring-primary/20 text-lg"
-                      value={proofDesc}
-                      onChange={(e) => setProofDesc(e.target.value)}
-                    />
-                  </div>
-                </div>
-              </CardContent>
-              <CardFooter className="px-8 pb-8">
-                <Button 
-                  onClick={handleVerify} 
-                  disabled={isVerifying || !proofUrl}
-                  className="w-full h-14 rounded-2xl text-lg font-black shadow-xl shadow-primary/25"
-                >
-                  {isVerifying ? <><Loader2 className="h-5 w-5 animate-spin mr-2" /> Auditing Codebase...</> : "Verify & Feature in Portfolio"}
-                </Button>
-              </CardFooter>
-            </Card>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              <div className="space-y-6">
-                 <h2 className="text-3xl font-black">Skill Ledger</h2>
-                 <div className="space-y-4">
-                    {skills.map(s => (
-                      <Card key={s.name} className="border-none shadow-sm hover:shadow-md transition-all overflow-hidden relative group">
-                        <CardContent className="p-5 flex items-center justify-between">
-                           <div className="flex items-center gap-4">
-                              <div className={`p-3 rounded-2xl ${s.verified ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground'}`}>
-                                 <BrainCircuit className="h-6 w-6" />
-                              </div>
-                              <div>
-                                 <h4 className="font-black leading-none mb-1">{s.name}</h4>
-                                 <p className="text-[10px] font-bold text-muted-foreground uppercase">{s.verified ? `${s.level} Authenticated` : 'Pending Verification'}</p>
-                              </div>
+             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+               <div className="space-y-6">
+                  <h2 className="text-3xl font-black">Reputation Ledger</h2>
+                  <div className="space-y-4">
+                     {verifiedWork.map((work) => (
+                       <Card key={work.id} className="border-none shadow-md hover:shadow-xl transition-all group relative overflow-hidden">
+                         <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary to-accent"></div>
+                         <CardContent className="p-6">
+                           <div className="flex items-start justify-between mb-4">
+                             <div className="p-3 bg-muted rounded-2xl group-hover:bg-primary/10 group-hover:text-primary transition-colors">
+                               <ShieldCheck className="h-6 w-6" />
+                             </div>
+                             <Badge className="bg-green-100 text-green-700 hover:bg-green-100 border-none font-black text-[10px] uppercase gap-1 px-3">
+                               {work.contribution}% Contribution
+                             </Badge>
                            </div>
-                           {!s.verified ? (
-                             <Button asChild size="sm" variant="outline" className="rounded-full font-bold">
-                               <Link href={`/verify-skill/${s.name}`}>Take Test</Link>
-                             </Button>
-                           ) : (
-                             <CheckCircle2 className="h-5 w-5 text-green-500" />
-                           )}
-                        </CardContent>
-                        {s.verified && <div className="absolute top-0 right-0 bg-primary/10 px-2 py-0.5 text-[8px] font-black uppercase text-primary tracking-widest rounded-bl-lg">Verified</div>}
-                      </Card>
-                    ))}
-                 </div>
-              </div>
+                           <div className="space-y-1">
+                             <h4 className="font-black text-lg group-hover:text-primary transition-colors">{work.description}</h4>
+                             <p className="text-xs text-muted-foreground font-mono truncate">{work.url}</p>
+                           </div>
+                         </CardContent>
+                       </Card>
+                     ))}
+                  </div>
+               </div>
 
-              <div className="space-y-6">
-                <div className="flex justify-between items-end mb-4">
-                   <h2 className="text-3xl font-black">Proof Ledger</h2>
-                   <p className="text-xs font-bold text-muted-foreground">Last audit: Today</p>
-                </div>
-                <div className="space-y-4">
-                  {verifiedWork.map((work) => (
-                    <Card key={work.id} className="border-none shadow-md hover:shadow-xl transition-all group relative overflow-hidden">
-                      <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary to-accent"></div>
-                      <CardContent className="p-6">
-                        <div className="flex items-start justify-between mb-4">
-                          <div className="p-3 bg-muted rounded-2xl group-hover:bg-primary/10 group-hover:text-primary transition-colors">
-                            <Github className="h-6 w-6" />
-                          </div>
-                          <Badge className="bg-green-100 text-green-700 hover:bg-green-100 border-none font-black text-[10px] uppercase gap-1 px-3">
-                            <CheckCircle2 className="h-3 w-3" /> AI Authenticated
-                          </Badge>
-                        </div>
-                        <div className="space-y-1">
-                          <h4 className="font-black text-lg group-hover:text-primary transition-colors">{work.description}</h4>
-                          <p className="text-xs text-muted-foreground font-mono truncate">{work.url}</p>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-              </div>
-            </div>
+               <div className="space-y-6">
+                 <h2 className="text-3xl font-black">Mint Reputation</h2>
+                 <Card className="border-2 border-primary/10 bg-muted/20 shadow-none rounded-3xl overflow-hidden">
+                    <CardHeader className="p-8">
+                      <CardTitle className="text-xl font-black flex items-center gap-2">
+                        <Plus className="h-5 w-5 text-primary" /> New Work Proof
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="px-8 space-y-6">
+                      <div className="space-y-2">
+                        <Label className="font-bold text-[10px] text-muted-foreground uppercase">Work URL</Label>
+                        <Input 
+                          placeholder="GitHub repo or Portfolio link" 
+                          className="h-12 rounded-xl border-2"
+                          value={proofUrl}
+                          onChange={(e) => setProofUrl(e.target.value)}
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="font-bold text-[10px] text-muted-foreground uppercase">Description</Label>
+                        <Input 
+                          placeholder="Describe your role and impact" 
+                          className="h-12 rounded-xl border-2"
+                          value={proofDesc}
+                          onChange={(e) => setProofDesc(e.target.value)}
+                        />
+                      </div>
+                      <Button 
+                        onClick={handleVerify} 
+                        disabled={isVerifying || !proofUrl}
+                        className="w-full h-12 rounded-xl font-black shadow-lg"
+                      >
+                        {isVerifying ? <Loader2 className="h-5 w-5 animate-spin" /> : "Verify Proof"}
+                      </Button>
+                    </CardContent>
+                 </Card>
+               </div>
+             </div>
           </div>
         </div>
       </div>
