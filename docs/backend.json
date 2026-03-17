@@ -1,654 +1,95 @@
 {
   "entities": {
     "User": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "User",
       "type": "object",
-      "description": "Represents a base user account, linked to authentication and a specific user profile type (Student, Company, or University).",
+      "description": "Base user account for authentication and top-level settings.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the User entity."
-        },
-        "userType": {
-          "type": "string",
-          "description": "Specifies the type of user (e.g., 'Student', 'Company', 'University')."
-        },
-        "email": {
-          "type": "string",
-          "description": "The email address associated with the user account, used for login.",
-          "format": "email"
-        },
-        "profileImageUrl": {
-          "type": "string",
-          "description": "URL to the user's profile picture.",
-          "format": "uri"
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp when the user account was created.",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "description": "Timestamp when the user account was last updated.",
-          "format": "date-time"
-        }
+        "uid": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "userType": { "type": "string", "enum": ["individual", "student", "institution"] },
+        "reputation": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
       },
-      "required": [
-        "id",
-        "userType",
-        "email",
-        "createdAt",
-        "updatedAt"
-      ]
+      "required": ["uid", "email", "userType", "createdAt"]
     },
-    "StudentProfile": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "StudentProfile",
+    "Profile": {
+      "title": "Profile",
       "type": "object",
-      "description": "Detailed profile information for a student user, including skills, interests, and academic background.",
+      "description": "Detailed profile for builders (Solo or Student).",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the StudentProfile entity."
-        },
-        "userId": {
-          "type": "string",
-          "description": "Reference to the base User entity. (Relationship: User 1:N StudentProfile)"
-        },
-        "fullName": {
-          "type": "string",
-          "description": "The full name of the student."
-        },
-        "universityId": {
-          "type": "string",
-          "description": "Reference to the UniversityProfile if the student is affiliated with one. (Relationship: UniversityProfile 1:N StudentProfile)"
-        },
-        "skillIds": {
-          "type": "array",
-          "description": "References to the Skills the student possesses. (Relationship: Skill N:N StudentProfile)",
-          "items": {
-            "type": "string"
-          }
-        },
-        "interests": {
-          "type": "array",
-          "description": "A list of topics or areas of interest for the student.",
-          "items": {
-            "type": "string"
-          }
-        },
-        "learningGoals": {
-          "type": "array",
-          "description": "A list of learning objectives or goals the student aims to achieve.",
-          "items": {
-            "type": "string"
-          }
-        },
-        "availabilityStatus": {
-          "type": "string",
-          "description": "Indicates the student's current availability for projects (e.g., 'Available', 'Busy', 'Part-time')."
-        },
-        "academicLevel": {
-          "type": "string",
-          "description": "The student's current academic level (e.g., 'Undergraduate', 'Graduate', 'Ph.D.')."
-        },
-        "bio": {
-          "type": "string",
-          "description": "A short biographical description of the student."
-        },
-        "verifiedProjectIds": {
-          "type": "array",
-          "description": "References to projects completed and verified by the student, forming their portfolio. (Relationship: Project N:N StudentProfile)",
-          "items": {
-            "type": "string"
-          }
-        }
-      },
-      "required": [
-        "id",
-        "userId",
-        "fullName",
-        "skillIds",
-        "interests",
-        "learningGoals",
-        "availabilityStatus",
-        "academicLevel",
-        "bio"
-      ]
+        "fullName": { "type": "string" },
+        "bio": { "type": "string" },
+        "skills": { "type": "array", "items": { "type": "string" } },
+        "githubUrl": { "type": "string" },
+        "portfolioUrl": { "type": "string" },
+        "verifiedSkills": { "type": "array", "items": { "type": "string" } },
+        "isElite": { "type": "boolean" }
+      }
     },
-    "CompanyProfile": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "CompanyProfile",
+    "Institution": {
+      "title": "Institution",
       "type": "object",
-      "description": "Profile information for a company interested in sponsoring projects or recruiting talent.",
+      "description": "Official details for Universities/Schools.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the CompanyProfile entity."
-        },
-        "userId": {
-          "type": "string",
-          "description": "Reference to the base User entity. (Relationship: User 1:N CompanyProfile)"
-        },
-        "companyName": {
-          "type": "string",
-          "description": "The official name of the company."
-        },
-        "industry": {
-          "type": "string",
-          "description": "The industry the company operates in."
-        },
-        "description": {
-          "type": "string",
-          "description": "A description of the company and its mission."
-        },
-        "websiteUrl": {
-          "type": "string",
-          "description": "The official website URL of the company.",
-          "format": "uri"
-        },
-        "contactEmail": {
-          "type": "string",
-          "description": "Contact email for the company.",
-          "format": "email"
-        },
-        "sponsoredProjectIds": {
-          "type": "array",
-          "description": "References to projects that this company has sponsored. (Relationship: Project N:N CompanyProfile)",
-          "items": {
-            "type": "string"
-          }
-        },
-        "hiredStudentIds": {
-          "type": "array",
-          "description": "References to students hired by this company through the platform. (Relationship: StudentProfile N:N CompanyProfile)",
-          "items": {
-            "type": "string"
-          }
-        }
-      },
-      "required": [
-        "id",
-        "userId",
-        "companyName",
-        "industry",
-        "description",
-        "websiteUrl",
-        "contactEmail"
-      ]
-    },
-    "UniversityProfile": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "UniversityProfile",
-      "type": "object",
-      "description": "Profile information for a university or educational institution.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the UniversityProfile entity."
-        },
-        "userId": {
-          "type": "string",
-          "description": "Reference to the base User entity. (Relationship: User 1:N UniversityProfile)"
-        },
-        "universityName": {
-          "type": "string",
-          "description": "The official name of the university."
-        },
-        "websiteUrl": {
-          "type": "string",
-          "description": "The official website URL of the university.",
-          "format": "uri"
-        },
-        "contactEmail": {
-          "type": "string",
-          "description": "Contact email for the university.",
-          "format": "email"
-        },
-        "description": {
-          "type": "string",
-          "description": "A description of the university or institution."
-        }
-      },
-      "required": [
-        "id",
-        "userId",
-        "universityName",
-        "websiteUrl",
-        "contactEmail"
-      ]
-    },
-    "Skill": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Skill",
-      "type": "object",
-      "description": "Represents a specific skill that students can possess and projects can require.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Skill entity."
-        },
-        "name": {
-          "type": "string",
-          "description": "The name of the skill (e.g., 'UI/UX Design', 'Python', 'Marketing')."
-        },
-        "category": {
-          "type": "string",
-          "description": "The category the skill belongs to (e.g., 'Design', 'Programming', 'Business')."
-        },
-        "description": {
-          "type": "string",
-          "description": "A brief description of the skill."
-        }
-      },
-      "required": [
-        "id",
-        "name",
-        "category",
-        "description"
-      ]
+        "name": { "type": "string" },
+        "regId": { "type": "string" },
+        "isVerified": { "type": "boolean" },
+        "contactEmail": { "type": "string" }
+      }
     },
     "Project": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Project",
       "type": "object",
-      "description": "Represents a 'dream project' posted by a student, which teams are formed to build.",
+      "description": "A venture being built on the platform.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Project entity."
-        },
-        "title": {
-          "type": "string",
-          "description": "The title of the project."
-        },
-        "description": {
-          "type": "string",
-          "description": "A detailed description of the project idea and goals."
-        },
-        "creatorStudentId": {
-          "type": "string",
-          "description": "Reference to the StudentProfile who initiated/created this project. (Relationship: StudentProfile 1:N Project)"
-        },
-        "scope": {
-          "type": "string",
-          "description": "The defined scope and boundaries of the project."
-        },
-        "requiredSkillIds": {
-          "type": "array",
-          "description": "References to skills required for the project. (Relationship: Skill N:N Project)",
-          "items": {
-            "type": "string"
-          }
-        },
-        "status": {
-          "type": "string",
-          "description": "The current status of the project (e.g., 'Idea', 'Matching', 'InProgress', 'Completed', 'Archived')."
-        },
-        "progressPercentage": {
-          "type": "number",
-          "description": "The current progress of the project, as a percentage (0-100)."
-        },
-        "startDate": {
-          "type": "string",
-          "description": "The planned or actual start date of the project.",
-          "format": "date-time"
-        },
-        "endDate": {
-          "type": "string",
-          "description": "The planned or actual end date of the project.",
-          "format": "date-time"
-        },
-        "sponsorshipCompanyId": {
-          "type": "string",
-          "description": "Reference to the CompanyProfile that is sponsoring this project, if any. (Relationship: CompanyProfile 1:N Project)"
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp when the project was created.",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "description": "Timestamp when the project was last updated.",
-          "format": "date-time"
-        }
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "status": { "type": "string", "enum": ["Idea", "InProgress", "Completed"] },
+        "projectType": { "type": "string", "enum": ["solo", "collaborative"] },
+        "progressPercentage": { "type": "number" },
+        "projectMembers": { "type": "object", "description": "Membership map {uid: role}" },
+        "creatorId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
       },
-      "required": [
-        "id",
-        "title",
-        "description",
-        "creatorStudentId",
-        "scope",
-        "requiredSkillIds",
-        "status",
-        "progressPercentage",
-        "createdAt",
-        "updatedAt"
-      ]
-    },
-    "ProjectTeamMember": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "ProjectTeamMember",
-      "type": "object",
-      "description": "Links a student to a specific project, detailing their role and contribution within that project's team.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the ProjectTeamMember entity."
-        },
-        "projectId": {
-          "type": "string",
-          "description": "Reference to the Project this team member belongs to. (Relationship: Project 1:N ProjectTeamMember)"
-        },
-        "studentId": {
-          "type": "string",
-          "description": "Reference to the StudentProfile who is a part of this project's team. (Relationship: StudentProfile 1:N ProjectTeamMember)"
-        },
-        "role": {
-          "type": "string",
-          "description": "The specific role the student holds within the project team (e.g., 'Lead Designer', 'Backend Developer')."
-        },
-        "joinedAt": {
-          "type": "string",
-          "description": "Timestamp when the student joined the project team.",
-          "format": "date-time"
-        },
-        "contributionDescription": {
-          "type": "string",
-          "description": "A description of the student's contributions to the project, for portfolio purposes."
-        },
-        "isCreator": {
-          "type": "boolean",
-          "description": "Indicates if this student is the original creator/initiator of the project."
-        },
-        "status": {
-          "type": "string",
-          "description": "The status of the student's involvement in the project (e.g., 'Active', 'Left', 'Completed')."
-        }
-      },
-      "required": [
-        "id",
-        "projectId",
-        "studentId",
-        "role",
-        "joinedAt",
-        "isCreator",
-        "status"
-      ]
+      "required": ["title", "description", "status", "projectType", "projectMembers", "creatorId"]
     },
     "Task": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Task",
       "type": "object",
-      "description": "Represents an individual task within a project, managed by the AI project assistant.",
+      "description": "Actionable task within a project.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Task entity."
-        },
-        "projectId": {
-          "type": "string",
-          "description": "Reference to the Project this task belongs to. (Relationship: Project 1:N Task)"
-        },
-        "title": {
-          "type": "string",
-          "description": "The title or brief description of the task."
-        },
-        "description": {
-          "type": "string",
-          "description": "A detailed description of what needs to be done for the task."
-        },
-        "assignedToStudentId": {
-          "type": "string",
-          "description": "Reference to the StudentProfile assigned to this task. (Relationship: StudentProfile 1:N Task)"
-        },
-        "status": {
-          "type": "string",
-          "description": "The current status of the task (e.g., 'ToDo', 'InProgress', 'Review', 'Done')."
-        },
-        "dueDate": {
-          "type": "string",
-          "description": "The deadline for completing the task.",
-          "format": "date-time"
-        },
-        "priority": {
-          "type": "string",
-          "description": "The priority level of the task (e.g., 'Low', 'Medium', 'High')."
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp when the task was created.",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "description": "Timestamp when the task was last updated.",
-          "format": "date-time"
-        }
+        "projectId": { "type": "string" },
+        "title": { "type": "string" },
+        "status": { "type": "string", "enum": ["ToDo", "InProgress", "Done"] },
+        "assignedRole": { "type": "string" },
+        "projectMembers": { "type": "object" }
       },
-      "required": [
-        "id",
-        "projectId",
-        "title",
-        "description",
-        "status",
-        "priority",
-        "createdAt",
-        "updatedAt"
-      ]
+      "required": ["projectId", "title", "status", "projectMembers"]
     },
     "Message": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Message",
       "type": "object",
-      "description": "Represents a single chat message within a project's collaborative workspace.",
+      "description": "Real-time communication.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Message entity."
-        },
-        "projectId": {
-          "type": "string",
-          "description": "Reference to the Project the message belongs to. (Relationship: Project 1:N Message)"
-        },
-        "senderId": {
-          "type": "string",
-          "description": "Reference to the User who sent the message. (Relationship: User 1:N Message)"
-        },
-        "content": {
-          "type": "string",
-          "description": "The text content of the message."
-        },
-        "timestamp": {
-          "type": "string",
-          "description": "The exact time when the message was sent.",
-          "format": "date-time"
-        },
-        "readByStudentIds": {
-          "type": "array",
-          "description": "References to StudentProfile IDs who have read this message. (Relationship: StudentProfile N:N Message)",
-          "items": {
-            "type": "string"
-          }
-        }
+        "projectId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "content": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "projectMembers": { "type": "object" }
       },
-      "required": [
-        "id",
-        "projectId",
-        "senderId",
-        "content",
-        "timestamp"
-      ]
+      "required": ["projectId", "senderId", "content", "timestamp", "projectMembers"]
     }
   },
   "auth": {
-    "providers": [
-      "password",
-      "anonymous"
-    ]
+    "providers": ["password", "google", "anonymous"]
   },
   "firestore": {
-    "structure": [
-      {
-        "path": "/users/{userId}",
-        "definition": {
-          "entityName": "User",
-          "schema": {
-            "$ref": "#/backend/entities/User"
-          },
-          "description": "Stores the base user authentication information and general user details. This document's ID (`userId`) must match `request.auth.uid` for direct user ownership and access control.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user, matching `request.auth.uid`."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/studentProfiles/{studentId}",
-        "definition": {
-          "entityName": "StudentProfile",
-          "schema": {
-            "$ref": "#/backend/entities/StudentProfile"
-          },
-          "description": "Stores detailed profile information for a student user. The document ID (`studentId`) must match the associated `userId` (`request.auth.uid`) for direct ownership, simplifying authorization.",
-          "params": [
-            {
-              "name": "studentId",
-              "description": "The unique identifier of the student, which is equivalent to their `userId`."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/companyProfiles/{companyId}",
-        "definition": {
-          "entityName": "CompanyProfile",
-          "schema": {
-            "$ref": "#/backend/entities/CompanyProfile"
-          },
-          "description": "Stores detailed profile information for a company user. The document ID (`companyId`) must match the associated `userId` (`request.auth.uid`) for direct ownership, simplifying authorization.",
-          "params": [
-            {
-              "name": "companyId",
-              "description": "The unique identifier of the company, which is equivalent to their `userId`."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/universityProfiles/{universityId}",
-        "definition": {
-          "entityName": "UniversityProfile",
-          "schema": {
-            "$ref": "#/backend/entities/UniversityProfile"
-          },
-          "description": "Stores detailed profile information for a university user. The document ID (`universityId`) must match the associated `userId` (`request.auth.uid`) for direct ownership, simplifying authorization.",
-          "params": [
-            {
-              "name": "universityId",
-              "description": "The unique identifier of the university, which is equivalent to their `userId`."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/skills/{skillId}",
-        "definition": {
-          "entityName": "Skill",
-          "schema": {
-            "$ref": "#/backend/entities/Skill"
-          },
-          "description": "A global, curated list of skills available on the platform. These documents are publicly readable, but write access is restricted (e.g., to platform administrators).",
-          "params": [
-            {
-              "name": "skillId",
-              "description": "The unique identifier for the skill."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/projects/{projectId}",
-        "definition": {
-          "entityName": "Project",
-          "schema": {
-            "$ref": "#/backend/entities/Project"
-          },
-          "description": "Stores the core details of a collaborative project. Includes a denormalized `projectMembers: { [userId]: 'role' }` map to achieve Authorization Independence. This enables secure `list` operations for projects a user is involved in (QAPs) and facilitates atomic rules without `get()` calls.",
-          "params": [
-            {
-              "name": "projectId",
-              "description": "The unique identifier for the project."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/projects/{projectId}/teamMembers/{teamMemberId}",
-        "definition": {
-          "entityName": "ProjectTeamMember",
-          "schema": {
-            "$ref": "#/backend/entities/ProjectTeamMember"
-          },
-          "description": "Details a student's role and contributions within a specific project. This document includes a denormalized `projectMembers: { [userId]: 'role' }` map, copied from its parent Project, to ensure Authorization Independence for atomic security rules.",
-          "params": [
-            {
-              "name": "projectId",
-              "description": "The unique identifier of the parent project."
-            },
-            {
-              "name": "teamMemberId",
-              "description": "The unique identifier for the project team member entry. The `studentId` field within the document will reference the actual `userId` of the student."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/projects/{projectId}/tasks/{taskId}",
-        "definition": {
-          "entityName": "Task",
-          "schema": {
-            "$ref": "#/backend/entities/Task"
-          },
-          "description": "Represents individual tasks within a project. Each task includes a denormalized `projectMembers: { [userId]: 'role' }` map, copied from its parent Project, to achieve Authorization Independence and enable robust, atomic security rules for task access.",
-          "params": [
-            {
-              "name": "projectId",
-              "description": "The unique identifier of the parent project."
-            },
-            {
-              "name": "taskId",
-              "description": "The unique identifier for the task."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/projects/{projectId}/messages/{messageId}",
-        "definition": {
-          "entityName": "Message",
-          "schema": {
-            "$ref": "#/backend/entities/Message"
-          },
-          "description": "Stores chat messages exchanged within a project's collaborative workspace. Each message includes a denormalized `projectMembers: { [userId]: 'role' }` map, copied from its parent Project, to ensure Authorization Independence and secure real-time chat updates.",
-          "params": [
-            {
-              "name": "projectId",
-              "description": "The unique identifier of the parent project."
-            },
-            {
-              "name": "messageId",
-              "description": "The unique identifier for the message."
-            }
-          ]
-        }
-      }
-    ],
-    "reasoning": "The recommended Firestore structure is designed to adhere strictly to the core design principles, prioritizing Authorization Independence, Clarity of Intent, DBAC, QAPs, and Invariants. The primary strategy involves extensive denormalization of authorization contexts and rigorous structural segregation.\n\n**Authorization Independence:** This is achieved by embedding the `projectMembers` map directly into every document that requires collaborative access. For a top-level `Project` document (`/projects/{projectId}`), the `projectMembers` map explicitly lists `userId`s and their `role`s within that project. This allows security rules to evaluate membership directly on the `Project` document without relying on `get()` operations to query subcollections for team members. Critically, for all subcollections under a project (`/projects/{projectId}/teamMembers/{teamMemberId}`, `/projects/{projectId}/tasks/{taskId}`, `/projects/{projectId}/messages/{messageId}`), the `projectMembers` map from the parent `Project` document is copied into *each* subdocument. This eliminates any need for `get()` calls to the parent `Project` document, making rules atomic, highly performant, and significantly easier to write and debug. For user profiles (`/studentProfiles/{studentId}`, etc.), ownership is inherently established by making the `userId` (derived from `request.auth.uid`) the document ID, thus allowing direct path-based authorization without `get()` calls.\n\n**QAPs (Queries as Authorization Predicates):** The denormalization of `projectMembers` directly supports secure `list` operations. Users can query the `/projects` collection with a `where('projectMembers.' + request.auth.uid, '!=', null)` clause. This query efficiently returns only the projects where the authenticated user is a member, directly satisfying the QAP mandate. Similarly, for subcollections like `tasks` or `messages`, once a user has access to the parent project (meaning their `uid` is in `projectMembers`), they can `list` the subdocuments, with security rules on those subdocuments checking the denormalized `projectMembers` field directly. This ensures that a user can only list tasks or messages if they are part of the project team, maintaining data integrity and security.\n\n**Structural Segregation:** Collections are segmented based on their security posture. For example, `users`, `studentProfiles`, `companyProfiles`, and `universityProfiles` are structured for individual user ownership (the document ID matches the `userId`). `skills` are global and publicly readable, but write-protected. `projects` and their subcollections are collaborative, managed by the `projectMembers` map. This separation simplifies security rules by avoiding mixed access requirements within a single collection.\n\n**Access Modeling:** Path-based ownership is used for user-specific profiles (`/studentProfiles/{studentId}` where `{studentId}` is the `userId`). Collaborative data (projects and their nested data) consistently use the **Membership Map** (`projectMembers: {uid: \"role\"}`) denormalized at every level requiring access control. Global roles (e.g., for skill management) would be handled by dedicated top-level collections for existence-based checks, if required.\n\nThis architecture significantly reduces rule complexity, enhances security by design, and ensures scalability and debuggability for DreamStack's real-time collaborative features."
+    "/users/{userId}": { "schema": "User", "description": "Owner access only." },
+    "/profiles/{userId}": { "schema": "Profile", "description": "Public read, owner write." },
+    "/institutions/{userId}": { "schema": "Institution", "description": "Public read, owner write." },
+    "/projects/{projectId}": { "schema": "Project", "description": "Member access based on projectMembers map." },
+    "/projects/{projectId}/tasks/{taskId}": { "schema": "Task", "description": "Inherits access from parent projectMembers map." },
+    "/projects/{projectId}/messages/{messageId}": { "schema": "Message", "description": "Inherits access from parent projectMembers map." }
   }
 }
