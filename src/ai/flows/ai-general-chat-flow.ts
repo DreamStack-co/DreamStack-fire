@@ -1,8 +1,8 @@
 'use server';
 /**
- * @fileOverview The core DreamStack AI assistant flow for independent users.
+ * @fileOverview The core DreamStack AI assistant flow for educators and mentors.
  *
- * - aiGeneralChat - Handles general task-oriented chat requests.
+ * - aiGeneralChat - Handles general task-oriented chat requests for teachers.
  * - AiGeneralChatInput - The input type for the aiGeneralChat function.
  * - AiGeneralChatOutput - The return type for the aiGeneralChat function.
  */
@@ -12,13 +12,13 @@ import { z } from 'genkit';
 import { DREAMSTACK_AI_SYSTEM_PROMPT } from '@/ai/constants';
 
 const AiGeneralChatInputSchema = z.object({
-  prompt: z.string().describe('The user query or task to be completed.'),
-  userSkillLevel: z.enum(['beginner', 'intermediate', 'expert']).optional().default('intermediate').describe('The user\'s current expertise level.'),
+  prompt: z.string().describe('The educator\'s query or task (e.g., lesson plan request, assignment help).'),
+  userSkillLevel: z.enum(['beginner', 'intermediate', 'expert']).optional().default('intermediate').describe('The intended student audience level or educator expertise.'),
 });
 export type AiGeneralChatInput = z.infer<typeof AiGeneralChatInputSchema>;
 
 const AiGeneralChatOutputSchema = z.object({
-  text: z.string().describe('The direct, result-oriented response.'),
+  text: z.string().describe('The structured educational response.'),
 });
 export type AiGeneralChatOutput = z.infer<typeof AiGeneralChatOutputSchema>;
 
@@ -31,14 +31,16 @@ const prompt = ai.definePrompt({
   input: { schema: AiGeneralChatInputSchema },
   output: { schema: AiGeneralChatOutputSchema },
   system: DREAMSTACK_AI_SYSTEM_PROMPT,
-  prompt: `User Expertise Level: {{{userSkillLevel}}}
+  prompt: `Target Level: {{{userSkillLevel}}}
 
 Request: {{{prompt}}}
 
-Please provide a result-oriented response. Follow the mandatory structure: 
-1. Result 
-2. Steps (if needed) 
-3. Improvement Tips.`,
+Please provide a structured response for an educator. Follow the mandatory structure: 
+1. Topic Overview 
+2. Detailed Explanation 
+3. Teaching Plan 
+4. Activities or Assignments 
+5. Summary.`,
 });
 
 const aiGeneralChatFlow = ai.defineFlow(
@@ -49,6 +51,6 @@ const aiGeneralChatFlow = ai.defineFlow(
   },
   async (input) => {
     const { text } = await prompt(input);
-    return { text: text || 'I am sorry, I could not generate a response at this time.' };
+    return { text: text || 'I am sorry, I could not generate an educational response at this time.' };
   }
 );
