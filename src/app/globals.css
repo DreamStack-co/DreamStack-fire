@@ -62,14 +62,6 @@
   @apply bg-clip-text text-transparent bg-gradient-to-r from-primary via-accent to-primary bg-[length:200%_auto] animate-gradient;
 }
 
-.glow-primary {
-  box-shadow: 0 0 50px -12px rgba(83, 54, 226, 0.4);
-}
-
-.glow-accent {
-  box-shadow: 0 0 50px -12px rgba(136, 165, 225, 0.3);
-}
-
 @keyframes gradient {
   0% { background-position: 0% 50%; }
   50% { background-position: 100% 50%; }
@@ -91,7 +83,7 @@
   @apply bg-white/10 rounded-full hover:bg-white/20 transition-colors;
 }
 
-/* Right Panel Layout */
+/* Three-Column Command Layout */
 .command-panel-right {
   @apply hidden xl:flex flex-col w-96 border-l border-white/[0.05] bg-black/20 shrink-0 backdrop-blur-3xl;
 }
