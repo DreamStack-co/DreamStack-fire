@@ -1,7 +1,8 @@
 
 import Link from 'next/link';
 import { Button } from "@/components/ui/button";
-import { Rocket, ShieldCheck, Target, Briefcase, GraduationCap, ArrowRight, Zap, School } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Rocket, ShieldCheck, User, Briefcase, GraduationCap, ArrowRight, Zap, School, Sparkles, Star } from "lucide-react";
 
 export default function Home() {
   return (
@@ -15,13 +16,13 @@ export default function Home() {
         </Link>
         <nav className="ml-auto flex gap-4 sm:gap-6 items-center">
           <Link className="text-sm font-semibold hover:text-primary transition-colors" href="/projects">
-            Explore Ventures
+            Explore
           </Link>
           <Link className="text-sm font-semibold hover:text-primary transition-colors" href="/institutions/register">
-            For Institutions
+            Institutions
           </Link>
           <Button asChild variant="default" size="sm" className="rounded-full px-6">
-            <Link href="/dashboard">Join the Forge</Link>
+            <Link href="/dashboard">Enter Forge</Link>
           </Button>
         </nav>
       </header>
@@ -32,25 +33,25 @@ export default function Home() {
           <div className="container px-4 md:px-6 relative">
             <div className="flex flex-col items-center text-center space-y-8">
               <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 py-1.5 text-sm font-bold text-primary">
-                <Zap className="h-4 w-4 fill-primary" />
-                Verified Proof-of-Work Marketplace
+                <Sparkles className="h-4 w-4 fill-primary" />
+                Featured: Solo-to-Team Bridge
               </div>
               
               <div className="space-y-4 max-w-4xl">
                 <h1 className="text-5xl font-extrabold tracking-tight sm:text-6xl xl:text-7xl/none font-headline">
-                  Official Educational <span className="bg-clip-text text-transparent bg-gradient-to-r from-primary to-accent">Project Forge.</span>
+                  Where Elite Builders <span className="bg-clip-text text-transparent bg-gradient-to-r from-primary to-accent">Launch Legends.</span>
                 </h1>
                 <p className="max-w-[800px] mx-auto text-muted-foreground md:text-xl lg:text-2xl font-medium leading-relaxed">
-                  The first global platform connecting verified student talent with official Institutional oversight and government-certified backing.
+                  Start solo, build your proof, and scale into a powerhouse team. Verified by AI and backed by global institutions.
                 </p>
               </div>
 
               <div className="flex flex-col gap-4 min-[400px]:flex-row pt-4">
                 <Button asChild size="lg" className="px-10 h-14 text-lg rounded-full shadow-xl shadow-primary/25">
-                  <Link href="/dashboard">Start Your Project</Link>
+                  <Link href="/dashboard">Start Solo Journey</Link>
                 </Button>
                 <Button asChild variant="outline" size="lg" className="px-10 h-14 text-lg rounded-full border-2">
-                  <Link href="/institutions/register">Partner Institution</Link>
+                  <Link href="/institutions/register">Institutional Partner</Link>
                 </Button>
               </div>
             </div>
@@ -60,32 +61,94 @@ export default function Home() {
         <section className="w-full py-24 bg-secondary/30">
           <div className="container px-4 md:px-6">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
-              <div className="flex flex-col space-y-4">
-                <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
-                  <ShieldCheck className="h-6 w-6" />
+              <div className="flex flex-col space-y-4 group">
+                <div className="h-14 w-14 rounded-2xl bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-all duration-300">
+                  <User className="h-7 w-7" />
                 </div>
-                <h3 className="text-2xl font-bold">Government Certified</h3>
+                <h3 className="text-2xl font-bold flex items-center gap-2">
+                  Solo Individual <Star className="h-4 w-4 text-yellow-500 fill-yellow-500" />
+                </h3>
                 <p className="text-muted-foreground leading-relaxed">
-                  Institutions must provide official registration documents. Our AI audits credentials against global educational standards to ensure legitimacy.
+                  The "Elite Individual" path. Build your own profile, showcase solo proof-of-work, and only invite collaborators when your venture is ready for hyper-growth.
                 </p>
               </div>
-              <div className="flex flex-col space-y-4">
-                <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
-                  <School className="h-6 w-6" />
+              <div className="flex flex-col space-y-4 group">
+                <div className="h-14 w-14 rounded-2xl bg-accent/10 flex items-center justify-center text-accent group-hover:bg-accent group-hover:text-accent-foreground transition-all duration-300">
+                  <GraduationCap className="h-7 w-7" />
                 </div>
-                <h3 className="text-2xl font-bold">Institutional Backing</h3>
+                <h3 className="text-2xl font-bold">Academic Student</h3>
                 <p className="text-muted-foreground leading-relaxed">
-                  Universities can officially sponsor and verify student project paths, providing a layer of academic rigor to every venture.
+                  Join university-backed project pods. Work with fellow students under the guidance of verified Institutional mentors and academic rigor.
                 </p>
               </div>
-              <div className="flex flex-col space-y-4">
-                <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
-                  <Briefcase className="h-6 w-6" />
+              <div className="flex flex-col space-y-4 group">
+                <div className="h-14 w-14 rounded-2xl bg-indigo-500/10 flex items-center justify-center text-indigo-500 group-hover:bg-indigo-500 group-hover:text-white transition-all duration-300">
+                  <School className="h-7 w-7" />
                 </div>
-                <h3 className="text-2xl font-bold">Verified Portfolio</h3>
+                <h3 className="text-2xl font-bold">Verified Institution</h3>
                 <p className="text-muted-foreground leading-relaxed">
-                  Every contribution is recorded and verified by AI and backed by the institution. Build a portfolio that carries weight in the industry.
+                  Official government-certified backing. Universities provide registration documents to verify student ventures and proprietary academic credits.
                 </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="py-24 border-t overflow-hidden">
+          <div className="container px-4 md:px-6">
+            <div className="flex flex-col items-center gap-4 text-center mb-16">
+              <h2 className="text-4xl font-black">AI-Powered Elite Verification</h2>
+              <p className="text-muted-foreground max-w-xl">Every profile is audited. Only those with real proof-of-work achieve featured status.</p>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+              <div className="relative group">
+                <div className="absolute -inset-1 bg-gradient-to-r from-primary to-accent rounded-3xl blur opacity-25 group-hover:opacity-50 transition duration-1000"></div>
+                <div className="relative bg-card p-8 rounded-3xl border shadow-2xl">
+                  <div className="flex items-center gap-4 mb-6">
+                    <div className="h-12 w-12 rounded-full bg-muted animate-pulse"></div>
+                    <div className="space-y-2">
+                      <div className="h-4 w-32 bg-muted rounded"></div>
+                      <div className="h-3 w-24 bg-muted rounded"></div>
+                    </div>
+                    <Badge className="ml-auto bg-primary/20 text-primary border-none">Elite Builder</Badge>
+                  </div>
+                  <div className="space-y-4">
+                    <div className="h-4 w-full bg-muted rounded"></div>
+                    <div className="h-4 w-5/6 bg-muted rounded"></div>
+                    <div className="h-4 w-4/6 bg-muted rounded"></div>
+                  </div>
+                  <div className="mt-8 pt-8 border-t flex justify-between">
+                    <div className="flex -space-x-2">
+                       {[1,2,3].map(i => <div key={i} className="h-8 w-8 rounded-full border-2 border-card bg-muted"></div>)}
+                    </div>
+                    <Button size="sm" variant="outline" asChild>
+                      <Link href="/profile">View Full Proof</Link>
+                    </Button>
+                  </div>
+                </div>
+              </div>
+              <div className="space-y-6">
+                <div className="flex gap-4">
+                  <div className="h-10 w-10 shrink-0 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                    <Zap className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h4 className="font-bold text-lg">Instant Verification</h4>
+                    <p className="text-sm text-muted-foreground">Our AI audits your GitHub, Portfolio, or Media links in real-time.</p>
+                  </div>
+                </div>
+                <div className="flex gap-4">
+                  <div className="h-10 w-10 shrink-0 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                    <Star className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h4 className="font-bold text-lg">Elite Marketplace Perks</h4>
+                    <p className="text-sm text-muted-foreground">Featured profiles get 5x more project invites and exclusive institutional funding opportunities.</p>
+                  </div>
+                </div>
+                <Button size="lg" className="rounded-full px-8" asChild>
+                  <Link href="/profile">Get Verified Now</Link>
+                </Button>
               </div>
             </div>
           </div>
@@ -98,7 +161,7 @@ export default function Home() {
             <Rocket className="h-6 w-6 text-primary" />
             <span className="font-bold text-xl tracking-tighter">DreamStack</span>
           </div>
-          <p className="text-sm text-muted-foreground font-medium">© 2024 DreamStack Global. Official Educational Infrastructure.</p>
+          <p className="text-sm text-muted-foreground font-medium">© 2024 DreamStack Global. Official Elite Infrastructure.</p>
         </div>
       </footer>
     </div>

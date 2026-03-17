@@ -3,19 +3,21 @@
   "entities": {
     "UserProfile": {
       "title": "User Profile",
-      "description": "Information about a student or builder on the platform.",
+      "description": "Information about a student, solo builder, or elite professional.",
       "type": "object",
       "properties": {
         "uid": { "type": "string" },
         "name": { "type": "string" },
         "email": { "type": "string" },
         "bio": { "type": "string" },
+        "profileType": { "enum": ["student", "individual", "institution-admin"] },
+        "isElite": { "type": "boolean", "description": "Whether the user has achieved 'Elite' featured status through proof-of-work." },
+        "collaborationMode": { "type": "boolean", "description": "If true, the solo builder is open to team invites." },
         "skills": { "type": "array", "items": { "type": "string" } },
         "githubUrl": { "type": "string", "format": "uri" },
-        "portfolioUrl": { "type": "string", "format": "uri" },
-        "institutionId": { "type": "string" }
+        "portfolioUrl": { "type": "string", "format": "uri" }
       },
-      "required": ["uid", "name", "email"]
+      "required": ["uid", "name", "email", "profileType"]
     },
     "InstitutionProfile": {
       "title": "Institution Profile",
@@ -27,25 +29,23 @@
         "registrationId": { "type": "string" },
         "documentUrl": { "type": "string" },
         "isVerified": { "type": "boolean" },
-        "location": { "type": "string" },
-        "contactEmail": { "type": "string" }
+        "location": { "type": "string" }
       },
       "required": ["uid", "officialName", "registrationId"]
     },
     "Project": {
       "title": "Dream Project",
-      "description": "A collaborative project posted by a student.",
+      "description": "A project posted by an individual or a student team.",
       "type": "object",
       "properties": {
         "id": { "type": "string" },
         "ownerId": { "type": "string" },
-        "institutionId": { "type": "string" },
         "title": { "type": "string" },
         "description": { "type": "string" },
-        "requiredRoles": { "type": "array", "items": { "type": "string" } },
+        "projectType": { "enum": ["solo", "collaborative"] },
         "status": { "enum": ["open", "in-progress", "completed"] }
       },
-      "required": ["ownerId", "title", "description"]
+      "required": ["ownerId", "title", "description", "projectType"]
     }
   },
   "auth": {
