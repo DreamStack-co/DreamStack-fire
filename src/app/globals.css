@@ -4,25 +4,35 @@
 
 @layer base {
   :root {
-    --background: 240 10% 2%;
+    /* Primary Color: #5336E2 -> HSL(250, 76%, 55%) */
+    --background: 250 20% 4%;
     --foreground: 0 0% 98%;
-    --card: 240 10% 4%;
+    
+    --card: 250 20% 6%;
     --card-foreground: 0 0% 98%;
-    --popover: 240 10% 4%;
+    
+    --popover: 250 20% 6%;
     --popover-foreground: 0 0% 98%;
-    --primary: 263.4 70% 50.4%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 240 3.7% 10%;
+    
+    --primary: 250 76% 55%;
+    --primary-foreground: 0 0% 100%;
+    
+    --secondary: 250 10% 12%;
     --secondary-foreground: 0 0% 98%;
-    --muted: 240 3.7% 10%;
-    --muted-foreground: 240 5% 60%;
-    --accent: 263.4 70% 50.4%;
-    --accent-foreground: 0 0% 98%;
+    
+    --muted: 250 10% 12%;
+    --muted-foreground: 250 5% 65%;
+    
+    --accent: 220 60% 71%;
+    --accent-foreground: 250 20% 4%;
+    
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
-    --border: 240 3.7% 12%;
-    --input: 240 3.7% 12%;
-    --ring: 263.4 70% 50.4%;
+    
+    --border: 250 10% 15%;
+    --input: 250 10% 15%;
+    --ring: 250 76% 55%;
+    
     --radius: 1.5rem;
   }
 }
@@ -35,20 +45,29 @@
     @apply bg-background text-foreground font-body antialiased selection:bg-primary/30;
   }
   h1, h2, h3, h4, h5, h6 {
-    @apply font-headline tracking-tighter;
+    @apply font-headline tracking-tighter font-black;
   }
 }
 
+/* Elite Component Utilities */
 .glass-card {
-  @apply bg-white/[0.03] backdrop-blur-3xl border border-white/[0.08] shadow-2xl;
+  @apply bg-white/[0.03] backdrop-blur-3xl border border-white/[0.08] shadow-2xl transition-all duration-300;
+}
+
+.glass-panel {
+  @apply bg-black/40 backdrop-blur-2xl border-white/[0.05];
 }
 
 .gradient-text {
-  @apply bg-clip-text text-transparent bg-gradient-to-r from-primary via-purple-400 to-primary bg-[length:200%_auto] animate-gradient;
+  @apply bg-clip-text text-transparent bg-gradient-to-r from-primary via-accent to-primary bg-[length:200%_auto] animate-gradient;
 }
 
-.command-panel-right {
-  @apply hidden xl:flex flex-col w-96 border-l border-white/[0.05] bg-black/20 shrink-0;
+.glow-primary {
+  box-shadow: 0 0 50px -12px rgba(83, 54, 226, 0.4);
+}
+
+.glow-accent {
+  box-shadow: 0 0 50px -12px rgba(136, 165, 225, 0.3);
 }
 
 @keyframes gradient {
@@ -58,10 +77,10 @@
 }
 
 .animate-gradient {
-  animation: gradient 6s ease infinite;
+  animation: gradient 8s ease infinite;
 }
 
-/* Custom Scrollbar */
+/* Scrollbar Refinement */
 ::-webkit-scrollbar {
   width: 6px;
 }
@@ -72,6 +91,7 @@
   @apply bg-white/10 rounded-full hover:bg-white/20 transition-colors;
 }
 
-.glow-primary {
-  box-shadow: 0 0 50px -12px rgba(124, 58, 237, 0.3);
+/* Right Panel Layout */
+.command-panel-right {
+  @apply hidden xl:flex flex-col w-96 border-l border-white/[0.05] bg-black/20 shrink-0 backdrop-blur-3xl;
 }
