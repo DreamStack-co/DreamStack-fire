@@ -23,7 +23,7 @@
     --border: 240 3.7% 12%;
     --input: 240 3.7% 12%;
     --ring: 263.4 70% 50.4%;
-    --radius: 1.25rem;
+    --radius: 1.5rem;
   }
 }
 
@@ -40,7 +40,7 @@
 }
 
 .glass-card {
-  @apply bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] shadow-2xl;
+  @apply bg-white/[0.03] backdrop-blur-3xl border border-white/[0.08] shadow-2xl;
 }
 
 .gradient-text {
@@ -70,4 +70,8 @@
 }
 ::-webkit-scrollbar-thumb {
   @apply bg-white/10 rounded-full hover:bg-white/20 transition-colors;
+}
+
+.glow-primary {
+  box-shadow: 0 0 50px -12px rgba(124, 58, 237, 0.3);
 }
