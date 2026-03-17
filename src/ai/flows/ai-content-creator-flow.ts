@@ -1,19 +1,17 @@
 'use server';
 /**
  * @fileOverview Professional Content Creator AI agent.
- *
- * - aiContentCreator - A function that generates high-quality, structured content.
- * - AiContentCreatorInput - The input type for the content creation process.
- * - AiContentCreatorOutput - The return type for the content creation process.
  */
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
+import { DREAMSTACK_AI_SYSTEM_PROMPT } from '@/ai/constants';
 
 const AiContentCreatorInputSchema = z.object({
   topic: z.string().describe('The main topic or subject to write about.'),
   tone: z.enum(['formal', 'casual', 'marketing']).default('marketing').describe('The desired tone of the content.'),
   additionalContext: z.string().optional().describe('Any extra details or specific requirements for the content.'),
+  userSkillLevel: z.enum(['beginner', 'intermediate', 'expert']).optional().default('intermediate'),
 });
 export type AiContentCreatorInput = z.infer<typeof AiContentCreatorInputSchema>;
 
@@ -32,12 +30,11 @@ const contentPrompt = ai.definePrompt({
   name: 'aiContentCreatorPrompt',
   input: { schema: AiContentCreatorInputSchema },
   output: { schema: AiContentCreatorOutputSchema },
-  prompt: `You are an elite Professional Content Creator for DreamStack builders.
-Your goal is to generate high-quality, structured content that is engaging and useful.
-
-Topic: {{{topic}}}
+  system: DREAMSTACK_AI_SYSTEM_PROMPT + "\n\nAs a professional content creator, your goal is to generate high-quality, structured content.",
+  prompt: `Topic: {{{topic}}}
 Tone: {{{tone}}}
 Context: {{{additionalContext}}}
+User Skill Level: {{{userSkillLevel}}}
 
 Requirements:
 - Ensure the title is punchy and relevant.

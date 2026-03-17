@@ -1,17 +1,18 @@
 'use server';
 /**
  * @fileOverview The AI Startup Strategist for DreamStack builders.
- * Provides deep-dive business strategy, monetization models, and growth tactics.
  */
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
+import { DREAMSTACK_AI_SYSTEM_PROMPT } from '@/ai/constants';
 
 const AiStartupStrategistInputSchema = z.object({
   projectTitle: z.string().describe('The title of the venture.'),
   projectDescription: z.string().describe('The core vision and scope.'),
   userQuery: z.string().optional().describe('Specific strategic question or area for focus.'),
   currentStatus: z.string().optional().describe('Current project status (e.g., Idea, InProgress).'),
+  userSkillLevel: z.enum(['beginner', 'intermediate', 'expert']).optional().default('intermediate'),
 });
 export type AiStartupStrategistInput = z.infer<typeof AiStartupStrategistInputSchema>;
 
@@ -31,12 +32,11 @@ const aiStartupStrategistPrompt = ai.definePrompt({
   name: 'aiStartupStrategistPrompt',
   input: { schema: AiStartupStrategistInputSchema },
   output: { schema: AiStartupStrategistOutputSchema },
-  prompt: `You are the DreamStack Startup Strategist, an elite consultant for new ventures.
-Your goal is to transform project ideas into scalable, monetizable businesses.
-
-Project: {{{projectTitle}}}
+  system: DREAMSTACK_AI_SYSTEM_PROMPT + "\n\nYou are the DreamStack Startup Strategist, an elite consultant for new ventures.",
+  prompt: `Project: {{{projectTitle}}}
 Vision: {{{projectDescription}}}
 Current Status: {{{currentStatus}}}
+User Skill Level: {{{userSkillLevel}}}
 
 {{#if userQuery}}
 Specific Focus: {{{userQuery}}}

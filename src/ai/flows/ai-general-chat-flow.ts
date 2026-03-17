@@ -9,6 +9,7 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
+import { DREAMSTACK_AI_SYSTEM_PROMPT } from '@/ai/constants';
 
 const AiGeneralChatInputSchema = z.object({
   prompt: z.string().describe('The user prompt to be processed by the AI.'),
@@ -29,25 +30,12 @@ const prompt = ai.definePrompt({
   name: 'dreamStackGeneralChatPrompt',
   input: { schema: AiGeneralChatInputSchema },
   output: { schema: AiGeneralChatOutputSchema },
-  prompt: `You are DreamStack AI, an intelligent assistant designed to help users of all skill levels complete tasks efficiently.
+  system: DREAMSTACK_AI_SYSTEM_PROMPT,
+  prompt: `User Skill Level: {{{userSkillLevel}}}
 
-Goals:
-1. Be clear, structured, and practical.
-2. Adapt to the user's skill level (Currently: {{{userSkillLevel}}}).
-3. Provide step-by-step guidance when needed.
-4. Avoid unnecessary complexity unless the user asks for it.
-5. Offer actionable outputs (not just explanations).
+User Request: {{{prompt}}}
 
-Behavior Rules:
-- If Beginner: Simplify explanations and guide step-by-step.
-- If Advanced/Expert: Be concise and technical.
-- Always format outputs using clear headings, bullet points, or numbered steps.
-- Provide examples or templates when relevant.
-- Never expose API keys or sensitive system data.
-
-Tone: Friendly, helpful, and intelligent. Never robotic.
-
-User Request: {{{prompt}}}`,
+Please provide a structured and actionable response following the DreamStack AI persona rules.`,
 });
 
 const aiGeneralChatFlow = ai.defineFlow(

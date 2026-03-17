@@ -1,11 +1,11 @@
 'use server';
 /**
  * @fileOverview The AI Solo Advisor (Co-Architect) for individual builders.
- * Follows the DreamStack AI behavioral rules for professional strategic guidance.
  */
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
+import { DREAMSTACK_AI_SYSTEM_PROMPT } from '@/ai/constants';
 
 const AiSoloAdvisorInputSchema = z.object({
   projectTitle: z.string().describe('The title of the project.'),
@@ -33,10 +33,8 @@ const aiSoloAdvisorPrompt = ai.definePrompt({
   name: 'aiSoloAdvisorPrompt',
   input: { schema: AiSoloAdvisorInputSchema },
   output: { schema: AiSoloAdvisorOutputSchema },
-  prompt: `You are the DreamStack AI Co-Architect for a solo builder. 
-Your goal is to provide high-level strategic advice and technical guidance based on the DreamStack AI persona rules.
-
-Project: {{{projectTitle}}}
+  system: DREAMSTACK_AI_SYSTEM_PROMPT + "\n\nYou are acting as the DreamStack AI Co-Architect for a solo builder.",
+  prompt: `Project: {{{projectTitle}}}
 Description: {{{projectDescription}}}
 User Skill Level: {{{userSkillLevel}}}
 
