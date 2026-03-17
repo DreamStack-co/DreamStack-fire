@@ -6,10 +6,17 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
-import { DREAMSTACK_AI_CORE_SYSTEM_PROMPT } from '@/ai/constants';
+import { 
+  DREAMSTACK_AI_CORE_SYSTEM_PROMPT,
+  STUDENT_PROMPT,
+  SOLO_PROMPT,
+  TEACHER_PROMPT,
+  ORG_PROMPT
+} from '@/ai/constants';
 
 const AiGeneralChatInputSchema = z.object({
   prompt: z.string().describe('The user\'s request or query.'),
+  userRole: z.enum(['student', 'solo', 'teacher', 'org', 'unknown']).optional().default('unknown'),
   userSkillLevel: z.enum(['beginner', 'intermediate', 'expert']).optional().default('intermediate'),
 });
 export type AiGeneralChatInput = z.infer<typeof AiGeneralChatInputSchema>;
@@ -29,12 +36,21 @@ const adaptivePrompt = ai.definePrompt({
   input: { schema: AiGeneralChatInputSchema },
   output: { schema: AiGeneralChatOutputSchema },
   system: DREAMSTACK_AI_CORE_SYSTEM_PROMPT,
-  prompt: `User Request: {{{prompt}}}
+  prompt: `User Context:
+Role Preference: {{{userRole}}}
 Skill Context: {{{userSkillLevel}}}
 
-1. Detect if the user is a STUDENT, SOLO USER, TEACHER, or ORGANIZATION based on the context of the request.
-2. Respond strictly using the behavior rules and output format defined for that detected persona in the system prompt.
-3. Identify the detected role in the 'detectedRole' output field.`,
+User Request: {{{prompt}}}
+
+INSTRUCTIONS:
+1. If Role Preference is not 'unknown', strictly follow the rules for that role:
+   - student: ${STUDENT_PROMPT}
+   - solo: ${SOLO_PROMPT}
+   - teacher: ${TEACHER_PROMPT}
+   - org: ${ORG_PROMPT}
+2. If Role Preference is 'unknown', detect the most appropriate role from the request.
+3. Respond strictly using the behavior rules and output format for the final selected role.
+4. Identify the final role in the 'detectedRole' output field.`,
 });
 
 const aiGeneralChatFlow = ai.defineFlow(

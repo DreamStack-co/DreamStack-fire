@@ -8,7 +8,7 @@ import { aiGeneralChat } from '@/ai/flows/ai-general-chat-flow';
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { prompt, skillLevel } = body;
+    const { prompt, skillLevel, role } = body;
 
     if (!prompt || typeof prompt !== 'string') {
       return NextResponse.json(
@@ -20,6 +20,7 @@ export async function POST(request: Request) {
     // Call the adaptive flow which handles role detection internally
     const result = await aiGeneralChat({ 
       prompt, 
+      userRole: role || 'unknown',
       userSkillLevel: skillLevel || 'intermediate' 
     });
 
