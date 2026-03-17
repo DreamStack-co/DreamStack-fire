@@ -7,10 +7,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Github, Globe, Plus, CheckCircle2, AlertCircle, Loader2, Star, Zap, User, GraduationCap, ShieldCheck } from "lucide-react";
+import { Github, Globe, Plus, CheckCircle2, AlertCircle, Loader2, Star, Zap, User, GraduationCap, ShieldCheck, Rocket } from "lucide-react";
 import { aiVerifyProof } from "@/ai/flows/ai-verify-proof-flow";
 import { toast } from "@/hooks/use-toast";
-import { Switch } from "@/components/ui/switch";
 
 export default function ProfilePage() {
   const [isVerifying, setIsVerifying] = useState(false);
