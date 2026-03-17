@@ -62,6 +62,9 @@ export default function Dashboard() {
           <Link href="/earn" className="flex items-center gap-4 px-5 py-4 text-muted-foreground hover:bg-white/[0.03] hover:text-white rounded-[1.25rem] font-bold transition-all">
             <CircleDollarSign className="h-5 w-5" /> Earn
           </Link>
+          <Link href="/settings" className="flex items-center gap-4 px-5 py-4 text-muted-foreground hover:bg-white/[0.03] hover:text-white rounded-[1.25rem] font-bold transition-all">
+            <Settings className="h-5 w-5" /> Settings
+          </Link>
         </nav>
         
         <div className="p-6 border-t border-white/[0.05]">
@@ -72,7 +75,7 @@ export default function Dashboard() {
             </Avatar>
             <div className="flex flex-col overflow-hidden">
               <span className="text-sm font-black truncate">{user?.email?.split('@')[0] || 'Builder'}</span>
-              <Badge variant="outline" className="w-fit text-[8px] font-black uppercase px-2 py-0 h-4 border-primary/30 text-primary bg-primary/5">Elite v2</Badge>
+              <Badge variant="outline" className="w-fit text-[8px] font-black uppercase px-2 py-0 h-4 border-primary/30 text-primary bg-primary/5">Elite v2.5</Badge>
             </div>
           </Link>
         </div>
@@ -102,12 +105,12 @@ export default function Dashboard() {
           <div className="p-10 md:p-16 max-w-6xl mx-auto space-y-16">
             <div className="space-y-4">
               <h2 className="text-6xl font-black tracking-tighter leading-none">Welcome, <span className="gradient-text">{user?.email?.split('@')[0] || 'Builder'}</span></h2>
-              <p className="text-muted-foreground font-bold text-2xl opacity-70">You have {projects?.length || 0} active missions in the forge.</p>
+              <p className="text-muted-foreground font-bold text-2xl opacity-70">Architecting your next {projects?.length || 0} missions.</p>
             </div>
 
             <Tabs defaultValue="active" className="w-full">
               <TabsList className="bg-white/[0.02] h-16 p-1.5 rounded-[1.5rem] border border-white/[0.05] gap-1 mb-12 backdrop-blur-xl">
-                <TabsTrigger value="active" className="font-black px-12 rounded-[1.25rem] data-[state=active]:bg-primary data-[state=active]:text-white data-[state=active]:shadow-2xl data-[state=active]:shadow-primary/20 transition-all h-full">My Ventures</TabsTrigger>
+                <TabsTrigger value="active" className="font-black px-12 rounded-[1.25rem] data-[state=active]:bg-primary data-[state=active]:text-white data-[state=active]:shadow-2xl data-[state=active]:shadow-primary/20 transition-all h-full">Active Ventures</TabsTrigger>
                 <TabsTrigger value="matches" className="font-black px-12 rounded-[1.25rem] data-[state=active]:bg-primary data-[state=active]:text-white data-[state=active]:shadow-2xl data-[state=active]:shadow-primary/20 transition-all h-full">Squad Matches</TabsTrigger>
               </TabsList>
               
@@ -150,7 +153,7 @@ export default function Dashboard() {
                     <div className="col-span-full py-40 text-center glass-card rounded-[4rem] border-dashed border-2">
                       <Rocket className="h-20 w-20 text-muted-foreground/10 mx-auto mb-8" />
                       <h3 className="text-3xl font-black mb-4">The Forge is Empty</h3>
-                      <p className="text-muted-foreground font-bold text-lg mb-12 max-w-sm mx-auto opacity-70">Launch your first solo venture or join a squad to begin your journey.</p>
+                      <p className="text-muted-foreground font-bold text-lg mb-12 max-w-sm mx-auto opacity-70">Initialize your first venture to begin the journey.</p>
                       <Button asChild size="lg" className="rounded-full px-16 h-18 font-black text-xl shadow-2xl shadow-primary/30 hover:scale-105 transition-all">
                         <Link href="/projects/new">Initialize First Mission</Link>
                       </Button>
@@ -187,8 +190,8 @@ export default function Dashboard() {
                   <span className="text-2xl font-black text-emerald-400">+1.2k</span>
                 </div>
                 <div className="p-6 rounded-[1.5rem] bg-white/[0.03] border border-white/[0.05]">
-                  <span className="text-[9px] font-black uppercase text-muted-foreground block mb-2 opacity-50">Squads</span>
-                  <span className="text-2xl font-black text-blue-400">03</span>
+                  <span className="text-[9px] font-black uppercase text-muted-foreground block mb-2 opacity-50">Active Ops</span>
+                  <span className="text-2xl font-black text-blue-400">{projects?.length || 0}</span>
                 </div>
               </div>
             </Card>
@@ -200,8 +203,8 @@ export default function Dashboard() {
               </h4>
               <div className="space-y-8">
                 {[
-                  { icon: Zap, title: "Proof Verified", desc: "React API Refactor", time: "2h ago", color: "text-purple-400" },
-                  { icon: Star, title: "Badge Earned", desc: "Elite Architect", time: "5h ago", color: "text-yellow-400" }
+                  { icon: Zap, title: "Proof Verified", desc: "Architecture Audit", time: "2h ago", color: "text-purple-400" },
+                  { icon: Star, title: "Badge Earned", desc: "Elite Builder v2", time: "5h ago", color: "text-yellow-400" }
                 ].map((act, i) => (
                   <div key={i} className="flex gap-6 group">
                     <div className={`h-12 w-12 rounded-[1rem] bg-white/[0.03] border border-white/[0.08] flex items-center justify-center shrink-0 ${act.color} group-hover:scale-110 transition-transform`}>
@@ -217,8 +220,10 @@ export default function Dashboard() {
               </div>
             </div>
 
-            <Button variant="outline" className="w-full h-16 rounded-[2rem] border-white/[0.08] bg-white/[0.02] hover:bg-white/[0.05] font-black text-xs uppercase tracking-[0.2em] transition-all">
-              Detailed Analytics <ChevronRight className="h-4 w-4 ml-3" />
+            <Button variant="outline" className="w-full h-16 rounded-[2rem] border-white/[0.08] bg-white/[0.02] hover:bg-white/[0.05] font-black text-xs uppercase tracking-[0.2em] transition-all" asChild>
+              <Link href="/profile">
+                Detailed Analytics <ChevronRight className="h-4 w-4 ml-3" />
+              </Link>
             </Button>
           </div>
         </ScrollArea>
