@@ -43,13 +43,23 @@ export default function RegisterPage() {
         role: role === 'teacher' ? 'mentor' : (role === 'org' ? 'admin' : 'student'),
         createdAt: serverTimestamp(),
         reputation: 0,
-        orgId: null
+        orgId: null,
+        onboarded: false
       };
 
+      // Create User
       setDoc(userRef, userData, { merge: true })
         .then(() => {
+          // Create Initial Empty Profile
+          const profileRef = doc(firestore, 'profiles', user.uid);
+          return setDoc(profileRef, {
+            fullName: userData.name,
+            createdAt: serverTimestamp()
+          }, { merge: true });
+        })
+        .then(() => {
           setIsPendingDoc(false);
-          router.push("/dashboard");
+          router.push("/onboarding");
         })
         .catch((err) => {
           console.error("Error creating user profile:", err);
