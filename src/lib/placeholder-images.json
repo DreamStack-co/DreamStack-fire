@@ -1,3 +1,28 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-students",
+      "description": "Diverse group of students collaborating on a project",
+      "imageUrl": "https://picsum.photos/seed/dreamstack1/1200/600",
+      "imageHint": "students collaboration"
+    },
+    {
+      "id": "project-thumb-1",
+      "description": "A futuristic mobile app interface",
+      "imageUrl": "https://picsum.photos/seed/proj1/800/600",
+      "imageHint": "mobile app"
+    },
+    {
+      "id": "project-thumb-2",
+      "description": "VR headset and student",
+      "imageUrl": "https://picsum.photos/seed/proj2/800/600",
+      "imageHint": "virtual reality"
+    },
+    {
+      "id": "student-avatar-1",
+      "description": "Student avatar portrait",
+      "imageUrl": "https://picsum.photos/seed/stud1/200/200",
+      "imageHint": "student portrait"
+    }
+  ]
 }
