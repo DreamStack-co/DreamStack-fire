@@ -13,22 +13,24 @@
         "skills": { "type": "array", "items": { "type": "string" } },
         "githubUrl": { "type": "string", "format": "uri" },
         "portfolioUrl": { "type": "string", "format": "uri" },
-        "verifiedProof": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "id": { "type": "string" },
-              "type": { "enum": ["code", "image", "document"] },
-              "url": { "type": "string" },
-              "description": { "type": "string" },
-              "aiVerified": { "type": "boolean" },
-              "verificationNote": { "type": "string" }
-            }
-          }
-        }
+        "institutionId": { "type": "string" }
       },
       "required": ["uid", "name", "email"]
+    },
+    "InstitutionProfile": {
+      "title": "Institution Profile",
+      "description": "Information about a university, college, or school.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "officialName": { "type": "string" },
+        "registrationId": { "type": "string" },
+        "documentUrl": { "type": "string" },
+        "isVerified": { "type": "boolean" },
+        "location": { "type": "string" },
+        "contactEmail": { "type": "string" }
+      },
+      "required": ["uid", "officialName", "registrationId"]
     },
     "Project": {
       "title": "Dream Project",
@@ -37,28 +39,13 @@
       "properties": {
         "id": { "type": "string" },
         "ownerId": { "type": "string" },
+        "institutionId": { "type": "string" },
         "title": { "type": "string" },
         "description": { "type": "string" },
         "requiredRoles": { "type": "array", "items": { "type": "string" } },
-        "durationWeeks": { "type": "number" },
-        "status": { "enum": ["open", "in-progress", "completed"] },
-        "tasks": { "type": "array" },
-        "milestones": { "type": "array" },
-        "finalProofUrl": { "type": "string" }
+        "status": { "enum": ["open", "in-progress", "completed"] }
       },
       "required": ["ownerId", "title", "description"]
-    },
-    "TeamApplication": {
-      "title": "Team Application",
-      "description": "A student's request to join a project.",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string" },
-        "projectId": { "type": "string" },
-        "studentId": { "type": "string" },
-        "status": { "enum": ["pending", "accepted", "rejected"] },
-        "message": { "type": "string" }
-      }
     }
   },
   "auth": {
@@ -69,13 +56,13 @@
       "schema": "UserProfile",
       "description": "User profile documents."
     },
+    "/institutions/{institutionId}": {
+      "schema": "InstitutionProfile",
+      "description": "Institution profile documents."
+    },
     "/projects/{projectId}": {
       "schema": "Project",
       "description": "Project documents."
-    },
-    "/applications/{applicationId}": {
-      "schema": "TeamApplication",
-      "description": "Team application records."
     }
   }
 }
