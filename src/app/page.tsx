@@ -1,8 +1,7 @@
-
 import Link from 'next/link';
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Rocket, ShieldCheck, User, Briefcase, GraduationCap, ArrowRight, Zap, School, Sparkles, Star } from "lucide-react";
+import { Rocket, ShieldCheck, User, Briefcase, GraduationCap, ArrowRight, Zap, School, Sparkles, Star, Users } from "lucide-react";
 
 export default function Home() {
   return (
@@ -34,7 +33,7 @@ export default function Home() {
             <div className="flex flex-col items-center text-center space-y-8">
               <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 py-1.5 text-sm font-bold text-primary">
                 <Sparkles className="h-4 w-4 fill-primary" />
-                Featured: Solo-to-Team Bridge
+                Featured: Solo-to-Team Evolution
               </div>
               
               <div className="space-y-4 max-w-4xl">
@@ -42,16 +41,20 @@ export default function Home() {
                   Where Elite Builders <span className="bg-clip-text text-transparent bg-gradient-to-r from-primary to-accent">Launch Legends.</span>
                 </h1>
                 <p className="max-w-[800px] mx-auto text-muted-foreground md:text-xl lg:text-2xl font-medium leading-relaxed">
-                  Start solo, build your proof, and scale into a powerhouse team. Verified by AI and backed by global institutions.
+                  Start solo with an AI Co-Architect, build your proof, and scale into a powerhouse team when you're ready.
                 </p>
               </div>
 
               <div className="flex flex-col gap-4 min-[400px]:flex-row pt-4">
-                <Button asChild size="lg" className="px-10 h-14 text-lg rounded-full shadow-xl shadow-primary/25">
-                  <Link href="/dashboard">Start Solo Journey</Link>
+                <Button asChild size="lg" className="px-10 h-14 text-lg rounded-full shadow-xl shadow-primary/25 bg-primary hover:bg-primary/90">
+                  <Link href="/projects/new?mode=solo" className="flex items-center gap-2">
+                    <User className="h-5 w-5" /> Work Solo
+                  </Link>
                 </Button>
-                <Button asChild variant="outline" size="lg" className="px-10 h-14 text-lg rounded-full border-2">
-                  <Link href="/institutions/register">Institutional Partner</Link>
+                <Button asChild variant="outline" size="lg" className="px-10 h-14 text-lg rounded-full border-2 hover:bg-muted">
+                  <Link href="/projects/new?mode=team" className="flex items-center gap-2">
+                    <Users className="h-5 w-5" /> Build with Team
+                  </Link>
                 </Button>
               </div>
             </div>
@@ -66,19 +69,19 @@ export default function Home() {
                   <User className="h-7 w-7" />
                 </div>
                 <h3 className="text-2xl font-bold flex items-center gap-2">
-                  Solo Individual <Star className="h-4 w-4 text-yellow-500 fill-yellow-500" />
+                  Solo Builder <Star className="h-4 w-4 text-yellow-500 fill-yellow-500" />
                 </h3>
                 <p className="text-muted-foreground leading-relaxed">
-                  The "Elite Individual" path. Build your own profile, showcase solo proof-of-work, and only invite collaborators when your venture is ready for hyper-growth.
+                  The "Elite Individual" path. Use AI as your co-architect to break down tasks and provide guidance while you build your solo proof-of-work.
                 </p>
               </div>
               <div className="flex flex-col space-y-4 group">
                 <div className="h-14 w-14 rounded-2xl bg-accent/10 flex items-center justify-center text-accent group-hover:bg-accent group-hover:text-accent-foreground transition-all duration-300">
-                  <GraduationCap className="h-7 w-7" />
+                  <Users className="h-7 w-7" />
                 </div>
-                <h3 className="text-2xl font-bold">Academic Student</h3>
+                <h3 className="text-2xl font-bold">Collaborative Teams</h3>
                 <p className="text-muted-foreground leading-relaxed">
-                  Join university-backed project pods. Work with fellow students under the guidance of verified Institutional mentors and academic rigor.
+                  Ready for hyper-growth? Scale your solo venture or join elite squads. AI-powered matchmaking finds the perfect partners for your mission.
                 </p>
               </div>
               <div className="flex flex-col space-y-4 group">

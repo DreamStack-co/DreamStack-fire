@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardFooter, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { 
   Rocket, 
@@ -16,34 +16,52 @@ import {
   Settings,
   Sparkles,
   Calendar,
-  ChevronRight
+  ChevronRight,
+  User,
+  Zap,
+  Star,
+  BrainCircuit,
+  TrendingUp,
+  Loader2
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Input } from "@/components/ui/input";
+import { aiSoloAdvisor, type AiSoloAdvisorOutput } from "@/ai/flows/ai-solo-advisor-flow";
+import { toast } from "@/hooks/use-toast";
 
-export default function Workspace() {
+export default function Workspace({ params }: { params: { id: string } }) {
   const [message, setMessage] = useState("");
-
-  const team = [
-    { name: "Jason M.", role: "Owner/Design", online: true },
-    { name: "Srinivasan K.", role: "Backend", online: true },
-    { name: "Lila W.", role: "Frontend", online: false },
-    { name: "Marcus P.", role: "Growth", online: true }
-  ];
+  const [isSolo, setIsSolo] = useState(true); // Defaulting to solo for demo
+  const [isAdvising, setIsAdvising] = useState(false);
+  const [aiAdvice, setAiAdvice] = useState<AiSoloAdvisorOutput | null>(null);
 
   const milestones = [
-    { name: "Finalize Wireframes", week: 1, status: "completed" },
-    { name: "Setup Database Architecture", week: 2, status: "in-progress" },
-    { name: "Core API Implementation", week: 3, status: "todo" },
-    { name: "Beta Testing", week: 4, status: "todo" }
+    { name: "Finalize MVP Architecture", week: 1, status: "completed" },
+    { name: "Core Algorithm Implementation", week: 2, status: "in-progress" },
+    { name: "Frontend Visual Polish", week: 3, status: "todo" },
+    { name: "Elite Proof Submission", week: 4, status: "todo" }
   ];
 
-  const tasks = [
-    { title: "Define User Personas", role: "Design", due: "Today" },
-    { title: "Schema Design", role: "Backend", due: "Tomorrow" },
-    { title: "Auth Flow Integration", role: "Frontend", due: "Mar 15" }
-  ];
+  const handleGetAdvice = async () => {
+    setIsAdvising(true);
+    try {
+      const advice = await aiSoloAdvisor({
+        projectTitle: "NeuralNote Solo",
+        projectDescription: "A vector-search based note taking app for high-density academic research.",
+        currentTasks: ["Implement RAG pipeline", "Design landing page"],
+        completedTasks: ["Initial setup", "Auth module"],
+        userQuery: message || undefined
+      });
+      setAiAdvice(advice);
+      toast({ title: "AI Advice Received", description: "Your Co-Architect has analyzed your venture." });
+    } catch (e) {
+      toast({ variant: "destructive", title: "Error", description: "AI Advisor is busy. Try again." });
+    } finally {
+      setIsAdvising(false);
+      setMessage("");
+    }
+  };
 
   return (
     <div className="flex h-screen bg-background overflow-hidden">
@@ -54,7 +72,7 @@ export default function Workspace() {
             <div className="bg-primary rounded-lg p-1 shrink-0">
               <Rocket className="h-5 w-5 text-primary-foreground" />
             </div>
-            <span className="hidden md:inline truncate">EcoTrack AI</span>
+            <span className="hidden md:inline truncate">{isSolo ? 'NeuralNote Solo' : 'EcoTrack Team'}</span>
           </Link>
         </div>
         
@@ -62,69 +80,74 @@ export default function Workspace() {
           <nav className="px-2 space-y-1">
             <Button variant="ghost" className="w-full justify-start gap-3 text-muted-foreground hover:text-primary">
               <Layout className="h-5 w-5" />
-              <span className="hidden md:inline">Dashboard</span>
+              <span className="hidden md:inline">Command Hub</span>
             </Button>
-            <Button variant="ghost" className="w-full justify-start gap-3 text-primary bg-primary/10">
-              <MessageSquare className="h-5 w-5" />
-              <span className="hidden md:inline">Discussion</span>
+            <Button variant="ghost" className={`w-full justify-start gap-3 ${isSolo ? 'text-primary bg-primary/10' : 'text-muted-foreground hover:text-primary'}`}>
+              <BrainCircuit className="h-5 w-5" />
+              <span className="hidden md:inline">AI Advisor</span>
             </Button>
             <Button variant="ghost" className="w-full justify-start gap-3 text-muted-foreground hover:text-primary">
               <CheckCircle2 className="h-5 w-5" />
-              <span className="hidden md:inline">Tasks</span>
+              <span className="hidden md:inline">Task Ledger</span>
             </Button>
             <Button variant="ghost" className="w-full justify-start gap-3 text-muted-foreground hover:text-primary">
               <Paperclip className="h-5 w-5" />
-              <span className="hidden md:inline">Files</span>
+              <span className="hidden md:inline">Asset Vault</span>
             </Button>
           </nav>
 
           <div className="mt-8 px-4 hidden md:block">
-            <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-4">Team Members</h4>
-            <div className="space-y-3">
-              {team.map((member) => (
-                <div key={member.name} className="flex items-center gap-3">
-                  <div className="relative">
-                    <Avatar className="h-8 w-8">
-                      <AvatarImage src={`https://picsum.photos/seed/${member.name}/32/32`} />
-                      <AvatarFallback>{member.name[0]}</AvatarFallback>
-                    </Avatar>
-                    {member.online && <div className="absolute bottom-0 right-0 h-2.5 w-2.5 bg-green-500 border-2 border-card rounded-full"></div>}
+            <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-4">
+              {isSolo ? 'AI Co-Architect' : 'Team Members'}
+            </h4>
+            {isSolo ? (
+              <div className="p-4 bg-muted/50 rounded-2xl border border-primary/10">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="h-8 w-8 rounded-lg bg-primary flex items-center justify-center">
+                    <Sparkles className="h-4 w-4 text-primary-foreground" />
                   </div>
-                  <div className="flex flex-col overflow-hidden">
-                    <span className="text-sm font-medium truncate">{member.name}</span>
-                    <span className="text-[10px] text-muted-foreground uppercase">{member.role}</span>
-                  </div>
+                  <span className="text-xs font-bold">DreamStack AI</span>
                 </div>
-              ))}
-            </div>
+                <p className="text-[10px] text-muted-foreground leading-relaxed">
+                  Analyzing repository patterns and market trends to optimize your solo journey.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {/* Team member list here if needed */}
+              </div>
+            )}
           </div>
         </div>
 
         <div className="p-4 border-t">
           <Button variant="ghost" className="w-full justify-start gap-3 text-muted-foreground hover:text-primary">
             <Settings className="h-5 w-5" />
-            <span className="hidden md:inline">Settings</span>
+            <span className="hidden md:inline">Venture Config</span>
           </Button>
         </div>
       </aside>
 
       {/* Main Workspace Area */}
-      <main className="flex-1 flex flex-col bg-secondary/20">
+      <main className="flex-1 flex flex-col bg-secondary/10">
         <header className="h-16 border-b bg-card px-6 flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <h2 className="text-lg font-bold">General Discussion</h2>
-            <div className="h-4 w-px bg-border"></div>
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Users className="h-4 w-4" /> 4 online
-            </div>
+            <h2 className="text-lg font-bold">{isSolo ? 'Solo Command Center' : 'Team Discussions'}</h2>
+            <Badge variant="secondary" className="font-bold text-[10px] uppercase tracking-wider px-2">
+              {isSolo ? <User className="h-3 w-3 mr-1 inline" /> : <Users className="h-3 w-3 mr-1 inline" />}
+              {isSolo ? 'Solo Builder' : 'Squad Mode'}
+            </Badge>
           </div>
           <div className="flex items-center gap-2">
-             <Button variant="outline" size="sm" className="hidden sm:flex border-primary/30 text-primary hover:bg-primary/5">
-               <Sparkles className="h-4 w-4 mr-2" /> AI Assistant
+             <Button variant="outline" size="sm" className="hidden sm:flex border-primary/30 text-primary hover:bg-primary/5 font-bold" onClick={handleGetAdvice} disabled={isAdvising}>
+               {isAdvising ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Sparkles className="h-4 w-4 mr-2" />}
+               Consult AI Advisor
              </Button>
-             <Button size="icon" variant="ghost" className="md:hidden">
-               <Users className="h-5 w-5" />
-             </Button>
+             {isSolo && (
+               <Button size="sm" className="hidden sm:flex rounded-full bg-accent text-accent-foreground font-bold hover:bg-accent/90" onClick={() => setIsSolo(false)}>
+                 <Users className="h-4 w-4 mr-2" /> Scale to Team
+               </Button>
+             )}
           </div>
         </header>
 
@@ -132,71 +155,85 @@ export default function Workspace() {
           {/* Chat / Content Area */}
           <div className="flex-1 flex flex-col">
             <ScrollArea className="flex-1 p-6">
-              <div className="space-y-6">
+              <div className="space-y-6 max-w-4xl mx-auto">
                 <div className="flex justify-center my-4">
-                  <span className="text-[10px] uppercase tracking-widest text-muted-foreground px-2 py-1 bg-muted rounded-full">Project Started • March 1, 2024</span>
+                  <span className="text-[10px] uppercase tracking-widest text-muted-foreground px-4 py-1 bg-muted rounded-full font-bold">Venture Initialized • Solo Command</span>
                 </div>
 
-                <div className="flex gap-4">
-                  <Avatar className="h-9 w-9 shrink-0">
-                    <AvatarImage src="https://picsum.photos/seed/srini/36/36" />
-                    <AvatarFallback>SK</AvatarFallback>
-                  </Avatar>
-                  <div className="space-y-1">
-                    <div className="flex items-baseline gap-2">
-                      <span className="font-bold text-sm">Srinivasan K.</span>
-                      <span className="text-[10px] text-muted-foreground">10:24 AM</span>
-                    </div>
-                    <div className="bg-card p-3 rounded-2xl rounded-tl-none border shadow-sm max-w-md">
-                      Hey team! I've set up the basic Node.js structure and pushed to GitHub. Check the #links channel.
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex gap-4">
-                  <div className="w-9 shrink-0"></div>
-                  <div className="bg-primary text-primary-foreground p-3 rounded-2xl rounded-tr-none shadow-sm max-w-md ml-auto">
-                    Awesome Srini! I'm working on the design system updates now. Should have the final Figma link by EOD.
-                  </div>
-                </div>
-
-                <div className="flex gap-4">
-                  <div className="bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-100 dark:border-indigo-800 p-4 rounded-2xl w-full flex items-start gap-4 shadow-sm">
-                    <div className="bg-primary rounded-lg p-2 shrink-0">
-                      <Sparkles className="h-5 w-5 text-primary-foreground" />
-                    </div>
-                    <div className="flex-1">
-                      <div className="flex justify-between items-center mb-1">
-                        <span className="font-bold text-sm text-primary">AI Project Manager</span>
-                        <Badge variant="secondary" className="text-[10px]">Auto-Update</Badge>
+                {!aiAdvice ? (
+                  <Card className="border-dashed border-2 bg-muted/20">
+                    <CardHeader className="text-center py-12">
+                      <BrainCircuit className="h-12 w-12 text-primary mx-auto mb-4 opacity-50" />
+                      <CardTitle className="text-xl font-bold">Your AI Co-Architect is Ready</CardTitle>
+                      <CardDescription className="max-w-md mx-auto">
+                        Ask for technical guidance, feature prioritization, or market analysis. Start by typing in the command bar below.
+                      </CardDescription>
+                    </CardHeader>
+                  </Card>
+                ) : (
+                  <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700">
+                    <Card className="border-none shadow-xl bg-card overflow-hidden">
+                      <div className="p-6 bg-primary/5 border-b">
+                        <h3 className="font-black text-primary flex items-center gap-2">
+                          <TrendingUp className="h-5 w-5" /> Strategic Assessment
+                        </h3>
                       </div>
-                      <p className="text-sm text-indigo-900 dark:text-indigo-200">
-                        Based on your discussion, I've moved <strong>"Server Boilerplate"</strong> to <span className="underline">Done</span>. Should I generate the next batch of tasks for the Database phase?
-                      </p>
-                      <div className="flex gap-2 mt-3">
-                        <Button size="sm" variant="outline" className="h-7 text-xs border-primary/20 bg-background/50">Yes, generate tasks</Button>
-                        <Button size="sm" variant="ghost" className="h-7 text-xs">Not yet</Button>
-                      </div>
+                      <CardContent className="p-6">
+                        <p className="text-sm font-medium leading-relaxed italic text-muted-foreground mb-4">"{aiAdvice.progressAssessment}"</p>
+                        <p className="text-sm leading-relaxed">{aiAdvice.strategicAdvice}</p>
+                      </CardContent>
+                    </Card>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <Card className="border-none shadow-lg">
+                        <CardHeader>
+                          <CardTitle className="text-sm font-black uppercase text-accent">Suggested Features</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          <ul className="space-y-3">
+                            {aiAdvice.suggestedFeatures.map((f, i) => (
+                              <li key={i} className="flex gap-2 text-sm font-medium items-start">
+                                <Zap className="h-4 w-4 text-accent shrink-0 mt-0.5" /> {f}
+                              </li>
+                            ))}
+                          </ul>
+                        </CardContent>
+                      </Card>
+                      <Card className="border-none shadow-lg bg-primary/5">
+                        <CardHeader>
+                          <CardTitle className="text-sm font-black uppercase text-primary">Immediate Next Steps</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          <ul className="space-y-3">
+                            {aiAdvice.nextSteps.map((s, i) => (
+                              <li key={i} className="flex gap-2 text-sm font-bold items-start">
+                                <CheckCircle2 className="h-4 w-4 text-primary shrink-0 mt-0.5" /> {s}
+                              </li>
+                            ))}
+                          </ul>
+                        </CardContent>
+                      </Card>
                     </div>
                   </div>
-                </div>
+                )}
               </div>
             </ScrollArea>
             
             <div className="p-4 bg-card border-t">
-              <div className="relative">
+              <div className="relative max-w-4xl mx-auto">
                 <Input 
-                  className="pr-20 py-6 rounded-xl border-2 focus-visible:ring-primary/20" 
-                  placeholder="Message team or @AI for help..."
+                  className="pr-24 py-7 rounded-2xl border-2 focus-visible:ring-primary/20 text-lg font-medium" 
+                  placeholder="Query AI Advisor (e.g. 'How should I structure the API?')..."
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && handleGetAdvice()}
                 />
                 <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
-                  <Button size="icon" variant="ghost" className="h-8 w-8 text-muted-foreground">
-                    <Paperclip className="h-4 w-4" />
+                  <Button size="icon" variant="ghost" className="h-10 w-10 text-muted-foreground hover:bg-muted">
+                    <Paperclip className="h-5 w-5" />
                   </Button>
-                  <Button size="icon" className="h-8 w-8 rounded-lg shadow-md shadow-primary/20">
-                    <Send className="h-4 w-4" />
+                  <Button size="icon" className="h-10 w-10 rounded-xl shadow-lg shadow-primary/20" onClick={handleGetAdvice} disabled={isAdvising}>
+                    {isAdvising ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5" />}
                   </Button>
                 </div>
               </div>
@@ -213,20 +250,20 @@ export default function Workspace() {
             <ScrollArea className="flex-1 p-4">
               <div className="space-y-6">
                 <div>
-                  <div className="flex justify-between items-center mb-2">
-                    <h4 className="text-xs font-semibold text-muted-foreground uppercase">Milestones</h4>
-                    <span className="text-[10px] font-bold text-primary">25% Done</span>
+                  <div className="flex justify-between items-center mb-4">
+                    <h4 className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Milestones</h4>
+                    <span className="text-[10px] font-bold text-primary px-2 py-0.5 bg-primary/10 rounded-full">25% Done</span>
                   </div>
-                  <div className="space-y-3">
+                  <div className="space-y-4">
                     {milestones.map((m) => (
-                      <div key={m.name} className="flex gap-3">
-                        <div className={`mt-1 h-2.5 w-2.5 rounded-full shrink-0 ${
-                          m.status === 'completed' ? 'bg-primary' : 
+                      <div key={m.name} className="flex gap-3 group">
+                        <div className={`mt-1.5 h-2.5 w-2.5 rounded-full shrink-0 ${
+                          m.status === 'completed' ? 'bg-primary shadow-[0_0_8px_rgba(var(--primary),0.5)]' : 
                           m.status === 'in-progress' ? 'bg-accent animate-pulse' : 'bg-muted'
                         }`}></div>
                         <div className="flex-1">
-                          <p className={`text-xs font-medium ${m.status === 'completed' ? 'text-muted-foreground line-through' : ''}`}>{m.name}</p>
-                          <p className="text-[10px] text-muted-foreground">Week {m.week}</p>
+                          <p className={`text-xs font-bold ${m.status === 'completed' ? 'text-muted-foreground line-through' : 'text-foreground'}`}>{m.name}</p>
+                          <p className="text-[10px] text-muted-foreground font-medium">Target Week {m.week}</p>
                         </div>
                       </div>
                     ))}
@@ -234,36 +271,23 @@ export default function Workspace() {
                 </div>
 
                 <div className="pt-6 border-t">
-                  <h4 className="text-xs font-semibold text-muted-foreground uppercase mb-4">Urgent Tasks</h4>
-                  <div className="space-y-2">
-                    {tasks.map((t) => (
-                      <div key={t.title} className="p-3 bg-muted/30 rounded-lg border flex flex-col gap-2 hover:bg-muted/50 transition-colors cursor-pointer group">
-                        <div className="flex justify-between">
-                          <Badge variant="outline" className="text-[9px] px-1 h-4 bg-background">{t.role}</Badge>
-                          <span className="text-[9px] text-destructive font-bold">{t.due}</span>
-                        </div>
-                        <p className="text-xs font-medium group-hover:text-primary transition-colors">{t.title}</p>
-                      </div>
-                    ))}
-                  </div>
-                  <Button variant="outline" size="sm" className="w-full mt-4 text-xs h-8 border-dashed">
-                    See All Tasks <ChevronRight className="h-3 w-3 ml-1" />
-                  </Button>
+                  <Card className="bg-gradient-to-br from-primary to-accent border-none shadow-xl">
+                    <CardContent className="p-4">
+                       <h5 className="text-white font-black text-xs uppercase tracking-widest mb-2 flex items-center gap-2">
+                          <Star className="h-3 w-3 fill-white" /> Elite Tip
+                       </h5>
+                       <p className="text-white/90 text-[10px] font-medium leading-relaxed">
+                         "To reach Elite v3, ensure your solo repo has at least 80% test coverage and a verified deployment link."
+                       </p>
+                    </CardContent>
+                  </Card>
                 </div>
 
-                <Card className="bg-gradient-to-br from-primary/5 to-accent/5 border-primary/20 mt-6">
-                  <CardContent className="p-4 text-center">
-                    <p className="text-xs text-muted-foreground mb-3 italic">"Collaboration is the key to innovation."</p>
-                    <div className="flex justify-center -space-x-2">
-                      {team.map((m, i) => (
-                        <Avatar key={i} className="h-6 w-6 border-2 border-card">
-                          <AvatarImage src={`https://picsum.photos/seed/${m.name}/24/24`} />
-                          <AvatarFallback>{m.name[0]}</AvatarFallback>
-                        </Avatar>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
+                <div className="pt-6 border-t">
+                  <Button variant="outline" className="w-full h-12 rounded-xl border-dashed border-2 hover:bg-muted font-bold text-xs">
+                    View Task Ledger <ChevronRight className="h-4 w-4 ml-1" />
+                  </Button>
+                </div>
               </div>
             </ScrollArea>
           </div>
