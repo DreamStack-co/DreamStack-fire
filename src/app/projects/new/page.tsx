@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect, Suspense } from 'react';
@@ -12,10 +13,16 @@ import { Rocket, ArrowLeft, Plus, Loader2, User, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { aiProjectTaskBreakdown } from "@/ai/flows/ai-project-task-breakdown";
 import { toast } from "@/hooks/use-toast";
+import { useFirestore, useUser } from '@/firebase';
+import { collection, serverTimestamp, addDoc } from 'firebase/firestore';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 function NewProjectForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { firestore } = useFirestore();
+  const { user } = useUser();
   const [loading, setLoading] = useState(false);
   const [goal, setGoal] = useState("");
   const [desc, setDesc] = useState("");
@@ -34,18 +41,62 @@ function NewProjectForm() {
       return;
     }
 
+    if (!user || !firestore) {
+      toast({ variant: "destructive", title: "Authentication Required", description: "You must be signed in to launch a project." });
+      return;
+    }
+
     setLoading(true);
     try {
-      await aiProjectTaskBreakdown({
+      // 1. Generate the plan using AI
+      const breakdown = await aiProjectTaskBreakdown({
         projectGoal: goal,
         projectDescription: desc,
         requiredRoles: projectType === 'solo' ? ['Owner'] : roles,
         durationWeeks: duration
       });
+
+      // 2. Save project to Firestore
+      const projectRef = await addDoc(collection(firestore, 'projects'), {
+        title: goal,
+        description: desc,
+        creatorStudentId: user.uid,
+        status: 'Idea',
+        progressPercentage: 0,
+        projectType,
+        projectMembers: {
+          [user.uid]: 'owner'
+        },
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+
+      // 3. Save generated tasks to subcollection
+      const tasksCol = collection(firestore, 'projects', projectRef.id, 'tasks');
+      for (const task of breakdown.projectPlan.tasks) {
+        await addDoc(tasksCol, {
+          title: task.name,
+          description: task.description,
+          status: 'ToDo',
+          priority: 'Medium',
+          assignedRole: task.assignedRole,
+          projectMembers: {
+            [user.uid]: 'owner'
+          },
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+      }
       
       toast({ title: projectType === 'solo' ? "Solo Venture Initialized!" : "Dream Launched!", description: "AI has successfully generated your project roadmap." });
-      router.push('/dashboard');
-    } catch (e) {
+      router.push(`/workspace/${projectRef.id}`);
+    } catch (e: any) {
+      console.error(e);
+      const permissionError = new FirestorePermissionError({
+        path: 'projects',
+        operation: 'create',
+      });
+      errorEmitter.emit('permission-error', permissionError);
       toast({ variant: "destructive", title: "Error", description: "Failed to generate project plan. Try again." });
     } finally {
       setLoading(false);

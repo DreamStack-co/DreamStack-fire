@@ -15,20 +15,30 @@ import { Progress } from "@/components/ui/progress";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { useState } from 'react';
+import { useFirestore, useUser, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, query, where } from 'firebase/firestore';
 
 export default function Dashboard() {
   const [collabMode, setCollabMode] = useState(false);
-  const [userLevel] = useState<'beginner' | 'intermediate' | 'advanced'>('intermediate');
+  const { firestore } = useFirestore();
+  const { user, isUserLoading } = useUser();
 
-  const myProjects = [
-    { id: 1, name: "EcoTrack AI", role: "Owner", progress: 65, team: 4, type: "Team Venture", difficulty: "intermediate" },
-    { id: 2, name: "NeuralNote Solo", role: "Solo Architect", progress: 85, team: 1, type: "Solo Pursuit", difficulty: "advanced" }
-  ];
+  // 1. Fetch User's Projects
+  const userProjectsQuery = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return query(
+      collection(firestore, 'projects'),
+      where(`projectMembers.${user.uid}`, '!=', null)
+    );
+  }, [firestore, user]);
+  const { data: projects, isLoading: isProjectsLoading } = useCollection(userProjectsQuery);
 
   const suggestedBounties = [
     { id: "b1", title: "API Documentation Audit", reward: "$150", difficulty: "beginner", company: "DevStream" },
     { id: "b2", title: "React Performance Refactor", reward: "$500", difficulty: "advanced", company: "ScaleAI" }
   ];
+
+  if (isUserLoading) return null;
 
   return (
     <div className="min-h-screen bg-background">
@@ -77,16 +87,16 @@ export default function Dashboard() {
             <Link href="/profile" className="flex items-center gap-3 p-2 hover:bg-muted transition-colors rounded-xl">
               <div className="relative">
                 <Avatar className="h-10 w-10 border-2 border-primary/20">
-                  <AvatarImage src="https://picsum.photos/seed/elite-builder/40/40" />
-                  <AvatarFallback>JM</AvatarFallback>
+                  <AvatarImage src={`https://picsum.photos/seed/${user?.uid}/40/40`} />
+                  <AvatarFallback>{user?.displayName?.charAt(0) || 'U'}</AvatarFallback>
                 </Avatar>
                 <div className="absolute -top-1 -right-1 bg-primary text-primary-foreground p-0.5 rounded-full ring-2 ring-card">
                    <Star className="h-3 w-3 fill-primary-foreground" />
                 </div>
               </div>
               <div className="flex flex-col overflow-hidden">
-                <span className="text-sm font-bold truncate">Jason Miller</span>
-                <span className="text-[10px] text-primary font-bold uppercase tracking-wider">{userLevel} Builder</span>
+                <span className="text-sm font-bold truncate">{user?.displayName || 'User'}</span>
+                <span className="text-[10px] text-primary font-bold uppercase tracking-wider">Builder</span>
               </div>
             </Link>
           </div>
@@ -99,7 +109,7 @@ export default function Dashboard() {
               <h1 className="text-3xl font-extrabold tracking-tight flex items-center gap-2">
                 Command Hub <Badge className="bg-gradient-to-r from-primary to-accent text-white border-none shadow-lg px-3">Elite Tier</Badge>
               </h1>
-              <p className="text-muted-foreground font-medium">Welcome back, {userLevel} builder. What are we launching today?</p>
+              <p className="text-muted-foreground font-medium">Welcome back, {user?.displayName || 'Builder'}. What are we launching today?</p>
             </div>
             <div className="flex gap-3">
                <Button variant="outline" asChild className="rounded-full font-bold">
@@ -123,42 +133,53 @@ export default function Dashboard() {
                 
                 <TabsContent value="active" className="space-y-6 mt-0">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    {myProjects.map((p) => (
-                      <Card key={p.id} className="group hover:shadow-xl transition-all border-none shadow-md bg-card relative overflow-hidden">
-                        <div className={`absolute top-0 left-0 h-full w-1 ${p.team > 1 ? 'bg-primary' : 'bg-accent'}`}></div>
-                        <CardHeader className="pb-2">
-                          <div className="flex justify-between items-start">
-                            <Badge variant="secondary" className="mb-2 font-bold capitalize">{p.difficulty}</Badge>
-                            <span className="text-[10px] font-black uppercase text-muted-foreground">{p.role}</span>
-                          </div>
-                          <CardTitle className="group-hover:text-primary transition-colors text-xl font-bold">{p.name}</CardTitle>
-                        </CardHeader>
-                        <CardContent className="pb-6">
-                          <div className="flex items-center justify-between mb-2">
-                            <span className="text-xs font-bold text-muted-foreground">Venture Progress</span>
-                            <span className="text-xs font-black text-primary">{p.progress}%</span>
-                          </div>
-                          <Progress value={p.progress} className="h-2 rounded-full" />
-                        </CardContent>
-                        <CardFooter className="pt-0 flex justify-between items-center text-xs text-muted-foreground border-t bg-muted/5 px-6 py-4 rounded-b-lg">
-                          <div className="flex items-center gap-3">
-                            <Users className="h-4 w-4" />
-                            <span className="font-bold">{p.team === 1 ? 'Solo' : `${p.team} members`}</span>
-                          </div>
-                          <Button variant="ghost" size="sm" asChild className="h-8 font-bold text-primary hover:bg-primary/10">
-                            <Link href={`/workspace/${p.id}`}>Enter Forge</Link>
-                          </Button>
-                        </CardFooter>
+                    {isProjectsLoading ? (
+                      <p>Loading projects...</p>
+                    ) : projects && projects.length > 0 ? (
+                      projects.map((p) => (
+                        <Card key={p.id} className="group hover:shadow-xl transition-all border-none shadow-md bg-card relative overflow-hidden">
+                          <div className={`absolute top-0 left-0 h-full w-1 ${p.projectType === 'collaborative' ? 'bg-primary' : 'bg-accent'}`}></div>
+                          <CardHeader className="pb-2">
+                            <div className="flex justify-between items-start">
+                              <Badge variant="secondary" className="mb-2 font-bold capitalize">{p.status}</Badge>
+                              <span className="text-[10px] font-black uppercase text-muted-foreground">{p.projectType}</span>
+                            </div>
+                            <CardTitle className="group-hover:text-primary transition-colors text-xl font-bold">{p.title}</CardTitle>
+                          </CardHeader>
+                          <CardContent className="pb-6">
+                            <div className="flex items-center justify-between mb-2">
+                              <span className="text-xs font-bold text-muted-foreground">Venture Progress</span>
+                              <span className="text-xs font-black text-primary">{p.progressPercentage}%</span>
+                            </div>
+                            <Progress value={p.progressPercentage} className="h-2 rounded-full" />
+                          </CardContent>
+                          <CardFooter className="pt-0 flex justify-between items-center text-xs text-muted-foreground border-t bg-muted/5 px-6 py-4 rounded-b-lg">
+                            <div className="flex items-center gap-3">
+                              <Users className="h-4 w-4" />
+                              <span className="font-bold">{p.projectType === 'solo' ? 'Solo' : 'Team'}</span>
+                            </div>
+                            <Button variant="ghost" size="sm" asChild className="h-8 font-bold text-primary hover:bg-primary/10">
+                              <Link href={`/workspace/${p.id}`}>Enter Forge</Link>
+                            </Button>
+                          </CardFooter>
+                        </Card>
+                      ))
+                    ) : (
+                      <Card className="col-span-full p-12 text-center border-dashed border-2">
+                        <p className="text-muted-foreground mb-4">You haven't launched any ventures yet.</p>
+                        <Button asChild>
+                          <Link href="/projects/new">Launch First Venture</Link>
+                        </Button>
                       </Card>
-                    ))}
+                    )}
                   </div>
                 </TabsContent>
 
                 <TabsContent value="recommended" className="space-y-6">
                    <Card className="border-dashed border-2">
                       <CardHeader className="text-center">
-                         <CardTitle className="text-lg">Elite Matches for {userLevel} Level</CardTitle>
-                         <CardDescription>We've found 3 new projects that match your expertise.</CardDescription>
+                         <CardTitle className="text-lg">Elite Matches</CardTitle>
+                         <CardDescription>We'll find new projects that match your expertise.</CardDescription>
                       </CardHeader>
                       <CardFooter className="justify-center">
                          <Button variant="outline" asChild className="rounded-full">
