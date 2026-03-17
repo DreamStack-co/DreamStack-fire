@@ -10,3 +10,4 @@ import '@/ai/flows/ai-solo-advisor-flow.ts';
 import '@/ai/flows/ai-skill-test-flow.ts';
 import '@/ai/flows/ai-general-chat-flow.ts';
 import '@/ai/flows/ai-content-creator-flow.ts';
+import '@/ai/flows/ai-startup-strategist-flow.ts';

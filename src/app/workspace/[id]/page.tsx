@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { 
   Rocket, MessageSquare, CheckCircle2, Paperclip, Send, Users, Layout, Settings,
   Sparkles, Calendar, ChevronRight, User, Zap, Star, BrainCircuit, TrendingUp,
-  Loader2, ArrowLeft, PenTool, Type
+  Loader2, ArrowLeft, PenTool, Type, Lightbulb, Target, Coins, BarChart3
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -18,6 +18,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { aiSoloAdvisor, type AiSoloAdvisorOutput } from "@/ai/flows/ai-solo-advisor-flow";
 import { aiContentCreator, type AiContentCreatorOutput } from "@/ai/flows/ai-content-creator-flow";
+import { aiStartupStrategist, type AiStartupStrategistOutput } from "@/ai/flows/ai-startup-strategist-flow";
 import { toast } from "@/hooks/use-toast";
 import { useFirestore, useUser, useDoc, useCollection, useMemoFirebase } from '@/firebase';
 import { doc, collection, query, orderBy, serverTimestamp, addDoc, updateDoc } from 'firebase/firestore';
@@ -31,8 +32,10 @@ export default function Workspace() {
   const [message, setMessage] = useState("");
   const [isAdvising, setIsAdvising] = useState(false);
   const [isCreatingContent, setIsCreatingContent] = useState(false);
+  const [isStrategizing, setIsStrategizing] = useState(false);
   const [aiAdvice, setAiAdvice] = useState<AiSoloAdvisorOutput | null>(null);
   const [generatedContent, setGeneratedContent] = useState<AiContentCreatorOutput | null>(null);
+  const [strategy, setStrategy] = useState<AiStartupStrategistOutput | null>(null);
   
   // Content Creator state
   const [contentTopic, setContentTopic] = useState("");
@@ -99,6 +102,26 @@ export default function Workspace() {
       toast({ variant: "destructive", title: "Advisor Busy", description: "AI Co-Architect is currently processing other requests." });
     } finally {
       setIsAdvising(false);
+      setMessage("");
+    }
+  };
+
+  const handleGetStrategy = async () => {
+    if (!project) return;
+    setIsStrategizing(true);
+    try {
+      const result = await aiStartupStrategist({
+        projectTitle: project.title,
+        projectDescription: project.description,
+        userQuery: message || undefined,
+        currentStatus: project.status
+      });
+      setStrategy(result);
+      toast({ title: "Strategy Session Complete", description: "Market strategy and monetization models generated." });
+    } catch (e) {
+      toast({ variant: "destructive", title: "Strategy Failed", description: "Strategist service is under heavy load." });
+    } finally {
+      setIsStrategizing(false);
       setMessage("");
     }
   };
@@ -173,6 +196,10 @@ export default function Workspace() {
               <span className="hidden md:inline">Content Lab</span>
             </Button>
             <Button variant="ghost" className="w-full justify-start gap-3 text-muted-foreground hover:bg-muted font-bold rounded-xl h-12">
+              <Lightbulb className="h-5 w-5" />
+              <span className="hidden md:inline">Strategy Lab</span>
+            </Button>
+            <Button variant="ghost" className="w-full justify-start gap-3 text-muted-foreground hover:bg-muted font-bold rounded-xl h-12">
               <CheckCircle2 className="h-5 w-5" />
               <span className="hidden md:inline">Task Ledger</span>
             </Button>
@@ -232,6 +259,7 @@ export default function Workspace() {
                 <TabsList className="bg-transparent h-14 gap-8">
                   <TabsTrigger value="chat" className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:text-primary data-[state=active]:border-b-2 border-primary rounded-none font-black px-0">Communications</TabsTrigger>
                   <TabsTrigger value="content" className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:text-primary data-[state=active]:border-b-2 border-primary rounded-none font-black px-0">Content Lab</TabsTrigger>
+                  <TabsTrigger value="strategy" className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:text-primary data-[state=active]:border-b-2 border-primary rounded-none font-black px-0">Strategy Lab</TabsTrigger>
                   <TabsTrigger value="advisor" className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:text-primary data-[state=active]:border-b-2 border-primary rounded-none font-black px-0">AI Advisor</TabsTrigger>
                 </TabsList>
               </div>
@@ -345,6 +373,70 @@ export default function Workspace() {
                            </Card>
                          ))}
                       </div>
+                    </div>
+                  )}
+                </div>
+              </TabsContent>
+
+              <TabsContent value="strategy" className="flex-1 m-0 p-0 outline-none overflow-y-auto">
+                <div className="p-8 max-w-4xl mx-auto space-y-10 pb-20">
+                  <Card className="border-none shadow-2xl bg-gradient-to-br from-indigo-600 to-primary text-white p-10 rounded-[3rem] text-center">
+                    <Lightbulb className="h-16 w-16 mx-auto mb-6 opacity-50" />
+                    <h3 className="text-3xl font-black mb-4">Startup Strategy Lab</h3>
+                    <p className="text-lg opacity-80 mb-8 max-w-lg mx-auto">Transform your idea into a scalable business model with elite monetization and growth strategies.</p>
+                    <Button variant="secondary" size="lg" className="rounded-full px-12 h-14 font-black text-indigo-900" onClick={handleGetStrategy} disabled={isStrategizing}>
+                      {isStrategizing ? <Loader2 className="h-5 w-5 animate-spin" /> : "Initiate Strategy Session"}
+                    </Button>
+                  </Card>
+
+                  {strategy && (
+                    <div className="space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-700">
+                      <Card className="border-none shadow-xl bg-card p-8 rounded-[2.5rem]">
+                        <h4 className="text-[10px] font-black uppercase text-primary tracking-widest mb-4 flex items-center gap-2">
+                           <Rocket className="h-4 w-4" /> Idea Summary
+                        </h4>
+                        <p className="text-xl font-bold leading-relaxed text-foreground">{strategy.ideaSummary}</p>
+                      </Card>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <Card className="border-none shadow-lg bg-card p-8 rounded-[2.5rem]">
+                          <h5 className="text-[10px] font-black uppercase text-accent tracking-widest mb-6 flex items-center gap-2">
+                            <Target className="h-4 w-4" /> Target Audience
+                          </h5>
+                          <ul className="space-y-4">
+                            {strategy.targetAudience.map((a, i) => (
+                              <li key={i} className="flex gap-3 text-sm font-bold items-start">
+                                <CheckCircle2 className="h-4 w-4 text-accent mt-0.5" /> {a}
+                              </li>
+                            ))}
+                          </ul>
+                        </Card>
+                        <Card className="border-none shadow-lg bg-card p-8 rounded-[2.5rem]">
+                          <h5 className="text-[10px] font-black uppercase text-green-500 tracking-widest mb-6 flex items-center gap-2">
+                            <Coins className="h-4 w-4" /> Monetization Models
+                          </h5>
+                          <ul className="space-y-4">
+                            {strategy.monetizationModel.map((m, i) => (
+                              <li key={i} className="flex gap-3 text-sm font-bold items-start">
+                                <Star className="h-4 w-4 text-green-500 mt-0.5" /> {m}
+                              </li>
+                            ))}
+                          </ul>
+                        </Card>
+                      </div>
+
+                      <Card className="border-none shadow-xl bg-card p-8 rounded-[2.5rem]">
+                        <h4 className="text-[10px] font-black uppercase text-orange-500 tracking-widest mb-6 flex items-center gap-2">
+                           <BarChart3 className="h-4 w-4" /> Growth Strategy (Next 90 Days)
+                        </h4>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                          {strategy.growthStrategy.map((s, i) => (
+                            <div key={i} className="p-4 bg-orange-50 rounded-2xl border border-orange-100 font-bold text-sm text-orange-900 flex gap-3 items-center">
+                               <TrendingUp className="h-4 w-4 shrink-0" /> {s}
+                            </div>
+                          ))}
+                        </div>
+                      </Card>
                     </div>
                   )}
                 </div>
