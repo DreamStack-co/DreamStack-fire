@@ -6,8 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { 
-  Rocket, Search, Calendar, Users, RocketIcon, TrendingUp, Sparkles, UserCircle, Star, ShieldCheck, Zap, 
-  BookOpen, Layers, CircleDollarSign, LayoutDashboard, ChevronRight, Trophy
+  Rocket, Search, Calendar, Users, TrendingUp, Sparkles, Star, ShieldCheck, Zap, 
+  BookOpen, Layers, CircleDollarSign, LayoutDashboard, ChevronRight, Trophy, Plus
 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -18,7 +18,7 @@ import { useState } from 'react';
 
 export default function Dashboard() {
   const [collabMode, setCollabMode] = useState(false);
-  const [userLevel, setUserLevel] = useState<'beginner' | 'intermediate' | 'advanced'>('intermediate');
+  const [userLevel] = useState<'beginner' | 'intermediate' | 'advanced'>('intermediate');
 
   const myProjects = [
     { id: 1, name: "EcoTrack AI", role: "Owner", progress: 65, team: 4, type: "Team Venture", difficulty: "intermediate" },
@@ -107,7 +107,7 @@ export default function Dashboard() {
                </Button>
                <Button asChild className="rounded-full shadow-xl shadow-primary/25 h-12 px-6 font-bold">
                  <Link href="/projects/new">
-                   <PlusIcon className="h-5 w-5 mr-2" /> New Venture
+                   <Plus className="h-5 w-5 mr-2" /> New Venture
                  </Link>
                </Button>
             </div>
@@ -218,25 +218,5 @@ export default function Dashboard() {
         </main>
       </div>
     </div>
-  );
-}
-
-function PlusIcon(props: any) {
-  return (
-    <svg
-      {...props}
-      xmlns="http://www.w3.org/2000/svg"
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M5 12h14" />
-      <path d="M12 5v14" />
-    </svg>
   );
 }
