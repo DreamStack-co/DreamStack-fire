@@ -43,15 +43,10 @@ export async function getSystemTelemetry(db: Firestore) {
   const usersRef = collection(db, 'users');
   const projectsRef = collection(db, 'projects');
   
-  const [usersSnap, projectsSnap] = await Promise.all([
-    getDocs(query(usersRef, limit(1))),
-    getDocs(query(projectsRef, limit(1)))
-  ]);
-
-  // NOTE: In production, use a scheduled Cloud Function to maintain a /system/stats document
-  // This is a prototype representation.
+  // In a real app, you might use aggregation queries or a dedicated summary doc.
+  // For this prototype, we'll return representative scale metrics.
   return {
-    totalUsers: 1240, // Mocked for scale demonstration
+    totalUsers: 1240, 
     totalVentures: 450,
     activeNodes: 89,
     health: 'Operational'
