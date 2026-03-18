@@ -11,13 +11,14 @@ import {
   ChevronRight, Trophy, Plus, Bell, Settings, Star, TrendingUp, Zap,
   History, BrainCircuit, Activity, GraduationCap, School, ShieldCheck,
   Search, BarChart3, PenTool, Command, Cpu, Globe, Share2, Settings2, Box,
-  ArrowUp, ArrowDown, GripVertical
+  ArrowUp, ArrowDown, GripVertical, Loader2
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Progress } from "@/components/ui/progress";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useFirestore, useUser, useCollection, useDoc, useMemoFirebase } from '@/firebase';
 import { collection, query, where, orderBy, doc } from 'firebase/firestore';
+import { SYSTEM_MODULES, getEnabledModules } from '@/lib/module-registry';
 
 export default function Dashboard() {
   const { firestore } = useFirestore();
@@ -28,6 +29,12 @@ export default function Dashboard() {
     return doc(firestore, 'users', user.uid);
   }, [firestore, user]);
   const { data: userData } = useDoc(userRef);
+
+  const profileRef = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return doc(firestore, 'profiles', user.uid);
+  }, [firestore, user]);
+  const { data: profile } = useDoc(profileRef);
 
   const workspaceRef = useMemoFirebase(() => {
     if (!firestore || !userData?.workspaceId) return null;
@@ -56,16 +63,14 @@ export default function Dashboard() {
     );
   }
 
-  // Theme support
   const themeStyles = workspace?.theme ? {
     '--primary': workspace.theme.primaryColor,
     '--radius': workspace.theme.borderRadius || '2rem',
   } as React.CSSProperties : {};
 
-  const isModuleEnabled = (mod: string) => workspace?.enabledModules?.includes(mod) ?? true;
+  const isModuleEnabled = (mod: string) => workspace?.enabledModules?.includes(mod as any) ?? true;
   const isWidgetEnabled = (wid: string) => workspace?.layoutConfig?.widgets?.includes(wid) ?? true;
 
-  // Sections definitions
   const sections: Record<string, React.ReactNode> = {
     missions: (
       <section key="missions" className="space-y-12">
@@ -172,6 +177,7 @@ export default function Dashboard() {
   };
 
   const layoutOrder = workspace?.layoutConfig?.order || ['missions', 'academy', 'signals'];
+  const enabledModules = workspace?.enabledModules || [];
 
   return (
     <div className="flex h-screen bg-background overflow-hidden" style={themeStyles}>
@@ -190,27 +196,15 @@ export default function Dashboard() {
             <LayoutDashboard className="h-6 w-6" /> Hub
           </Link>
           
-          {isModuleEnabled('academy') && (
-            <Link href="/learn" className="flex items-center gap-6 px-8 py-5 text-muted-foreground hover:bg-white/[0.04] hover:text-white rounded-[2rem] font-bold transition-all group">
-              <BrainCircuit className="h-6 w-6 group-hover:text-primary transition-colors" /> Academy
+          {SYSTEM_MODULES.filter(m => m.category === 'core' && isModuleEnabled(m.id)).map((module) => (
+            <Link 
+              key={module.id} 
+              href={module.path} 
+              className="flex items-center gap-6 px-8 py-5 text-muted-foreground hover:bg-white/[0.04] hover:text-white rounded-[2rem] font-bold transition-all group"
+            >
+              <module.icon className="h-6 w-6 group-hover:text-primary transition-colors" /> {module.name.split(' ')[0]}
             </Link>
-          )}
-          
-          <Link href="/integrations" className="flex items-center gap-6 px-8 py-5 text-muted-foreground hover:bg-white/[0.04] hover:text-white rounded-[2rem] font-bold transition-all group">
-            <Share2 className="h-6 w-6 group-hover:text-emerald-400 transition-colors" /> Connect
-          </Link>
-          
-          {isModuleEnabled('signals') && (
-            <Link href="/automations" className="flex items-center gap-6 px-8 py-5 text-muted-foreground hover:bg-white/[0.04] hover:text-white rounded-[2rem] font-bold transition-all group">
-              <Zap className="h-6 w-6 group-hover:text-yellow-400 transition-colors" /> Automate
-            </Link>
-          )}
-
-          {isModuleEnabled('marketplace') && (
-            <Link href="/projects" className="flex items-center gap-6 px-8 py-5 text-muted-foreground hover:bg-white/[0.04] hover:text-white rounded-[2rem] font-bold transition-all group">
-              <Search className="h-6 w-6 group-hover:text-accent transition-colors" /> Discovery
-            </Link>
-          )}
+          ))}
 
           <Link href="/settings/workspace" className="flex items-center gap-6 px-8 py-5 text-muted-foreground hover:bg-white/[0.04] hover:text-white rounded-[2rem] font-bold transition-all group">
             <Settings2 className="h-6 w-6 group-hover:rotate-45 transition-transform" /> Forge OS

@@ -11,39 +11,12 @@ import {
   FileUser, PenTool, CodeXml, Sparkles, Rocket
 } from "lucide-react";
 import Link from 'next/link';
+import { SYSTEM_MODULES } from '@/lib/module-registry';
 
 export default function LearnPage() {
   const [level, setLevel] = useState<'all' | 'beginner' | 'intermediate' | 'expert'>('all');
 
-  const tools = [
-    { 
-      id: "resume", 
-      title: "Resume Architect", 
-      desc: "AI-powered career ledger generation with verified proof integration.", 
-      icon: FileUser,
-      color: "text-blue-400",
-      bg: "bg-blue-400/10",
-      path: "/tools/resume"
-    },
-    { 
-      id: "content", 
-      title: "Content Forge", 
-      desc: "Generate high-stakes marketing and strategic content for your ventures.", 
-      icon: PenTool,
-      color: "text-purple-400",
-      bg: "bg-purple-400/10",
-      path: "/tools/content"
-    },
-    { 
-      id: "code", 
-      title: "Code Intelligence", 
-      desc: "Real-time logic auditing and boilerplate generation for elite builders.", 
-      icon: CodeXml,
-      color: "text-emerald-400",
-      bg: "bg-emerald-400/10",
-      path: "/tools/code"
-    }
-  ];
+  const tools = SYSTEM_MODULES.filter(m => m.category === 'tool');
 
   const challenges = [
     { id: 1, title: "React Hooks Deep Dive", difficulty: "intermediate", xp: 500, time: "15 min", icon: BrainCircuit },
@@ -90,14 +63,14 @@ export default function LearnPage() {
                   <tool.icon className="h-24 w-24" />
                 </div>
                 <CardHeader className="p-10 pb-6">
-                  <div className={`h-16 w-16 rounded-[1.5rem] ${tool.bg} flex items-center justify-center mb-8 shadow-2xl transition-all group-hover:scale-110`}>
-                    <tool.icon className={`h-8 w-8 ${tool.color}`} />
+                  <div className={`h-16 w-16 rounded-[1.5rem] bg-primary/10 flex items-center justify-center mb-8 shadow-2xl transition-all group-hover:scale-110`}>
+                    <tool.icon className={`h-8 w-8 text-primary`} />
                   </div>
-                  <CardTitle className="text-2xl font-black text-white group-hover:text-primary transition-colors">{tool.title}</CardTitle>
+                  <CardTitle className="text-2xl font-black text-white group-hover:text-primary transition-colors">{tool.name}</CardTitle>
                 </CardHeader>
                 <CardContent className="p-10 pt-0">
                   <p className="text-muted-foreground font-bold text-lg leading-relaxed opacity-60 group-hover:opacity-100 transition-opacity">
-                    {tool.desc}
+                    {tool.description}
                   </p>
                 </CardContent>
                 <CardFooter className="p-10 pt-0">

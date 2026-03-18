@@ -13,11 +13,12 @@ import {
   ArrowLeft, Palette, Layout, Box, Check, Sparkles, 
   Settings2, Loader2, Globe, ShieldCheck, Zap, Rocket,
   BookOpen, Share2, Search, CodeXml, MessageCircle,
-  ArrowUp, ArrowDown, GripVertical
+  ArrowUp, ArrowDown, GripVertical, BrainCircuit, Activity, BarChart3
 } from "lucide-react";
 import { useFirestore, useUser, useDoc, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { updateWorkspaceTheme, toggleWorkspaceModule, updateLayoutOrder, toggleWidget, type AppModule } from '@/lib/workspace-service';
+import { SYSTEM_MODULES } from '@/lib/module-registry';
 import { toast } from '@/hooks/use-toast';
 
 export default function WorkspaceCustomizer() {
@@ -25,7 +26,6 @@ export default function WorkspaceCustomizer() {
   const { user } = useUser();
   const [isUpdating, setIsUpdating] = useState<string | null>(null);
 
-  // Get user's workspace context
   const userRef = useMemoFirebase(() => {
     if (!firestore || !user) return null;
     return doc(firestore, 'users', user.uid);
@@ -38,13 +38,8 @@ export default function WorkspaceCustomizer() {
   }, [firestore, userData]);
   const { data: workspace, isLoading } = useDoc(workspaceRef);
 
-  const modules = [
-    { id: 'academy', name: 'Academy Lab', desc: 'AI-driven skill verification & XP ledger.', icon: BookOpen },
-    { id: 'forge', name: 'Venture Forge', desc: 'High-stakes mission workspace & advisors.', icon: Zap },
-    { id: 'signals', name: 'Neural Signals', desc: 'Discord, WhatsApp & Social automation.', icon: Share2 },
-    { id: 'auditor', name: 'Code Intelligence', desc: 'GitHub repo auditing & security reviews.', icon: CodeXml },
-    { id: 'marketplace', name: 'Venture Market', desc: 'Discover and join elite squads.', icon: Search },
-  ];
+  const coreModules = SYSTEM_MODULES.filter(m => m.category === 'core');
+  const toolModules = SYSTEM_MODULES.filter(m => m.category === 'tool');
 
   const widgets = [
     { id: 'ai-advisor', name: 'Neural Advisor', desc: 'Real-time strategic advice on your dashboard.', icon: BrainCircuit },
@@ -52,11 +47,11 @@ export default function WorkspaceCustomizer() {
     { id: 'network-stats', name: 'Network Analytics', desc: 'Deep metrics on signal strength and impact.', icon: BarChart3 },
   ];
 
-  const handleToggleModule = async (moduleId: AppModule, enabled: boolean) => {
+  const handleToggleModule = async (moduleId: string, enabled: boolean) => {
     if (!firestore || !workspace?.id) return;
     setIsUpdating(moduleId);
     try {
-      await toggleWorkspaceModule(firestore, workspace.id, moduleId, enabled);
+      await toggleWorkspaceModule(firestore, workspace.id, moduleId as AppModule, enabled);
       toast({ title: enabled ? "Module Synchronized" : "Module Offline", description: `${moduleId.toUpperCase()} node updated.` });
     } finally {
       setIsUpdating(null);
@@ -230,11 +225,11 @@ export default function WorkspaceCustomizer() {
 
            <section className="space-y-8">
               <h3 className="text-xl font-black text-white/90 flex items-center gap-4 uppercase tracking-widest">
-                 <Box className="h-5 w-5 text-primary" /> Feature Modules
+                 <Box className="h-5 w-5 text-primary" /> Core Modules
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                 {modules.map((mod) => {
-                   const isEnabled = workspace.enabledModules?.includes(mod.id as AppModule);
+                 {coreModules.map((mod) => {
+                   const isEnabled = workspace.enabledModules?.includes(mod.id as any);
                    const isSyncing = isUpdating === mod.id;
 
                    return (
@@ -246,13 +241,13 @@ export default function WorkspaceCustomizer() {
                               </div>
                               <Switch 
                                 checked={isEnabled} 
-                                onCheckedChange={(val) => handleToggleModule(mod.id as AppModule, val)}
+                                onCheckedChange={(val) => handleToggleModule(mod.id as string, val)}
                                 disabled={isSyncing}
                               />
                            </div>
                            <div className="space-y-3">
                               <h4 className="text-2xl font-black text-white/95">{mod.name}</h4>
-                              <p className="text-sm font-bold text-muted-foreground opacity-60 leading-relaxed">{mod.desc}</p>
+                              <p className="text-sm font-bold text-muted-foreground opacity-60 leading-relaxed">{mod.description}</p>
                            </div>
                         </div>
                         <div className="mt-10 pt-8 border-t border-white/5 flex items-center justify-between">
