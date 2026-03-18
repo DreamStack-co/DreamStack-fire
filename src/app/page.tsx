@@ -23,10 +23,10 @@ export default function Home() {
 
         <div className="flex items-center gap-6">
           <Button variant="ghost" asChild className="hidden sm:flex text-[11px] font-black uppercase tracking-widest text-muted-foreground hover:text-white">
-            <Link href="/login">Authenticate</Link>
+            <Link href="/login">Sign In</Link>
           </Button>
-          <Button asChild className="rounded-full px-12 h-14 font-black shadow-[0_15px_40px_-10px_rgba(83,54,226,0.4)] hover:shadow-primary/60 transition-all text-sm uppercase tracking-widest">
-            <Link href="/dashboard">Command Hub</Link>
+          <Button asChild className="rounded-full px-12 h-14 font-black shadow-[0_15px_40px_-10px_rgba(83,54,226,0.4)] hover:shadow-primary/60 transition-all text-sm uppercase tracking-widest bg-primary text-white hover:bg-primary/90">
+            <Link href="/register">Sign Up</Link>
           </Button>
         </div>
       </header>
@@ -51,10 +51,10 @@ export default function Home() {
               
               <div className="flex flex-col sm:flex-row gap-10 pt-12">
                 <Button asChild size="lg" className="h-24 px-20 rounded-full text-2xl font-black shadow-[0_30px_80px_-15px_rgba(83,54,226,0.6)] hover:scale-105 active:scale-95 transition-all">
-                  <Link href="/projects/new">Launch Mission <ArrowRight className="ml-4 h-7 w-7" /></Link>
+                  <Link href="/register">Get Started <ArrowRight className="ml-4 h-7 w-7" /></Link>
                 </Button>
-                <Button variant="outline" size="lg" className="h-24 px-20 rounded-full text-2xl font-black border-white/10 bg-white/5 hover:bg-white/10 backdrop-blur-3xl transition-all">
-                  <Link href="/projects">Explore Markets</Link>
+                <Button variant="outline" asChild size="lg" className="h-24 px-20 rounded-full text-2xl font-black border-white/10 bg-white/5 hover:bg-white/10 backdrop-blur-3xl transition-all">
+                  <Link href="/login">Sign In</Link>
                 </Button>
               </div>
             </div>
@@ -111,7 +111,7 @@ export default function Home() {
               <h2 className="text-8xl font-black tracking-tighter max-w-6xl mx-auto leading-tight">Ready to initialize your next <span className="text-primary italic">mission?</span></h2>
               <p className="text-3xl text-muted-foreground font-bold max-w-3xl opacity-50">Join 12,000+ elite builders already architecting the future on the DreamStack network.</p>
               <Button asChild size="lg" className="h-28 px-28 rounded-full text-3xl font-black shadow-[0_40px_100px_-20px_rgba(83,54,226,0.6)] hover:scale-105 active:scale-95 transition-all">
-                  <Link href="/dashboard">Initialize Identity</Link>
+                  <Link href="/register">Initialize Identity</Link>
               </Button>
            </div>
            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[1500px] h-[800px] bg-primary/10 blur-[200px] rounded-full" />
