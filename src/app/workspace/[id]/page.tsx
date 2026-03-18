@@ -11,7 +11,7 @@ import {
   Rocket, MessageSquare, CheckCircle2, Paperclip, Send, Users, Layout, Settings,
   Sparkles, Calendar, ChevronRight, User, Zap, Star, BrainCircuit, TrendingUp,
   Loader2, ArrowLeft, PenTool, Type, Lightbulb, Target, Coins, BarChart3, Command,
-  Copy, RefreshCw, Cpu, MoreVertical, Trash2, History, Activity, Share2, Globe
+  Copy, RefreshCw, Cpu, MoreVertical, Trash2, History, Activity, Share2, Globe, Phone
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -34,10 +34,12 @@ import {
   DialogFooter
 } from "@/components/ui/dialog";
 import { aiSoloAdvisor, type AiSoloAdvisorOutput } from "@/ai/flows/ai-solo-advisor-flow";
+import { aiWhatsappSummary } from "@/ai/flows/ai-whatsapp-summary-flow";
 import { toast } from "@/hooks/use-toast";
 import { useFirestore, useUser, useDoc, useCollection, useMemoFirebase } from '@/firebase';
 import { doc, collection, query, orderBy, serverTimestamp, addDoc, updateDoc } from 'firebase/firestore';
 import { sendDiscordNotification } from '@/lib/discord-service';
+import { sendWhatsAppSignal } from '@/lib/whatsapp-service';
 
 export default function Workspace() {
   const { id: projectId } = useParams();
@@ -46,6 +48,7 @@ export default function Workspace() {
   const [message, setMessage] = useState("");
   const [isAdvising, setIsAdvising] = useState(false);
   const [isBroadcasting, setIsBroadcasting] = useState(false);
+  const [isSyncingMobile, setIsSyncingMobile] = useState(false);
   const [aiAdvice, setAiAdvice] = useState<AiSoloAdvisorOutput | null>(null);
   const [selectedModel, setSelectedModel] = useState("gemini-flash");
   const [webhookInput, setWebhookInput] = useState("");
@@ -56,6 +59,12 @@ export default function Workspace() {
     return doc(firestore, 'projects', projectId as string);
   }, [firestore, projectId]);
   const { data: project, isLoading: isProjectLoading } = useDoc(projectRef);
+
+  const profileRef = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return doc(firestore, 'profiles', user.uid);
+  }, [firestore, user]);
+  const { data: profile } = useDoc(profileRef);
 
   const tasksRef = useMemoFirebase(() => {
     if (!firestore || !projectId) return null;
@@ -115,6 +124,31 @@ export default function Workspace() {
     }
   };
 
+  const handleWhatsAppSync = async () => {
+    if (!profile?.whatsappNumber) {
+      toast({ variant: "destructive", title: "Mobile Node Missing", description: "Please link your WhatsApp number in System Configuration." });
+      return;
+    }
+
+    setIsSyncingMobile(true);
+    try {
+      const { message: whatsappMsg } = await aiWhatsappSummary({
+        projectTitle: project?.title || "Unknown Venture",
+        status: project?.status || "Analyzing",
+        progress: project?.progressPercentage || 0,
+        activeTasks: tasks?.filter(t => t.status !== 'Done').map(t => t.title).slice(0, 3) || [],
+        strategicAdvice: aiAdvice?.progressAssessment
+      });
+
+      await sendWhatsAppSignal(profile.whatsappNumber, whatsappMsg);
+      toast({ title: "Mobile Neural Sync", description: "Mission Audit transmitted to your mobile node." });
+    } catch (e) {
+      toast({ variant: "destructive", title: "Mobile Sync Failed", description: "Could not establish WhatsApp handshake." });
+    } finally {
+      setIsSyncingMobile(false);
+    }
+  };
+
   const handleCopy = (text: string) => {
     navigator.clipboard.writeText(text);
     toast({ title: "Signal Copied", description: "Content has been copied to your local ledger." });
@@ -164,8 +198,8 @@ export default function Workspace() {
           <Button variant="ghost" className="w-full justify-start gap-6 h-16 rounded-[2rem] font-bold text-muted-foreground hover:bg-white/[0.04] hover:text-white transition-all group">
             <BrainCircuit className="h-6 w-6 group-hover:text-primary transition-colors" /> Co-Architect
           </Button>
-          <Button variant="ghost" className="w-full justify-start gap-6 h-16 rounded-[2rem] font-bold text-muted-foreground hover:bg-white/[0.04] hover:text-white transition-all group">
-            <PenTool className="h-6 w-6 group-hover:text-accent transition-colors" /> Lab Tools
+          <Button variant="ghost" className="w-full justify-start gap-6 h-16 rounded-[2rem] font-bold text-muted-foreground hover:bg-white/[0.04] hover:text-white transition-all group" onClick={handleWhatsAppSync} disabled={isSyncingMobile}>
+            <Phone className={`h-6 w-6 ${isSyncingMobile ? 'animate-pulse' : 'group-hover:text-emerald-400'} transition-colors`} /> {isSyncingMobile ? 'Syncing...' : 'Mobile Sync'}
           </Button>
           <Dialog>
             <DialogTrigger asChild>
@@ -456,5 +490,29 @@ export default function Workspace() {
         </ScrollArea>
       </aside>
     </div>
+  );
+}
+
+function Trophy(props: any) {
+  return (
+    <svg
+      {...props}
+      xmlns="http://www.w3.org/2000/svg"
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+      <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+      <path d="M4 22h16" />
+      <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+      <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+      <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+    </svg>
   );
 }

@@ -29,7 +29,8 @@
         "portfolioUrl": { "type": "string" },
         "verifiedSkills": { "array": { "type": "string" } },
         "isElite": { "type": "boolean" },
-        "discordId": { "type": "string" }
+        "discordId": { "type": "string" },
+        "whatsappNumber": { "type": "string", "description": "E.164 formatted phone number for WhatsApp protocols." }
       }
     },
     "Institution": {

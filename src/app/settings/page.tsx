@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,7 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { 
   User, Bell, Shield, Rocket, Command, ArrowLeft, 
-  Settings as SettingsIcon, LogOut, Moon, Globe, Zap,
+  LogOut, Moon, Globe, Zap, Phone,
   Key, ShieldCheck, Fingerprint, Sparkles, MessageCircle, Github
 } from "lucide-react";
 import Link from 'next/link';
@@ -41,7 +41,16 @@ export default function SettingsPage() {
 
   const [name, setName] = useState("");
   const [bio, setBio] = useState("");
+  const [whatsapp, setWhatsapp] = useState("");
   const [isUpdating, setIsUpdating] = useState(false);
+
+  useEffect(() => {
+    if (userData) setName(userData.name || "");
+    if (profileData) {
+      setBio(profileData.bio || "");
+      setWhatsapp(profileData.whatsappNumber || "");
+    }
+  }, [userData, profileData]);
 
   const handleUpdateProfile = async () => {
     if (!userRef || !profileRef) return;
@@ -53,6 +62,7 @@ export default function SettingsPage() {
       });
       await updateDoc(profileRef, { 
         bio: bio || profileData?.bio,
+        whatsappNumber: whatsapp || profileData?.whatsappNumber,
         updatedAt: serverTimestamp() 
       });
       toast({ title: "Protocol Synchronized", description: "Your elite identity has been updated across the network." });
@@ -126,7 +136,7 @@ export default function SettingsPage() {
                   <Input 
                     placeholder="e.g. Satoshi Nakamoto" 
                     className="h-16 rounded-2xl bg-white/[0.03] border-white/[0.08] focus-visible:ring-primary/20 font-black text-xl px-6" 
-                    defaultValue={userData?.name}
+                    value={name}
                     onChange={(e) => setName(e.target.value)}
                   />
                 </div>
@@ -135,15 +145,20 @@ export default function SettingsPage() {
                   <Textarea 
                     placeholder="Describe your vision or primary focus..." 
                     className="min-h-[160px] rounded-[2rem] bg-white/[0.03] border-white/[0.08] focus-visible:ring-primary/20 font-bold text-lg p-6" 
-                    defaultValue={profileData?.bio}
+                    value={bio}
                     onChange={(e) => setBio(e.target.value)}
                   />
                 </div>
-                <div className="p-6 rounded-[2rem] bg-primary/5 border border-primary/10 flex items-center gap-4">
-                  <Zap className="h-6 w-6 text-primary" />
-                  <div className="flex flex-col">
-                    <span className="text-[10px] font-black uppercase tracking-widest opacity-50 text-primary">Current System Role</span>
-                    <span className="text-lg font-black text-white/90">{userData?.role || 'Elite Builder'}</span>
+                <div className="space-y-4">
+                  <Label className="font-black uppercase tracking-[0.3em] text-[10px] text-muted-foreground ml-3">WhatsApp Neural Node (E.164)</Label>
+                  <div className="relative">
+                    <Phone className="absolute left-5 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground opacity-30" />
+                    <Input 
+                      placeholder="+1234567890" 
+                      className="h-16 rounded-2xl bg-white/[0.03] border-white/[0.08] focus-visible:ring-primary/20 font-bold text-lg px-14" 
+                      value={whatsapp}
+                      onChange={(e) => setWhatsapp(e.target.value)}
+                    />
                   </div>
                 </div>
               </CardContent>
@@ -238,20 +253,20 @@ export default function SettingsPage() {
                      <Button className="mt-10 h-14 rounded-2xl bg-indigo-600 hover:bg-indigo-500 font-black shadow-xl shadow-indigo-600/20">Authorize Discord Node</Button>
                   </div>
 
-                  <div className="p-8 rounded-[3rem] bg-slate-500/5 border border-slate-500/10 flex flex-col justify-between group hover:bg-slate-500/10 transition-all">
+                  <div className="p-8 rounded-[3rem] bg-emerald-500/5 border border-emerald-500/10 flex flex-col justify-between group hover:bg-emerald-500/10 transition-all">
                      <div className="space-y-6">
                         <div className="flex justify-between items-start">
-                           <div className="h-16 w-16 bg-slate-500/20 rounded-2xl flex items-center justify-center text-slate-400 group-hover:scale-110 transition-transform">
-                              <Github className="h-8 w-8" />
+                           <div className="h-16 w-16 bg-emerald-500/20 rounded-2xl flex items-center justify-center text-emerald-400 group-hover:scale-110 transition-transform">
+                              <Phone className="h-8 w-8" />
                            </div>
-                           <Badge variant="outline" className="border-slate-500/30 text-slate-400 font-black uppercase text-[10px] tracking-widest px-4">Code Ledger</Badge>
+                           <Badge variant="outline" className="border-emerald-500/30 text-emerald-400 font-black uppercase text-[10px] tracking-widest px-4">Mobile Node</Badge>
                         </div>
                         <div className="space-y-2">
-                           <h4 className="text-2xl font-black text-white">GitHub Intelligence</h4>
-                           <p className="text-sm font-bold text-muted-foreground opacity-60 leading-relaxed">Sync repository signals for deep architectural audits and automated venture roadmap generation.</p>
+                           <h4 className="text-2xl font-black text-white">WhatsApp Protocol</h4>
+                           <p className="text-sm font-bold text-muted-foreground opacity-60 leading-relaxed">Receive AI-audited mission summaries and tactical bursts directly on your mobile device.</p>
                         </div>
                      </div>
-                     <Button variant="outline" className="mt-10 h-14 rounded-2xl border-white/10 bg-white/5 hover:bg-white/10 font-black text-white">Sync GitHub Identity</Button>
+                     <Button className="mt-10 h-14 rounded-2xl bg-emerald-600 hover:bg-emerald-500 font-black shadow-xl shadow-emerald-600/20">Sync Mobile Protocol</Button>
                   </div>
                 </div>
               </CardContent>

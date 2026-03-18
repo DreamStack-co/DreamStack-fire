@@ -12,3 +12,4 @@ import '@/ai/flows/ai-general-chat-flow.ts';
 import '@/ai/flows/ai-content-creator-flow.ts';
 import '@/ai/flows/ai-startup-strategist-flow.ts';
 import '@/ai/flows/ai-github-code-auditor-flow.ts';
+import '@/ai/flows/ai-whatsapp-summary-flow.ts';
