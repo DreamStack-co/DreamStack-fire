@@ -1,9 +1,10 @@
 
 "use client";
 
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardFooter, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { 
@@ -11,19 +12,23 @@ import {
   ChevronRight, Trophy, Plus, Bell, Settings, Star, TrendingUp, Zap,
   History, BrainCircuit, Activity, GraduationCap, School, ShieldCheck,
   Search, BarChart3, PenTool, Command, Cpu, Globe, Share2, Settings2, Box,
-  ArrowUp, ArrowDown, GripVertical, Loader2
+  ArrowUp, ArrowDown, GripVertical, Loader2, StickyNote, Send, Copy, RefreshCw
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Progress } from "@/components/ui/progress";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Textarea } from "@/components/ui/textarea";
 import { useFirestore, useUser, useCollection, useDoc, useMemoFirebase } from '@/firebase';
-import { collection, query, where, orderBy, doc } from 'firebase/firestore';
-import { SYSTEM_MODULES, getEnabledModules } from '@/lib/module-registry';
+import { collection, query, where, orderBy, doc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { SYSTEM_MODULES } from '@/lib/module-registry';
+import { DashboardWidgetConfig, DEFAULT_WIDGETS } from '@/lib/workspace-service';
+import { toast } from '@/hooks/use-toast';
 
 export default function Dashboard() {
   const { firestore } = useFirestore();
   const { user, isUserLoading } = useUser();
 
+  // User and Workspace state
   const userRef = useMemoFirebase(() => {
     if (!firestore || !user) return null;
     return doc(firestore, 'users', user.uid);
@@ -41,6 +46,28 @@ export default function Dashboard() {
     return doc(firestore, 'workspaces', userData.workspaceId);
   }, [firestore, userData]);
   const { data: workspace } = useDoc(workspaceRef);
+
+  // Notes state
+  const noteRef = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return doc(firestore, 'notes', user.uid);
+  }, [firestore, user]);
+  const { data: noteData } = useDoc(noteRef);
+  const [noteContent, setNoteContent] = useState("");
+
+  useEffect(() => {
+    if (noteData) setNoteContent(noteData.content || "");
+  }, [noteData]);
+
+  const handleSaveNote = () => {
+    if (!noteRef) return;
+    setDoc(noteRef, { 
+      content: noteContent, 
+      userId: user?.uid, 
+      updatedAt: serverTimestamp() 
+    }, { merge: true });
+    toast({ title: "Signal Cached", description: "Notepad persistent on ledger." });
+  };
 
   const userProjectsQuery = useMemoFirebase(() => {
     if (!firestore || !user) return null;
@@ -69,7 +96,7 @@ export default function Dashboard() {
   } as React.CSSProperties : {};
 
   const isModuleEnabled = (mod: string) => workspace?.enabledModules?.includes(mod as any) ?? true;
-  const isWidgetEnabled = (wid: string) => workspace?.layoutConfig?.widgets?.includes(wid) ?? true;
+  const activeWidgets = workspace?.layoutConfig?.widgets || DEFAULT_WIDGETS;
 
   const sections: Record<string, React.ReactNode> = {
     missions: (
@@ -176,8 +203,87 @@ export default function Dashboard() {
     ) : null
   };
 
+  const widgetComponents: Record<string, (config: DashboardWidgetConfig) => React.ReactNode> = {
+    'ai-advisor': (config) => (
+      <Card key="ai-advisor" className={`glass-card rounded-[3rem] p-12 space-y-10 border-none relative overflow-hidden group ${config.size === 'lg' ? 'col-span-12' : config.size === 'md' ? 'col-span-8' : 'col-span-4'}`}>
+        <div className="absolute top-0 right-0 p-12 opacity-5 group-hover:opacity-10 transition-opacity">
+           <BrainCircuit className="h-48 w-48" />
+        </div>
+        <div className="space-y-8 relative z-10">
+          <div className="flex items-center gap-5 text-primary">
+            <Sparkles className="h-8 w-8 text-primary" />
+            <span className="text-[12px] font-black uppercase tracking-[0.4em]">Neural Advisor</span>
+          </div>
+          <div className="space-y-4">
+            <p className="text-2xl font-bold leading-relaxed text-white/90">"Strategic audit complete. Recommend established architectural node scaling for current mission priority."</p>
+            <Button variant="ghost" className="p-0 h-auto text-primary font-black text-[10px] uppercase tracking-widest hover:bg-transparent hover:text-primary/80">View Strategy <ChevronRight className="ml-2 h-3 w-3" /></Button>
+          </div>
+        </div>
+      </Card>
+    ),
+    'reputation': (config) => (
+      <Card key="reputation" className={`glass-card rounded-[3rem] p-12 border-none relative overflow-hidden group flex flex-col justify-center ${config.size === 'lg' ? 'col-span-12' : config.size === 'md' ? 'col-span-8' : 'col-span-4'}`}>
+        <div className="absolute top-0 right-0 p-12 opacity-5">
+           <Trophy className="h-32 w-32" />
+        </div>
+        <div className="space-y-6 relative z-10">
+          <div className="flex items-center gap-5 text-primary">
+            <Star className="h-6 w-6 fill-primary" />
+            <span className="text-[10px] font-black uppercase tracking-[0.4em]">Reputation Score</span>
+          </div>
+          <div className="text-7xl font-black tracking-tighter">{userData.reputation || 0}</div>
+          <div className="space-y-3 pt-4">
+             <Progress value={Math.min((userData.reputation || 0) / 10, 100)} className="h-2 bg-white/5 rounded-full" />
+             <p className="text-[9px] font-black uppercase tracking-widest text-muted-foreground opacity-40">Elite Prospect Status</p>
+          </div>
+        </div>
+      </Card>
+    ),
+    'notes': (config) => (
+      <Card key="notes" className={`glass-card rounded-[3rem] p-12 border-none space-y-8 relative group ${config.size === 'lg' ? 'col-span-12' : config.size === 'md' ? 'col-span-8' : 'col-span-4'}`}>
+        <div className="flex items-center justify-between mb-2">
+           <div className="flex items-center gap-4 text-primary">
+              <StickyNote className="h-6 w-6" />
+              <span className="text-[10px] font-black uppercase tracking-[0.4em]">Neural Notepad</span>
+           </div>
+           <Button variant="ghost" size="sm" onClick={handleSaveNote} className="h-8 px-4 rounded-full font-black text-[10px] uppercase tracking-widest border border-white/5 bg-white/5 hover:bg-white/10 transition-all">Save Signal</Button>
+        </div>
+        <Textarea 
+          placeholder="Capture mission-critical signals here..." 
+          className="min-h-[120px] bg-white/[0.02] border-white/5 rounded-2xl p-6 font-bold text-lg focus-visible:ring-primary/20 resize-none text-white/80"
+          value={noteContent}
+          onChange={(e) => setNoteContent(e.target.value)}
+        />
+      </Card>
+    ),
+    'activity': (config) => (
+      <Card key="activity" className={`glass-card rounded-[3rem] p-12 border-none space-y-10 relative group ${config.size === 'lg' ? 'col-span-12' : config.size === 'md' ? 'col-span-8' : 'col-span-4'}`}>
+        <div className="flex items-center gap-5 text-muted-foreground">
+          <History className="h-6 w-6" />
+          <span className="text-[10px] font-black uppercase tracking-[0.4em]">Protocol Log</span>
+        </div>
+        <div className="space-y-8 max-h-[200px] overflow-hidden">
+          {[
+            { icon: ShieldCheck, title: "Identity Audited", time: "2h ago", color: "text-emerald-400" },
+            { icon: Zap, title: "Mission Active", time: "5h ago", color: "text-purple-400" },
+            { icon: Globe, title: "Signal Link Enabled", time: "1d ago", color: "text-blue-400" }
+          ].map((act, i) => (
+            <div key={i} className="flex gap-6 group">
+              <div className={`h-10 w-10 rounded-xl bg-white/[0.04] border border-white/[0.1] flex items-center justify-center shrink-0 ${act.color} transition-all duration-500 shadow-xl`}>
+                <act.icon className="h-5 w-5" />
+              </div>
+              <div className="space-y-1 overflow-hidden">
+                <p className="text-lg font-black truncate text-white/90">{act.title}</p>
+                <span className="text-[9px] uppercase font-black opacity-30 tracking-widest">{act.time}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </Card>
+    )
+  };
+
   const layoutOrder = workspace?.layoutConfig?.order || ['missions', 'academy', 'signals'];
-  const enabledModules = workspace?.enabledModules || [];
 
   return (
     <div className="flex h-screen bg-background overflow-hidden" style={themeStyles}>
@@ -253,23 +359,33 @@ export default function Dashboard() {
         </header>
 
         <ScrollArea className="flex-1">
-          <div className="p-16 md:p-24 max-w-7xl mx-auto space-y-32">
+          <div className="p-16 md:p-24 max-w-[1600px] mx-auto space-y-32">
             <div className="space-y-8">
               <h2 className="text-8xl font-black tracking-tighter leading-[0.85] animate-in fade-in slide-in-from-bottom-10 duration-1000">
                 {userData.userType === 'institution' ? 'Oversee,' : 'Architect,'}
                 <br /><span className="gradient-text italic">{userData.name || 'Builder'}</span>
               </h2>
-              <div className="flex gap-4">
-                 <Badge variant="outline" className="px-4 py-1.5 border-white/10 bg-white/5 text-[10px] font-black uppercase tracking-widest">
-                    <Box className="h-3 w-3 mr-2 text-primary" /> {workspace?.enabledModules?.length || 0} Modules Active
-                 </Badge>
-                 <Badge variant="outline" className="px-4 py-1.5 border-white/10 bg-white/5 text-[10px] font-black uppercase tracking-widest">
-                    <Zap className="h-3 w-3 mr-2 text-yellow-400" /> Elite Pro Tier
-                 </Badge>
+              <div className="flex items-center justify-between">
+                <div className="flex gap-4">
+                   <Badge variant="outline" className="px-4 py-1.5 border-white/10 bg-white/5 text-[10px] font-black uppercase tracking-widest">
+                      <Box className="h-3 w-3 mr-2 text-primary" /> {workspace?.enabledModules?.length || 0} Modules Active
+                   </Badge>
+                   <Badge variant="outline" className="px-4 py-1.5 border-white/10 bg-white/5 text-[10px] font-black uppercase tracking-widest">
+                      <Zap className="h-3 w-3 mr-2 text-yellow-400" /> Elite Pro Tier
+                   </Badge>
+                </div>
+                <Button asChild variant="ghost" size="sm" className="rounded-full font-black text-[10px] uppercase tracking-[0.3em] hover:bg-primary/10 text-primary">
+                   <Link href="/settings/workspace"><Settings className="h-4 w-4 mr-3" /> Dashboard Builder</Link>
+                </Button>
               </div>
             </div>
 
-            {/* DYNAMIC LAYOUT ENGINE */}
+            {/* DYNAMIC WIDGET GRID */}
+            <div className="grid grid-cols-12 gap-10">
+               {activeWidgets.filter(w => w.enabled).map(config => widgetComponents[config.id]?.(config))}
+            </div>
+
+            {/* PRIMARY SECTIONS */}
             <div className="space-y-32">
               {layoutOrder.map(sectionKey => sections[sectionKey])}
             </div>
@@ -277,7 +393,7 @@ export default function Dashboard() {
         </ScrollArea>
       </main>
 
-      {/* REPUTATION PULSE: RIGHT PANEL */}
+      {/* REPUTATION PULSE: RIGHT PANEL (Optional, keeping for layout consistency) */}
       <aside className="command-panel-right">
         <div className="p-14 border-b border-white/[0.05] bg-white/[0.02]">
           <h3 className="font-black text-[12px] uppercase tracking-[0.6em] text-muted-foreground flex items-center gap-4">
@@ -286,76 +402,27 @@ export default function Dashboard() {
         </div>
         <ScrollArea className="flex-1 p-14">
           <div className="space-y-24">
-            {/* AI ADVISOR WIDGET */}
-            {isWidgetEnabled('ai-advisor') && (
-              <Card className="glass-card rounded-[4rem] p-16 space-y-16 border-none relative overflow-hidden group">
-                <div className="absolute top-0 right-0 p-16 opacity-5 group-hover:opacity-10 transition-opacity">
-                   <BrainCircuit className="h-48 w-48" />
-                </div>
-                <div className="space-y-8 relative z-10">
-                  <div className="flex items-center gap-5 text-primary">
-                    <Sparkles className="h-8 w-8 text-primary" />
-                    <span className="text-[12px] font-black uppercase tracking-[0.4em]">Neural Advisor</span>
-                  </div>
-                  <div className="space-y-4">
-                    <p className="text-xl font-bold leading-relaxed text-white/90">"Your React Architecture score is high. Consider establishing an API node for your current project to scale signal output."</p>
-                    <Button variant="ghost" className="p-0 h-auto text-primary font-black text-[10px] uppercase tracking-widest hover:bg-transparent hover:text-primary/80">View Strategic Audit <ChevronRight className="ml-2 h-3 w-3" /></Button>
-                  </div>
-                </div>
-              </Card>
-            )}
-
-            {/* REPUTATION WIDGET */}
-            <Card className="glass-card rounded-[4rem] p-16 space-y-16 border-none relative overflow-hidden group">
-              <div className="absolute top-0 right-0 p-16 opacity-5 group-hover:opacity-10 transition-opacity">
-                 <Trophy className="h-48 w-48" />
-              </div>
-              <div className="space-y-6 relative z-10">
-                <div className="flex items-center gap-5 text-primary">
-                  <Star className="h-8 w-8 fill-primary" />
-                  <span className="text-[12px] font-black uppercase tracking-[0.4em]">Reputation Score</span>
-                </div>
-                <div className="text-8xl font-black tracking-tighter">{userData.reputation || 0}</div>
-                <div className="space-y-4 pt-4">
-                   <Progress value={Math.min((userData.reputation || 0) / 10, 100)} className="h-3 bg-white/5 rounded-full" />
-                   <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground opacity-40">Network Rank: Elite Prospect</p>
-                </div>
-              </div>
-            </Card>
-
-            <div className="space-y-14">
-              <h4 className="text-[12px] font-black uppercase tracking-[0.5em] text-muted-foreground flex items-center gap-5">
-                <History className="h-7 w-7" /> Protocol Log
-              </h4>
-              <div className="space-y-12">
-                {[
-                  { icon: ShieldCheck, title: "Identity Audited", desc: "Network Trust Established", time: "2h ago", color: "text-emerald-400" },
-                  { icon: Zap, title: "Mission Active", desc: "Workspace Node Linked", time: "5h ago", color: "text-purple-400" },
-                  { icon: Globe, title: "Signal Broadcaster", desc: "Squad Matchmaking Enabled", time: "1d ago", color: "text-blue-400" }
-                ].map((act, i) => (
-                  <div key={i} className="flex gap-10 group">
-                    <div className={`h-16 w-16 rounded-[1.5rem] bg-white/[0.04] border border-white/[0.1] flex items-center justify-center shrink-0 ${act.color} group-hover:scale-110 transition-all duration-500 shadow-xl`}>
-                      <act.icon className="h-8 w-8" />
-                    </div>
-                    <div className="space-y-2 overflow-hidden">
-                      <p className="text-2xl font-black truncate text-white/90 group-hover:text-primary transition-colors">{act.title}</p>
-                      <p className="text-sm font-bold text-muted-foreground opacity-50 truncate">{act.desc}</p>
-                      <span className="text-[10px] uppercase font-black opacity-30 tracking-[0.3em] block mt-1">{act.time}</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-            
             <Card className="p-10 rounded-[3rem] bg-primary/5 border border-primary/10 space-y-6">
-               <h5 className="font-black text-xs uppercase tracking-widest text-primary">Workspace Configuration</h5>
+               <h5 className="font-black text-xs uppercase tracking-widest text-primary">Workspace Management</h5>
                <p className="text-sm font-bold text-muted-foreground leading-relaxed opacity-70">
-                 Your environment is currently using the "{workspace?.name || 'Default'}" protocol. Customize layout and modules in settings.
+                 Environment "{workspace?.name || 'Default'}" protocol is active. Customize widgets and sections in builder.
                </p>
                <Button asChild variant="ghost" className="w-full text-primary font-black text-[10px] uppercase tracking-widest hover:bg-primary/10">
                  <Link href="/settings/workspace">Architect Forge OS</Link>
                </Button>
             </Card>
+            
+            <div className="space-y-12">
+               <h4 className="text-[10px] font-black uppercase tracking-[0.5em] text-muted-foreground ml-2">System Resources</h4>
+               <div className="grid gap-6">
+                  {['Compute Node', 'Neural Engine', 'Storage Ledger'].map((res) => (
+                    <div key={res} className="p-6 rounded-[1.5rem] bg-white/[0.02] border border-white/5 flex items-center justify-between">
+                       <span className="text-sm font-black text-white/60">{res}</span>
+                       <div className="h-2 w-2 rounded-full bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)]" />
+                    </div>
+                  ))}
+               </div>
+            </div>
           </div>
         </ScrollArea>
       </aside>

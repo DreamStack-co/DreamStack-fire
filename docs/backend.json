@@ -44,7 +44,17 @@
           "type": "object",
           "properties": {
             "order": { "type": "array", "items": { "type": "string" } },
-            "widgets": { "type": "array", "items": { "type": "string" } }
+            "widgets": { 
+              "type": "array", 
+              "items": { 
+                "type": "object",
+                "properties": {
+                  "id": { "type": "string" },
+                  "size": { "type": "string", "enum": ["sm", "md", "lg"] },
+                  "enabled": { "type": "boolean" }
+                }
+              }
+            }
           }
         },
         "createdAt": { "type": "string", "format": "date-time" }
@@ -83,6 +93,16 @@
         "progressPercentage": { "type": "number" }
       },
       "required": ["title", "workspaceId", "creatorId"]
+    },
+    "Note": {
+      "title": "Note",
+      "type": "object",
+      "description": "A mission-critical scratchpad note.",
+      "properties": {
+        "userId": { "type": "string" },
+        "content": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
     }
   },
   "auth": {
@@ -92,6 +112,7 @@
     "/users/{userId}": { "schema": "User", "description": "Owner access only." },
     "/workspaces/{workspaceId}": { "schema": "Workspace", "description": "Member or owner access." },
     "/profiles/{userId}": { "schema": "Profile", "description": "Public read, owner write." },
-    "/projects/{projectId}": { "schema": "Project", "description": "Workspace member access." }
+    "/projects/{projectId}": { "schema": "Project", "description": "Workspace member access." },
+    "/notes/{userId}": { "schema": "Note", "description": "Owner access scratchpad." }
   }
 }

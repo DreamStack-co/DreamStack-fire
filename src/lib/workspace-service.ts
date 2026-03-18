@@ -10,6 +10,12 @@ import { Firestore, doc, setDoc, getDoc, serverTimestamp, updateDoc } from 'fire
 
 export type AppModule = 'academy' | 'forge' | 'signals' | 'auditor' | 'marketplace';
 
+export interface DashboardWidgetConfig {
+  id: string;
+  size: 'sm' | 'md' | 'lg';
+  enabled: boolean;
+}
+
 export interface WorkspaceConfig {
   id?: string;
   ownerId: string;
@@ -24,9 +30,16 @@ export interface WorkspaceConfig {
   enabledModules: AppModule[];
   layoutConfig: {
     order: string[]; // ['missions', 'academy', 'analytics', 'signals']
-    widgets: string[]; // ['ai-advisor', 'task-pulse', 'network-stats']
+    widgets: DashboardWidgetConfig[];
   };
 }
+
+export const DEFAULT_WIDGETS: DashboardWidgetConfig[] = [
+  { id: 'ai-advisor', size: 'md', enabled: true },
+  { id: 'reputation', size: 'sm', enabled: true },
+  { id: 'notes', size: 'md', enabled: true },
+  { id: 'activity', size: 'md', enabled: true },
+];
 
 /**
  * Initializes a new customizable workspace for a builder.
@@ -47,7 +60,7 @@ export async function initializeWorkspace(db: Firestore, userId: string, name: s
     enabledModules: ['academy', 'forge', 'signals'], // Default starter pack
     layoutConfig: {
       order: ['missions', 'academy', 'signals'],
-      widgets: ['ai-advisor', 'task-pulse']
+      widgets: DEFAULT_WIDGETS
     }
   };
 
@@ -103,21 +116,30 @@ export async function updateLayoutOrder(db: Firestore, workspaceId: string, newO
 }
 
 /**
- * Toggles a dashboard widget.
+ * Updates a specific widget configuration (size, enabled status).
  */
-export async function toggleWidget(db: Firestore, workspaceId: string, widgetId: string, enabled: boolean) {
+export async function updateWidgetConfig(db: Firestore, workspaceId: string, widgetId: string, updates: Partial<Omit<DashboardWidgetConfig, 'id'>>) {
   const workspaceRef = doc(db, 'workspaces', workspaceId);
   const snap = await getDoc(workspaceRef);
   if (!snap.exists()) return;
 
   const data = snap.data() as WorkspaceConfig;
-  let widgets = [...(data.layoutConfig?.widgets || [])];
+  const widgets = [...(data.layoutConfig?.widgets || DEFAULT_WIDGETS)];
+  const index = widgets.findIndex(w => w.id === widgetId);
 
-  if (enabled && !widgets.includes(widgetId)) {
-    widgets.push(widgetId);
-  } else if (!enabled) {
-    widgets = widgets.filter(w => w !== widgetId);
+  if (index !== -1) {
+    widgets[index] = { ...widgets[index], ...updates };
+  } else {
+    // If not found, add it
+    widgets.push({ id: widgetId, size: 'sm', enabled: true, ...updates });
   }
 
   await updateDoc(workspaceRef, { 'layoutConfig.widgets': widgets });
+}
+
+/**
+ * Toggles a dashboard widget.
+ */
+export async function toggleWidget(db: Firestore, workspaceId: string, widgetId: string, enabled: boolean) {
+  return updateWidgetConfig(db, workspaceId, widgetId, { enabled });
 }

@@ -13,15 +13,16 @@ import {
   ArrowLeft, Palette, Layout, Box, Check, Sparkles, 
   Settings2, Loader2, Globe, ShieldCheck, Zap, Rocket,
   BookOpen, Share2, Search, CodeXml, MessageCircle,
-  ArrowUp, ArrowDown, GripVertical, BrainCircuit, Activity, BarChart3
+  ArrowUp, ArrowDown, GripVertical, BrainCircuit, Activity, BarChart3,
+  Maximize2, Minimize2, Eye, EyeOff
 } from "lucide-react";
 import { useFirestore, useUser, useDoc, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
-import { updateWorkspaceTheme, toggleWorkspaceModule, updateLayoutOrder, toggleWidget, type AppModule } from '@/lib/workspace-service';
+import { updateWorkspaceTheme, toggleWorkspaceModule, updateLayoutOrder, updateWidgetConfig, type AppModule, DEFAULT_WIDGETS } from '@/lib/workspace-service';
 import { SYSTEM_MODULES } from '@/lib/module-registry';
 import { toast } from '@/hooks/use-toast';
 
-export default function WorkspaceCustomizer() {
+export default function WorkspaceBuilder() {
   const { firestore } = useFirestore();
   const { user } = useUser();
   const [isUpdating, setIsUpdating] = useState<string | null>(null);
@@ -39,12 +40,12 @@ export default function WorkspaceCustomizer() {
   const { data: workspace, isLoading } = useDoc(workspaceRef);
 
   const coreModules = SYSTEM_MODULES.filter(m => m.category === 'core');
-  const toolModules = SYSTEM_MODULES.filter(m => m.category === 'tool');
-
-  const widgets = [
+  
+  const availableWidgets = [
     { id: 'ai-advisor', name: 'Neural Advisor', desc: 'Real-time strategic advice on your dashboard.', icon: BrainCircuit },
-    { id: 'task-pulse', name: 'Mission Pulse', desc: 'Dynamic task progress and timeline status.', icon: Activity },
-    { id: 'network-stats', name: 'Network Analytics', desc: 'Deep metrics on signal strength and impact.', icon: BarChart3 },
+    { id: 'notes', name: 'Neural Notepad', desc: 'Persistent mission-critical scratchpad.', icon: PenTool },
+    { id: 'reputation', name: 'Reputation Pulse', desc: 'Dynamic score and network status tracking.', icon: Trophy },
+    { id: 'activity', name: 'Protocol Log', time: 'Mission history and synchronization logs.', icon: History },
   ];
 
   const handleToggleModule = async (moduleId: string, enabled: boolean) => {
@@ -58,12 +59,12 @@ export default function WorkspaceCustomizer() {
     }
   };
 
-  const handleToggleWidget = async (widgetId: string, enabled: boolean) => {
+  const handleUpdateWidget = async (widgetId: string, updates: any) => {
     if (!firestore || !workspace?.id) return;
     setIsUpdating(widgetId);
     try {
-      await toggleWidget(firestore, workspace.id, widgetId, enabled);
-      toast({ title: enabled ? "Widget Active" : "Widget Suspended", description: `${widgetId.toUpperCase()} has been updated.` });
+      await updateWidgetConfig(firestore, workspace.id, widgetId, updates);
+      toast({ title: "Node Reconfigured", description: `Widget settings established.` });
     } finally {
       setIsUpdating(null);
     }
@@ -78,7 +79,7 @@ export default function WorkspaceCustomizer() {
     
     [newOrder[index], newOrder[newIndex]] = [newOrder[newIndex], newOrder[index]];
     await updateLayoutOrder(firestore, workspace.id, newOrder);
-    toast({ title: "Layout Reconfigured", description: "Dashboard section priority has been updated." });
+    toast({ title: "Priority Reconfigured", description: "Dashboard section order has been updated." });
   };
 
   const handleUpdateColor = async (color: string) => {
@@ -96,6 +97,7 @@ export default function WorkspaceCustomizer() {
   }
 
   const layoutOrder = workspace.layoutConfig?.order || ['missions', 'academy', 'signals'];
+  const activeWidgets = workspace.layoutConfig?.widgets || DEFAULT_WIDGETS;
 
   return (
     <div className="min-h-screen bg-[#020202]">
@@ -107,28 +109,28 @@ export default function WorkspaceCustomizer() {
            </Link>
            <div className="space-y-1">
              <h2 className="text-3xl font-black tracking-tighter text-white/95 flex items-center gap-4">
-               Workspace Architect
+               Forge OS Builder
              </h2>
-             <p className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground opacity-50">Forge OS v3.5.0 - Architect Pro</p>
+             <p className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground opacity-50">Blueprint Mode v4.2.0</p>
            </div>
         </div>
         <div className="flex items-center gap-4">
            <Badge variant="outline" className="px-4 py-1.5 border-primary/30 bg-primary/5 text-primary text-[10px] font-black uppercase tracking-widest">
-              <ShieldCheck className="h-3 w-3 mr-2" /> System Architect Mode
+              <ShieldCheck className="h-3 w-3 mr-2" /> Architect Intelligence Active
            </Badge>
         </div>
       </header>
 
       <main className="max-w-7xl mx-auto py-20 px-8 grid grid-cols-1 lg:grid-cols-3 gap-16">
-        {/* LEFT: VISUAL IDENTITY & WIDGETS */}
+        {/* LEFT: VISUAL IDENTITY & WIDGET CONFIG */}
         <div className="lg:col-span-1 space-y-16">
            <section className="space-y-8">
               <h3 className="text-xl font-black text-white/90 flex items-center gap-4 uppercase tracking-widest">
-                 <Palette className="h-5 w-5 text-primary" /> Visual Identity
+                 <Palette className="h-5 w-5 text-primary" /> Visual Protocol
               </h3>
               <Card className="glass-card border-none rounded-[3rem] p-10 space-y-10">
                  <div className="space-y-6">
-                    <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Primary Accent Node</Label>
+                    <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Accent Node Color</Label>
                     <div className="flex flex-wrap gap-4">
                        {[
                          { name: 'Elite Violet', color: '250 76% 55%' },
@@ -148,34 +150,59 @@ export default function WorkspaceCustomizer() {
                     </div>
                  </div>
                  <div className="space-y-4">
-                    <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Workspace Name</Label>
-                    <Input defaultValue={workspace.name} className="h-14 rounded-xl bg-white/5 border-white/10 font-bold px-6" />
+                    <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Workspace Identification</Label>
+                    <Input defaultValue={workspace.name} className="h-14 rounded-xl bg-white/5 border-white/10 font-bold px-6 focus-visible:ring-primary/20" />
                  </div>
               </Card>
            </section>
 
            <section className="space-y-8">
               <h3 className="text-xl font-black text-white/90 flex items-center gap-4 uppercase tracking-widest">
-                 <Command className="h-5 w-5 text-primary" /> Active Widgets
+                 <Command className="h-5 w-5 text-primary" /> Neural Widgets
               </h3>
               <div className="space-y-6">
-                 {widgets.map((w) => (
-                   <Card key={w.id} className="glass-card border-none rounded-3xl p-8 flex items-center justify-between group">
-                      <div className="flex items-center gap-6">
-                         <div className="h-12 w-12 rounded-xl bg-white/5 flex items-center justify-center text-muted-foreground group-hover:text-primary transition-colors">
-                            <w.icon className="h-6 w-6" />
-                         </div>
-                         <div className="space-y-1">
-                            <h4 className="font-black text-sm text-white/90">{w.name}</h4>
-                            <p className="text-[10px] font-bold text-muted-foreground opacity-50">{w.desc}</p>
-                         </div>
-                      </div>
-                      <Switch 
-                        checked={workspace.layoutConfig?.widgets?.includes(w.id)} 
-                        onCheckedChange={(val) => handleToggleWidget(w.id, val)}
-                      />
-                   </Card>
-                 ))}
+                 {availableWidgets.map((w) => {
+                   const config = activeWidgets.find(aw => aw.id === w.id);
+                   const isEnabled = config?.enabled ?? false;
+                   const size = config?.size ?? 'sm';
+
+                   return (
+                     <Card key={w.id} className={`glass-card border-none rounded-3xl p-8 flex flex-col gap-8 group transition-all ${!isEnabled ? 'opacity-40' : ''}`}>
+                        <div className="flex items-center justify-between">
+                           <div className="flex items-center gap-6">
+                              <div className="h-12 w-12 rounded-xl bg-white/5 flex items-center justify-center text-muted-foreground group-hover:text-primary transition-colors">
+                                 <w.icon className="h-6 w-6" />
+                              </div>
+                              <div className="space-y-1">
+                                 <h4 className="font-black text-sm text-white/90">{w.name}</h4>
+                                 <p className="text-[10px] font-bold text-muted-foreground opacity-50">{w.desc}</p>
+                              </div>
+                           </div>
+                           <Switch 
+                             checked={isEnabled} 
+                             onCheckedChange={(val) => handleUpdateWidget(w.id, { enabled: val })}
+                           />
+                        </div>
+                        
+                        {isEnabled && (
+                          <div className="flex items-center justify-between pt-6 border-t border-white/5">
+                             <span className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">Widget Span</span>
+                             <div className="flex gap-2 p-1 bg-white/5 rounded-xl border border-white/5">
+                                {(['sm', 'md', 'lg'] as const).map((s) => (
+                                  <button
+                                    key={s}
+                                    onClick={() => handleUpdateWidget(w.id, { size: s })}
+                                    className={`px-4 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-widest transition-all ${size === s ? 'bg-primary text-white' : 'text-muted-foreground hover:text-white'}`}
+                                  >
+                                    {s}
+                                  </button>
+                                ))}
+                             </div>
+                          </div>
+                        )}
+                     </Card>
+                   );
+                 })}
               </div>
            </section>
         </div>
@@ -184,7 +211,7 @@ export default function WorkspaceCustomizer() {
         <div className="lg:col-span-2 space-y-16">
            <section className="space-y-8">
               <h3 className="text-xl font-black text-white/90 flex items-center gap-4 uppercase tracking-widest">
-                 <Layout className="h-5 w-5 text-primary" /> Dashboard Architecture
+                 <Layout className="h-5 w-5 text-primary" /> Command Architecture
               </h3>
               <div className="space-y-6">
                  {layoutOrder.map((section, index) => (
@@ -225,7 +252,7 @@ export default function WorkspaceCustomizer() {
 
            <section className="space-y-8">
               <h3 className="text-xl font-black text-white/90 flex items-center gap-4 uppercase tracking-widest">
-                 <Box className="h-5 w-5 text-primary" /> Core Modules
+                 <Box className="h-5 w-5 text-primary" /> Functional Modules
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                  {coreModules.map((mod) => {
@@ -252,9 +279,9 @@ export default function WorkspaceCustomizer() {
                         </div>
                         <div className="mt-10 pt-8 border-t border-white/5 flex items-center justify-between">
                            <span className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">
-                              {isSyncing ? 'Syncing Ledger...' : (isEnabled ? 'Operational' : 'Node Offline')}
+                              {isSyncing ? 'Syncing Ledger...' : (isEnabled ? 'System Operational' : 'Node Offline')}
                            </span>
-                           {isEnabled && <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />}
+                           {isEnabled && <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_10px_rgba(16,185,129,0.5)]" />}
                         </div>
                      </Card>
                    );
@@ -264,5 +291,29 @@ export default function WorkspaceCustomizer() {
         </div>
       </main>
     </div>
+  );
+}
+
+function Trophy(props: any) {
+  return (
+    <svg
+      {...props}
+      xmlns="http://www.w3.org/2000/svg"
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+      <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+      <path d="M4 22h16" />
+      <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+      <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+      <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+    </svg>
   );
 }
