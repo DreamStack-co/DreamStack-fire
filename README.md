@@ -45,7 +45,7 @@ npm run dev # Start local command stream
 ## 📡 Deployment & Export
 - **Vercel**: Push to GitHub and connect the repository.
 - **Firebase**: `npm run deploy`
-- **Manual Export**: Run `npm run export:zip` to generate a clean project ZIP.
+- **Manual Export**: Run `npm run export:zip` to generate a clean project ZIP archive of the entire source code.
 
 ---
 Established by the DreamStack Architect Engine. All Protocols Reserved.
