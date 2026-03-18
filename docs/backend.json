@@ -12,11 +12,36 @@
         "role": { "type": "string", "description": "e.g., 'student', 'mentor', 'admin'" },
         "userType": { "type": "string", "enum": ["individual", "student", "institution"] },
         "orgId": { "type": "string", "description": "Reference to an Institution ID, null if solo." },
+        "workspaceId": { "type": "string", "description": "The active workspace node ID." },
         "reputation": { "type": "number" },
         "onboarded": { "type": "boolean" },
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["uid", "email", "userType", "createdAt"]
+    },
+    "Workspace": {
+      "title": "Workspace",
+      "type": "object",
+      "description": "A customizable command environment node (Shopify-like).",
+      "properties": {
+        "ownerId": { "type": "string" },
+        "name": { "type": "string" },
+        "slug": { "type": "string" },
+        "theme": {
+          "type": "object",
+          "properties": {
+            "primaryColor": { "type": "string", "description": "HSL value for branding." },
+            "logoUrl": { "type": "string" },
+            "borderRadius": { "type": "string" }
+          }
+        },
+        "enabledModules": {
+          "type": "array",
+          "items": { "type": "string", "enum": ["academy", "forge", "signals", "auditor", "marketplace"] }
+        },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "enabledModules"]
     },
     "Profile": {
       "title": "Profile",
@@ -29,61 +54,9 @@
         "githubUrl": { "type": "string" },
         "portfolioUrl": { "type": "string" },
         "verifiedSkills": { "array": { "type": "string" } },
-        "isElite": { "type": "boolean" },
-        "discordId": { "type": "string" },
-        "whatsappNumber": { "type": "string", "description": "E.164 formatted phone number for WhatsApp protocols." }
+        "isElite": { "boolean": true },
+        "whatsappNumber": { "type": "string" }
       }
-    },
-    "Integration": {
-      "title": "Integration",
-      "type": "object",
-      "description": "Configuration for a third-party service connection.",
-      "properties": {
-        "provider": { "type": "string", "enum": ["discord", "github", "whatsapp", "slack", "linkedin", "twitter"] },
-        "status": { "type": "string", "enum": ["connected", "disconnected", "error"] },
-        "config": { "type": "object", "description": "Provider-specific settings (e.g., webhookUrl, accessToken)" },
-        "updatedAt": { "type": "string", "format": "date-time" }
-      },
-      "required": ["provider", "status", "updatedAt"]
-    },
-    "Automation": {
-      "title": "Automation",
-      "type": "object",
-      "description": "A Trigger-Action workflow for mission scaling.",
-      "properties": {
-        "name": { "type": "string" },
-        "trigger": { 
-          "type": "object",
-          "properties": {
-            "type": { "type": "string", "enum": ["task_completed", "project_launched", "skill_verified"] },
-            "config": { "type": "object" }
-          }
-        },
-        "action": {
-          "type": "object",
-          "properties": {
-            "type": { "type": "string", "enum": ["discord_notify", "whatsapp_signal", "social_broadcast"] },
-            "config": { "type": "object" }
-          }
-        },
-        "isActive": { "type": "boolean" },
-        "createdAt": { "type": "string", "format": "date-time" }
-      },
-      "required": ["name", "trigger", "action", "isActive"]
-    },
-    "Institution": {
-      "title": "Institution",
-      "type": "object",
-      "description": "Official details for Universities/Schools with member tracking.",
-      "properties": {
-        "name": { "type": "string" },
-        "type": { "type": "string", "enum": ["university", "college", "school", "company"] },
-        "regId": { "type": "string" },
-        "isVerified": { "type": "boolean" },
-        "contactEmail": { "type": "string" },
-        "members": { "type": "array", "items": { "type": "string" }, "description": "List of user UIDs belonging to this institution." }
-      },
-      "required": ["name", "type", "members"]
     },
     "Project": {
       "title": "Project",
@@ -92,55 +65,22 @@
       "properties": {
         "title": { "type": "string" },
         "description": { "type": "string" },
+        "workspaceId": { "type": "string" },
         "status": { "type": "string", "enum": ["Idea", "InProgress", "Completed"] },
-        "projectType": { "type": "string", "enum": ["solo", "collaborative"] },
-        "progressPercentage": { "type": "number" },
-        "projectMembers": { "type": "object", "description": "Membership map {uid: role}" },
         "creatorId": { "type": "string" },
         "createdAt": { "type": "string", "format": "date-time" },
-        "discordWebhook": { "type": "string", "description": "Discord Webhook URL for mission notifications." },
-        "socialMetrics": { "type": "object", "description": "Engagement data {platform: impressions}" }
-      },
-      "required": ["title", "description", "status", "projectType", "projectMembers", "creatorId"]
-    },
-    "Task": {
-      "title": "Task",
-      "type": "object",
-      "description": "Actionable task within a project.",
-      "properties": {
-        "projectId": { "type": "string" },
-        "title": { "type": "string" },
-        "status": { "type": "string", "enum": ["ToDo", "InProgress", "Done"] },
-        "assignedRole": { "type": "string" },
         "projectMembers": { "type": "object" }
       },
-      "required": ["projectId", "title", "status", "projectMembers"]
-    },
-    "Message": {
-      "title": "Message",
-      "type": "object",
-      "description": "Real-time communication.",
-      "properties": {
-        "projectId": { "type": "string" },
-        "senderId": { "type": "string" },
-        "content": { "type": "string" },
-        "timestamp": { "type": "string", "format": "date-time" },
-        "projectMembers": { "type": "object" }
-      },
-      "required": ["projectId", "senderId", "content", "timestamp", "projectMembers"]
+      "required": ["title", "workspaceId", "creatorId"]
     }
   },
   "auth": {
-    "providers": ["password", "google", "anonymous"]
+    "providers": ["password", "google", "github"]
   },
   "firestore": {
     "/users/{userId}": { "schema": "User", "description": "Owner access only." },
-    "/users/{userId}/integrations/{integrationId}": { "schema": "Integration", "description": "User specific third-party integrations." },
-    "/users/{userId}/automations/{automationId}": { "schema": "Automation", "description": "User specific workflows." },
+    "/workspaces/{workspaceId}": { "schema": "Workspace", "description": "Member or owner access." },
     "/profiles/{userId}": { "schema": "Profile", "description": "Public read, owner write." },
-    "/institutions/{institutionId}": { "schema": "Institution", "description": "Public read, members or owner write." },
-    "/projects/{projectId}": { "schema": "Project", "description": "Member access based on projectMembers map." },
-    "/projects/{projectId}/tasks/{taskId}": { "schema": "Task", "description": "Inherits access from parent projectMembers map." },
-    "/projects/{projectId}/messages/{messageId}": { "schema": "Message", "description": "Inherits access from parent projectMembers map." }
+    "/projects/{projectId}": { "schema": "Project", "description": "Workspace member access." }
   }
 }

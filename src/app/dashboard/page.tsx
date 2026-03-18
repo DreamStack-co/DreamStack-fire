@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from 'next/link';
@@ -9,7 +10,7 @@ import {
   Rocket, Sparkles, BookOpen, LayoutDashboard, 
   ChevronRight, Trophy, Plus, Bell, Settings, Star, TrendingUp, Zap,
   History, BrainCircuit, Activity, GraduationCap, School, ShieldCheck,
-  Search, BarChart3, PenTool, Command, Cpu, Globe, Share2
+  Search, BarChart3, PenTool, Command, Cpu, Globe, Share2, Settings2, Box
 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -27,6 +28,12 @@ export default function Dashboard() {
     return doc(firestore, 'users', user.uid);
   }, [firestore, user]);
   const { data: userData } = useDoc(userRef);
+
+  const workspaceRef = useMemoFirebase(() => {
+    if (!firestore || !userData?.workspaceId) return null;
+    return doc(firestore, 'workspaces', userData.workspaceId);
+  }, [firestore, userData]);
+  const { data: workspace } = useDoc(workspaceRef);
 
   const userProjectsQuery = useMemoFirebase(() => {
     if (!firestore || !user) return null;
@@ -49,21 +56,16 @@ export default function Dashboard() {
     );
   }
 
-  const isStudent = userData.userType === 'student';
-  const isTeacher = userData.role === 'mentor';
-  const isOrg = userData.userType === 'institution';
-  const isSolo = !isStudent && !isTeacher && !isOrg;
+  // Theme support
+  const themeStyles = workspace?.theme ? {
+    '--primary': workspace.theme.primaryColor,
+    '--radius': workspace.theme.borderRadius || '2rem',
+  } as React.CSSProperties : {};
 
-  const getRoleIcon = () => {
-    if (isStudent) return BookOpen;
-    if (isTeacher) return GraduationCap;
-    if (isOrg) return School;
-    return Rocket;
-  };
-  const RoleIcon = getRoleIcon();
+  const isModuleEnabled = (mod: string) => workspace?.enabledModules?.includes(mod) ?? true;
 
   return (
-    <div className="flex h-screen bg-background overflow-hidden">
+    <div className="flex h-screen bg-background overflow-hidden" style={themeStyles}>
       {/* ELITE SIDEBAR */}
       <aside className="hidden lg:flex flex-col w-80 border-r border-white/[0.05] bg-black/40 backdrop-blur-3xl shrink-0">
         <div className="p-12">
@@ -78,20 +80,31 @@ export default function Dashboard() {
           <Link href="/dashboard" className="flex items-center gap-6 px-8 py-5 bg-primary/10 text-primary rounded-[2rem] font-black transition-all border border-primary/10">
             <LayoutDashboard className="h-6 w-6" /> Hub
           </Link>
-          <Link href="/learn" className="flex items-center gap-6 px-8 py-5 text-muted-foreground hover:bg-white/[0.04] hover:text-white rounded-[2rem] font-bold transition-all group">
-            <BrainCircuit className="h-6 w-6 group-hover:text-primary transition-colors" /> Academy
-          </Link>
+          
+          {isModuleEnabled('academy') && (
+            <Link href="/learn" className="flex items-center gap-6 px-8 py-5 text-muted-foreground hover:bg-white/[0.04] hover:text-white rounded-[2rem] font-bold transition-all group">
+              <BrainCircuit className="h-6 w-6 group-hover:text-primary transition-colors" /> Academy
+            </Link>
+          )}
+          
           <Link href="/integrations" className="flex items-center gap-6 px-8 py-5 text-muted-foreground hover:bg-white/[0.04] hover:text-white rounded-[2rem] font-bold transition-all group">
             <Share2 className="h-6 w-6 group-hover:text-emerald-400 transition-colors" /> Connect
           </Link>
-          <Link href="/automations" className="flex items-center gap-6 px-8 py-5 text-muted-foreground hover:bg-white/[0.04] hover:text-white rounded-[2rem] font-bold transition-all group">
-            <Zap className="h-6 w-6 group-hover:text-yellow-400 transition-colors" /> Automate
-          </Link>
-          <Link href="/projects" className="flex items-center gap-6 px-8 py-5 text-muted-foreground hover:bg-white/[0.04] hover:text-white rounded-[2rem] font-bold transition-all group">
-            <Search className="h-6 w-6 group-hover:text-accent transition-colors" /> Discovery
-          </Link>
-          <Link href="/settings" className="flex items-center gap-6 px-8 py-5 text-muted-foreground hover:bg-white/[0.04] hover:text-white rounded-[2rem] font-bold transition-all group">
-            <Settings className="h-6 w-6 group-hover:rotate-45 transition-transform" /> Config
+          
+          {isModuleEnabled('signals') && (
+            <Link href="/automations" className="flex items-center gap-6 px-8 py-5 text-muted-foreground hover:bg-white/[0.04] hover:text-white rounded-[2rem] font-bold transition-all group">
+              <Zap className="h-6 w-6 group-hover:text-yellow-400 transition-colors" /> Automate
+            </Link>
+          )}
+
+          {isModuleEnabled('marketplace') && (
+            <Link href="/projects" className="flex items-center gap-6 px-8 py-5 text-muted-foreground hover:bg-white/[0.04] hover:text-white rounded-[2rem] font-bold transition-all group">
+              <Search className="h-6 w-6 group-hover:text-accent transition-colors" /> Discovery
+            </Link>
+          )}
+
+          <Link href="/settings/workspace" className="flex items-center gap-6 px-8 py-5 text-muted-foreground hover:bg-white/[0.04] hover:text-white rounded-[2rem] font-bold transition-all group">
+            <Settings2 className="h-6 w-6 group-hover:rotate-45 transition-transform" /> Forge OS
           </Link>
         </nav>
         
@@ -114,18 +127,8 @@ export default function Dashboard() {
         <header className="h-28 bg-black/20 border-b border-white/[0.05] px-16 flex items-center justify-between backdrop-blur-2xl">
           <div className="flex items-center gap-8">
             <h1 className="text-3xl font-black tracking-tight flex items-center gap-5 text-white/95">
-               <RoleIcon className="h-7 w-7 text-primary" /> {isOrg ? 'Institutional Portal' : 'Command Center'}
+               <Rocket className="h-7 w-7 text-primary" /> {workspace?.name || 'Command Center'}
             </h1>
-          </div>
-
-          {/* NEURAL SEARCH BAR */}
-          <div className="hidden md:flex flex-1 max-w-md mx-12 relative group">
-            <div className="absolute -inset-1.5 bg-primary/20 blur-xl opacity-0 group-focus-within:opacity-100 transition-opacity duration-500 rounded-[1.5rem]" />
-            <Search className="absolute left-5 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground/40 group-focus-within:text-primary transition-colors duration-300 relative z-10" />
-            <Input 
-              placeholder="Search missions, assets, or nodes..." 
-              className="h-14 pl-14 rounded-[1.5rem] bg-white/[0.03] border-white/[0.08] focus-visible:ring-primary/20 font-bold placeholder:text-muted-foreground/30 shadow-inner relative z-10"
-            />
           </div>
 
           <div className="flex items-center gap-8">
@@ -133,12 +136,7 @@ export default function Dashboard() {
                <Bell className="h-7 w-7 text-muted-foreground" />
              </Button>
              
-             {isStudent && (
-               <Button asChild className="rounded-full font-black px-12 h-14 shadow-2xl shadow-primary/20 hover:shadow-primary/40 transition-all text-sm uppercase tracking-widest">
-                 <Link href="/learn"><Zap className="h-5 w-5 mr-4 fill-white" /> Initialize Audit</Link>
-               </Button>
-             )}
-             {isSolo && (
+             {isModuleEnabled('forge') && (
                <Button asChild className="rounded-full font-black px-12 h-14 shadow-2xl shadow-primary/20 hover:shadow-primary/40 transition-all text-sm uppercase tracking-widest">
                  <Link href="/projects/new"><Plus className="h-5 w-5 mr-4" /> New Venture</Link>
                </Button>
@@ -149,59 +147,53 @@ export default function Dashboard() {
         <ScrollArea className="flex-1">
           <div className="p-16 md:p-24 max-w-7xl mx-auto space-y-24">
             <div className="space-y-8">
-              <h2 className="text-8xl font-black tracking-tighter leading-[0.85] animate-in fade-in slide-in-from-left-10 duration-1000">
-                {isStudent ? 'Keep Building, ' : (isTeacher ? 'Inspire, ' : (isOrg ? 'Oversee, ' : 'Found, '))}
+              <h2 className="text-8xl font-black tracking-tighter leading-[0.85] animate-in fade-in slide-in-from-bottom-10 duration-1000">
+                {userData.userType === 'institution' ? 'Oversee,' : 'Architect,'}
                 <br /><span className="gradient-text italic">{userData.name || 'Builder'}</span>
               </h2>
+              <div className="flex gap-4">
+                 <Badge variant="outline" className="px-4 py-1.5 border-white/10 bg-white/5 text-[10px] font-black uppercase tracking-widest">
+                    <Box className="h-3 w-3 mr-2 text-primary" /> {workspace?.enabledModules?.length || 0} Modules Active
+                 </Badge>
+              </div>
             </div>
 
-            <Tabs defaultValue="active" className="w-full">
-              <TabsList className="bg-white/[0.02] h-20 p-2 rounded-[2.5rem] border border-white/[0.05] gap-3 mb-20 backdrop-blur-3xl">
-                <TabsTrigger value="active" className="font-black px-20 rounded-[2.2rem] data-[state=active]:bg-primary data-[state=active]:text-white data-[state=active]:shadow-2xl data-[state=active]:shadow-primary/40 transition-all h-full text-[10px] uppercase tracking-[0.3em]">
-                  Active Missions
-                </TabsTrigger>
-                <TabsTrigger value="matches" className="font-black px-20 rounded-[2.2rem] data-[state=active]:bg-primary data-[state=active]:text-white data-[state=active]:shadow-2xl data-[state=active]:shadow-primary/40 transition-all h-full text-[10px] uppercase tracking-[0.3em]">
-                  Squad Signals
-                </TabsTrigger>
-              </TabsList>
-              
-              <TabsContent value="active" className="mt-0 outline-none">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-16">
-                  {isProjectsLoading ? (
-                    <div className="col-span-full py-48 text-center bg-white/[0.02] rounded-[4rem] border-2 border-dashed border-white/5">
-                      <Sparkles className="h-24 w-24 text-primary mx-auto animate-spin mb-10 opacity-20" />
-                      <p className="font-black text-muted-foreground text-3xl uppercase tracking-widest opacity-40">Syncing Ledger...</p>
-                    </div>
-                  ) : projects && projects.length > 0 ? (
-                    projects.map((p) => (
-                      <Card key={p.id} className="glass-card hover:bg-white/[0.06] hover:scale-[1.03] transition-all duration-700 overflow-hidden rounded-[4rem] group border-none">
-                        <CardHeader className="p-16 pb-10">
-                          <div className="flex justify-between items-start mb-12">
-                            <Badge className="bg-primary/20 text-primary border-none font-black uppercase tracking-[0.4em] text-[11px] px-6 py-2.5 rounded-full">
-                              {p.status}
-                            </Badge>
-                          </div>
-                          <CardTitle className="text-5xl font-black leading-[0.9] group-hover:text-primary transition-colors">{p.title}</CardTitle>
-                        </CardHeader>
-                        <CardFooter className="p-16 bg-white/[0.02] border-t border-white/[0.05]">
-                          <Button asChild className="w-full h-20 rounded-[2.2rem] font-black text-lg transition-all uppercase tracking-widest shadow-xl">
-                            <Link href={`/workspace/${p.id}`}>Enter Workspace</Link>
-                          </Button>
-                        </CardFooter>
-                      </Card>
-                    ))
-                  ) : (
-                    <div className="col-span-full py-64 text-center glass-card rounded-[5rem] border-dashed border-2 border-white/10">
-                      <Rocket className="h-32 w-32 text-muted-foreground/10 mx-auto mb-14" />
-                      <h3 className="text-5xl font-black mb-10 text-white/90">No Active Missions</h3>
-                      <Button asChild size="lg" className="rounded-full px-24 h-24 font-black text-3xl shadow-[0_30px_80px_-15px_rgba(83,54,226,0.5)] transition-all">
-                        <Link href="/projects/new">Initialize Mission</Link>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-16">
+              {isProjectsLoading ? (
+                <div className="col-span-full py-48 text-center bg-white/[0.02] rounded-[4rem] border-2 border-dashed border-white/5">
+                  <Sparkles className="h-24 w-24 text-primary mx-auto animate-spin mb-10 opacity-20" />
+                  <p className="font-black text-muted-foreground text-3xl uppercase tracking-widest opacity-40">Syncing Ledger...</p>
+                </div>
+              ) : projects && projects.length > 0 ? (
+                projects.map((p) => (
+                  <Card key={p.id} className="glass-card hover:bg-white/[0.06] hover:scale-[1.03] transition-all duration-700 overflow-hidden rounded-[4rem] group border-none">
+                    <CardHeader className="p-16 pb-10">
+                      <div className="flex justify-between items-start mb-12">
+                        <Badge className="bg-primary/20 text-primary border-none font-black uppercase tracking-[0.4em] text-[11px] px-6 py-2.5 rounded-full">
+                          {p.status}
+                        </Badge>
+                      </div>
+                      <CardTitle className="text-5xl font-black leading-[0.9] group-hover:text-primary transition-colors">{p.title}</CardTitle>
+                    </CardHeader>
+                    <CardFooter className="p-16 bg-white/[0.02] border-t border-white/[0.05]">
+                      <Button asChild className="w-full h-20 rounded-[2.2rem] font-black text-lg transition-all uppercase tracking-widest shadow-xl">
+                        <Link href={`/workspace/${p.id}`}>Enter Workspace</Link>
                       </Button>
-                    </div>
+                    </CardFooter>
+                  </Card>
+                ))
+              ) : (
+                <div className="col-span-full py-64 text-center glass-card rounded-[5rem] border-dashed border-2 border-white/10">
+                  <Rocket className="h-32 w-32 text-muted-foreground/10 mx-auto mb-14" />
+                  <h3 className="text-5xl font-black mb-10 text-white/90">No Active Missions</h3>
+                  {isModuleEnabled('forge') && (
+                    <Button asChild size="lg" className="rounded-full px-24 h-24 font-black text-3xl shadow-[0_30px_80px_-15px_rgba(83,54,226,0.5)] transition-all">
+                      <Link href="/projects/new">Initialize Mission</Link>
+                    </Button>
                   )}
                 </div>
-              </TabsContent>
-            </Tabs>
+              )}
+            </div>
           </div>
         </ScrollArea>
       </main>
@@ -257,15 +249,41 @@ export default function Dashboard() {
             </div>
             
             <Card className="p-10 rounded-[3rem] bg-primary/5 border border-primary/10 space-y-6">
-               <h5 className="font-black text-xs uppercase tracking-widest text-primary">System Notice</h5>
+               <h5 className="font-black text-xs uppercase tracking-widest text-primary">Workspace Configuration</h5>
                <p className="text-sm font-bold text-muted-foreground leading-relaxed opacity-70">
-                 Complete the "Architecture Audit" in the Academy to receive your permanent institutional certification.
+                 Your environment is currently using the "{workspace?.name || 'Default'}" protocol. Customize modules in Settings.
                </p>
-               <Button variant="ghost" className="w-full text-primary font-black text-[10px] uppercase tracking-widest hover:bg-primary/10">Read Protocols</Button>
+               <Button asChild variant="ghost" className="w-full text-primary font-black text-[10px] uppercase tracking-widest hover:bg-primary/10">
+                 <Link href="/settings/workspace">Manage Workspace</Link>
+               </Button>
             </Card>
           </div>
         </ScrollArea>
       </aside>
     </div>
+  );
+}
+
+function Trophy(props: any) {
+  return (
+    <svg
+      {...props}
+      xmlns="http://www.w3.org/2000/svg"
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+      <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+      <path d="M4 22h16" />
+      <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+      <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+      <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+    </svg>
   );
 }

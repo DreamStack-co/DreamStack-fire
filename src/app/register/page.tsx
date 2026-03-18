@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -14,6 +15,7 @@ import { useAuth, useUser, useFirestore } from "@/firebase";
 import { initiateEmailSignUp, initiateGoogleSignIn, initiateGithubSignIn } from "@/firebase/non-blocking-login";
 import { toast } from "@/hooks/use-toast";
 import { doc, setDoc, getDoc, serverTimestamp } from "firebase/firestore";
+import { initializeWorkspace } from "@/lib/workspace-service";
 
 type RoleType = "student" | "solo" | "teacher" | "org";
 
@@ -37,12 +39,16 @@ export default function RegisterPage() {
         const userSnap = await getDoc(userRef);
 
         if (!userSnap.exists()) {
+          // Initialize Shopify-like Workspace first
+          const workspaceId = await initializeWorkspace(firestore, user.uid, `${name || 'Elite'}'s Workspace`);
+
           const userData = {
             uid: user.uid,
             email: user.email,
             name: name || user.displayName || user.email?.split('@')[0],
             userType: role === 'org' ? 'institution' : (role === 'student' ? 'student' : 'individual'),
             role: role === 'teacher' ? 'mentor' : (role === 'org' ? 'admin' : 'student'),
+            workspaceId: workspaceId,
             createdAt: serverTimestamp(),
             reputation: 0,
             orgId: null,
@@ -117,10 +123,10 @@ export default function RegisterPage() {
             <span className="text-6xl font-black tracking-tighter text-white">DreamStack</span>
           </div>
           <h1 className="text-7xl font-black tracking-tighter leading-[0.85] text-white">
-            Architect Your <br /><span className="gradient-text">Future Self.</span>
+            Mint Your <br /><span className="gradient-text">Workspace.</span>
           </h1>
           <p className="text-2xl text-muted-foreground font-bold max-w-md opacity-60">
-            Join the elite network of verified builders and institutional partners.
+            Join the elite network of verified builders and establish your customizable command hub.
           </p>
         </div>
 
