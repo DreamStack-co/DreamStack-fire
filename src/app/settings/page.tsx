@@ -7,18 +7,24 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Textarea } from "@/components/ui/textarea";
 import { 
   User, Bell, Shield, Rocket, Command, ArrowLeft, 
-  Settings as SettingsIcon, LogOut, Moon, Globe, Zap 
+  Settings as SettingsIcon, LogOut, Moon, Globe, Zap,
+  Key, ShieldCheck, Fingerprint, Sparkles
 } from "lucide-react";
 import Link from 'next/link';
-import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
-import { doc, updateDoc } from 'firebase/firestore';
+import { useUser, useFirestore, useDoc, useMemoFirebase, useAuth } from '@/firebase';
+import { doc, updateDoc, serverTimestamp } from 'firebase/firestore';
 import { toast } from '@/hooks/use-toast';
+import { signOut } from 'firebase/auth';
+import { useRouter } from 'next/navigation';
 
 export default function SettingsPage() {
   const { user } = useUser();
   const { firestore } = useFirestore();
+  const { auth } = useAuth();
+  const router = useRouter();
 
   const userRef = useMemoFirebase(() => {
     if (!firestore || !user) return null;
@@ -26,101 +32,257 @@ export default function SettingsPage() {
   }, [firestore, user]);
   const { data: userData } = useDoc(userRef);
 
-  const [name, setName] = useState(userData?.name || "");
+  const profileRef = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return doc(firestore, 'profiles', user.uid);
+  }, [firestore, user]);
+  const { data: profileData } = useDoc(profileRef);
+
+  const [name, setName] = useState("");
+  const [bio, setBio] = useState("");
+  const [isUpdating, setIsUpdating] = useState(false);
 
   const handleUpdateProfile = async () => {
-    if (!userRef) return;
+    if (!userRef || !profileRef) return;
+    setIsUpdating(true);
     try {
-      await updateDoc(userRef, { name });
-      toast({ title: "Profile Updated", description: "Your elite profile has been synchronized." });
+      await updateDoc(userRef, { 
+        name: name || userData?.name,
+        updatedAt: serverTimestamp() 
+      });
+      await updateDoc(profileRef, { 
+        bio: bio || profileData?.bio,
+        updatedAt: serverTimestamp() 
+      });
+      toast({ title: "Protocol Synchronized", description: "Your elite identity has been updated across the network." });
     } catch (e) {
-      toast({ variant: "destructive", title: "Update Failed", description: "Could not sync changes." });
+      toast({ variant: "destructive", title: "Sync Failed", description: "Could not authorize profile update." });
+    } finally {
+      setIsUpdating(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+      router.push('/');
+    } catch (e) {
+      toast({ variant: "destructive", title: "Error", description: "Failed to terminate session." });
     }
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="h-20 border-b border-white/[0.05] px-8 flex items-center justify-between backdrop-blur-md sticky top-0 bg-black/40 z-50">
-        <div className="flex items-center gap-6">
-           <Link href="/dashboard" className="p-2.5 hover:bg-white/[0.05] rounded-full transition-colors"><ArrowLeft className="h-5 w-5" /></Link>
-           <h2 className="text-2xl font-black tracking-tighter">System Configuration</h2>
+    <div className="min-h-screen bg-[#020202]">
+      {/* ELITE HEADER */}
+      <header className="h-24 border-b border-white/[0.05] px-10 flex items-center justify-between backdrop-blur-3xl sticky top-0 bg-black/40 z-50">
+        <div className="flex items-center gap-8">
+           <Link href="/dashboard" className="p-3 hover:bg-white/[0.05] rounded-full transition-all text-muted-foreground hover:text-white border border-transparent hover:border-white/10 group">
+             <ArrowLeft className="h-6 w-6 group-hover:-translate-x-1 transition-transform" />
+           </Link>
+           <div className="space-y-1">
+             <h2 className="text-3xl font-black tracking-tighter text-white/90 flex items-center gap-4">
+               System Configuration
+             </h2>
+             <p className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground opacity-50">DreamStack OS v2.5.0</p>
+           </div>
         </div>
-        <Button variant="ghost" className="text-destructive font-black gap-2 hover:bg-destructive/10">
-          <LogOut className="h-4 w-4" /> Terminate Session
+        <Button 
+          variant="ghost" 
+          onClick={handleLogout}
+          className="h-12 px-8 rounded-full text-destructive font-black gap-3 hover:bg-destructive/10 transition-all border border-transparent hover:border-destructive/20"
+        >
+          <LogOut className="h-5 w-5" /> Terminate Session
         </Button>
       </header>
 
-      <main className="max-w-4xl mx-auto py-16 px-6">
-        <Tabs defaultValue="account" className="space-y-12">
-          <TabsList className="bg-white/[0.02] h-16 p-1.5 rounded-[1.5rem] border border-white/[0.05] gap-1 backdrop-blur-xl">
-            <TabsTrigger value="account" className="font-black px-12 rounded-[1.25rem] transition-all h-full">Identity</TabsTrigger>
-            <TabsTrigger value="notifications" className="font-black px-12 rounded-[1.25rem] transition-all h-full">Signals</TabsTrigger>
-            <TabsTrigger value="security" className="font-black px-12 rounded-[1.25rem] transition-all h-full">Encryption</TabsTrigger>
+      <main className="max-w-5xl mx-auto py-20 px-6">
+        <Tabs defaultValue="identity" className="space-y-16">
+          <TabsList className="bg-white/[0.02] h-20 p-2 rounded-[2.5rem] border border-white/[0.05] gap-2 backdrop-blur-3xl">
+            <TabsTrigger value="identity" className="font-black px-12 rounded-[2rem] data-[state=active]:bg-primary data-[state=active]:text-white data-[state=active]:shadow-2xl data-[state=active]:shadow-primary/30 transition-all h-full text-[10px] uppercase tracking-widest">
+              <User className="h-4 w-4 mr-3" /> Identity
+            </TabsTrigger>
+            <TabsTrigger value="security" className="font-black px-12 rounded-[2rem] data-[state=active]:bg-primary data-[state=active]:text-white data-[state=active]:shadow-2xl data-[state=active]:shadow-primary/30 transition-all h-full text-[10px] uppercase tracking-widest">
+              <Shield className="h-4 w-4 mr-3" /> Security
+            </TabsTrigger>
+            <TabsTrigger value="preferences" className="font-black px-12 rounded-[2rem] data-[state=active]:bg-primary data-[state=active]:text-white data-[state=active]:shadow-2xl data-[state=active]:shadow-primary/30 transition-all h-full text-[10px] uppercase tracking-widest">
+              <SettingsIcon className="h-4 w-4 mr-3" /> Config
+            </TabsTrigger>
           </TabsList>
 
-          <TabsContent value="account" className="space-y-8 animate-in fade-in slide-in-from-bottom-4">
-            <Card className="glass-card border-none rounded-[2.5rem] p-10">
-              <CardHeader className="p-0 mb-10">
-                <CardTitle className="text-3xl font-black">Identity Core</CardTitle>
-                <CardDescription className="text-lg font-bold">Manage your public persona on the network.</CardDescription>
+          {/* IDENTITY PROTOCOL */}
+          <TabsContent value="identity" className="space-y-12 animate-in fade-in slide-in-from-bottom-8 duration-700 outline-none">
+            <Card className="glass-card border-none rounded-[4rem] p-12 overflow-hidden relative">
+              <div className="absolute top-0 right-0 p-12 opacity-5 pointer-events-none">
+                <User className="h-40 w-40" />
+              </div>
+              <CardHeader className="p-0 mb-12">
+                <CardTitle className="text-4xl font-black text-white/90">Identity Ledger</CardTitle>
+                <CardDescription className="text-xl font-bold opacity-60">Manage your public presence within the DreamStack network.</CardDescription>
               </CardHeader>
-              <CardContent className="p-0 space-y-8">
-                <div className="grid gap-4">
-                  <Label className="font-black uppercase tracking-widest text-xs text-muted-foreground">Display Name</Label>
+              <CardContent className="p-0 space-y-10 max-w-2xl">
+                <div className="space-y-4">
+                  <Label className="font-black uppercase tracking-[0.3em] text-[10px] text-muted-foreground ml-3">Full Legal Name</Label>
                   <Input 
-                    placeholder="e.g. Jason Bourne" 
-                    className="h-14 rounded-xl border-2 font-bold" 
+                    placeholder="e.g. Satoshi Nakamoto" 
+                    className="h-16 rounded-2xl bg-white/[0.03] border-white/[0.08] focus-visible:ring-primary/20 font-black text-xl px-6" 
                     defaultValue={userData?.name}
                     onChange={(e) => setName(e.target.value)}
                   />
                 </div>
-                <div className="grid gap-4">
-                  <Label className="font-black uppercase tracking-widest text-xs text-muted-foreground">System Role</Label>
-                  <div className="p-4 rounded-xl bg-primary/10 border border-primary/20 text-primary font-bold flex items-center gap-3">
-                    <Zap className="h-5 w-5" /> {userData?.role || 'Elite Builder'}
+                <div className="space-y-4">
+                  <Label className="font-black uppercase tracking-[0.3em] text-[10px] text-muted-foreground ml-3">Professional Bio</Label>
+                  <Textarea 
+                    placeholder="Describe your vision or primary focus..." 
+                    className="min-h-[160px] rounded-[2rem] bg-white/[0.03] border-white/[0.08] focus-visible:ring-primary/20 font-bold text-lg p-6" 
+                    defaultValue={profileData?.bio}
+                    onChange={(e) => setBio(e.target.value)}
+                  />
+                </div>
+                <div className="p-6 rounded-[2rem] bg-primary/5 border border-primary/10 flex items-center gap-4">
+                  <Zap className="h-6 w-6 text-primary" />
+                  <div className="flex flex-col">
+                    <span className="text-[10px] font-black uppercase tracking-widest opacity-50 text-primary">Current System Role</span>
+                    <span className="text-lg font-black text-white/90">{userData?.role || 'Elite Builder'}</span>
                   </div>
                 </div>
               </CardContent>
-              <CardFooter className="p-0 mt-10">
-                <Button className="h-14 px-12 rounded-xl font-black shadow-xl shadow-primary/20" onClick={handleUpdateProfile}>
-                  Save Synchronization
+              <CardFooter className="p-0 mt-16">
+                <Button 
+                  className="h-16 px-16 rounded-2xl font-black text-lg shadow-2xl shadow-primary/20 hover:scale-105 active:scale-95 transition-all" 
+                  onClick={handleUpdateProfile}
+                  disabled={isUpdating}
+                >
+                  {isUpdating ? <Loader2 className="h-6 w-6 animate-spin" /> : "Authorize Sync"}
                 </Button>
               </CardFooter>
             </Card>
+          </TabsContent>
 
-            <Card className="glass-card border-none rounded-[2.5rem] p-10">
-              <CardHeader className="p-0 mb-10">
-                <CardTitle className="text-3xl font-black">Preferences</CardTitle>
+          {/* SECURITY PROTOCOL */}
+          <TabsContent value="security" className="space-y-12 animate-in fade-in slide-in-from-bottom-8 duration-700 outline-none">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
+              <Card className="glass-card border-none rounded-[3.5rem] p-12">
+                <CardHeader className="p-0 mb-10">
+                  <div className="h-14 w-14 rounded-2xl bg-primary/10 flex items-center justify-center mb-6">
+                    <Key className="h-7 w-7 text-primary" />
+                  </div>
+                  <CardTitle className="text-3xl font-black text-white/90">Access Cipher</CardTitle>
+                  <CardDescription className="font-bold opacity-60">Update your security handshake credentials.</CardDescription>
+                </CardHeader>
+                <CardContent className="p-0 space-y-6">
+                  <div className="space-y-4">
+                    <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Current Handshake</Label>
+                    <Input type="password" placeholder="••••••••" className="h-14 rounded-xl bg-white/5 border-white/10" />
+                  </div>
+                  <div className="space-y-4">
+                    <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">New Encryption Pin</Label>
+                    <Input type="password" placeholder="••••••••" className="h-14 rounded-xl bg-white/5 border-white/10" />
+                  </div>
+                  <Button className="w-full h-14 rounded-xl font-black shadow-xl shadow-primary/10">Rotate Cipher</Button>
+                </CardContent>
+              </Card>
+
+              <Card className="glass-card border-none rounded-[3.5rem] p-12">
+                <CardHeader className="p-0 mb-10">
+                  <div className="h-14 w-14 rounded-2xl bg-accent/10 flex items-center justify-center mb-6">
+                    <ShieldCheck className="h-7 w-7 text-accent" />
+                  </div>
+                  <CardTitle className="text-3xl font-black text-white/90">Advanced Protection</CardTitle>
+                  <CardDescription className="font-bold opacity-60">High-stakes security protocols.</CardDescription>
+                </CardHeader>
+                <CardContent className="p-0 space-y-8">
+                  <div className="flex items-center justify-between p-6 rounded-2xl bg-white/[0.03] border border-white/10">
+                    <div className="space-y-1">
+                      <p className="font-black text-lg flex items-center gap-3">
+                        <Fingerprint className="h-5 w-5 text-accent" /> Bio-Link (2FA)
+                      </p>
+                      <p className="text-xs text-muted-foreground font-bold opacity-50">Require mobile app authentication.</p>
+                    </div>
+                    <Switch />
+                  </div>
+                  <div className="flex items-center justify-between p-6 rounded-2xl bg-white/[0.03] border border-white/10">
+                    <div className="space-y-1">
+                      <p className="font-black text-lg">Active Session Pulse</p>
+                      <p className="text-xs text-muted-foreground font-bold opacity-50">Notify on every new mission entry.</p>
+                    </div>
+                    <Switch checked />
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
+          {/* PREFERENCES PROTOCOL */}
+          <TabsContent value="preferences" className="space-y-12 animate-in fade-in slide-in-from-bottom-8 duration-700 outline-none">
+            <Card className="glass-card border-none rounded-[4rem] p-12 overflow-hidden">
+              <CardHeader className="p-0 mb-12">
+                <CardTitle className="text-4xl font-black text-white/90">Environment Config</CardTitle>
+                <CardDescription className="text-xl font-bold opacity-60">Customize the command center interface.</CardDescription>
               </CardHeader>
-              <CardContent className="p-0 space-y-6">
-                <div className="flex items-center justify-between p-6 rounded-2xl bg-white/[0.02] border">
-                  <div className="space-y-1">
-                    <p className="font-black text-lg">Public Ledger</p>
-                    <p className="text-sm text-muted-foreground font-bold">Allow your verified proof to be seen by recruiters.</p>
+              <CardContent className="p-0 space-y-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                  <div className="flex items-center justify-between p-8 rounded-3xl bg-white/[0.03] border border-white/10 group hover:bg-white/[0.05] transition-all">
+                    <div className="space-y-2">
+                      <p className="font-black text-xl flex items-center gap-4">
+                        <Moon className="h-6 w-6 text-primary" /> Dark Protocol
+                      </p>
+                      <p className="text-sm text-muted-foreground font-bold opacity-60">Default elite obsidian interface.</p>
+                    </div>
+                    <Switch checked />
                   </div>
-                  <Switch checked />
-                </div>
-                <div className="flex items-center justify-between p-6 rounded-2xl bg-white/[0.02] border">
-                  <div className="space-y-1">
-                    <p className="font-black text-lg">Elite Mode</p>
-                    <p className="text-sm text-muted-foreground font-bold">Activate advanced AI strategic suggestions.</p>
+                  <div className="flex items-center justify-between p-8 rounded-3xl bg-white/[0.03] border border-white/10 group hover:bg-white/[0.05] transition-all">
+                    <div className="space-y-2">
+                      <p className="font-black text-xl flex items-center gap-4">
+                        <Sparkles className="h-6 w-6 text-accent" /> Elite Mode
+                      </p>
+                      <p className="text-sm text-muted-foreground font-bold opacity-60">Activate advanced AI predictive suggestions.</p>
+                    </div>
+                    <Switch checked />
                   </div>
-                  <Switch checked />
+                  <div className="flex items-center justify-between p-8 rounded-3xl bg-white/[0.03] border border-white/10 group hover:bg-white/[0.05] transition-all">
+                    <div className="space-y-2">
+                      <p className="font-black text-xl flex items-center gap-4">
+                        <Globe className="h-6 w-6 text-emerald-400" /> Public Signal
+                      </p>
+                      <p className="text-sm text-muted-foreground font-bold opacity-60">Allow recruiters to see your verified ledger.</p>
+                    </div>
+                    <Switch checked />
+                  </div>
+                  <div className="flex items-center justify-between p-8 rounded-3xl bg-white/[0.03] border border-white/10 group hover:bg-white/[0.05] transition-all">
+                    <div className="space-y-2">
+                      <p className="font-black text-xl flex items-center gap-4">
+                        <Bell className="h-6 w-6 text-purple-400" /> Neural Alerts
+                      </p>
+                      <p className="text-sm text-muted-foreground font-bold opacity-60">Direct-to-OS high-priority notifications.</p>
+                    </div>
+                    <Switch checked />
+                  </div>
                 </div>
               </CardContent>
             </Card>
-          </TabsContent>
-
-          <TabsContent value="notifications" className="space-y-8">
-             <Card className="glass-card border-none rounded-[2.5rem] p-10 text-center py-24">
-                <Bell className="h-16 w-16 text-muted-foreground/20 mx-auto mb-6" />
-                <h3 className="text-2xl font-black mb-2">Signal Streams</h3>
-                <p className="text-muted-foreground font-bold mb-8">Configure how you receive venture updates and squad matches.</p>
-                <Button variant="outline" className="rounded-xl border-2 font-black">Enable System Alerts</Button>
-             </Card>
           </TabsContent>
         </Tabs>
       </main>
     </div>
+  );
+}
+
+function Loader2(props: any) {
+  return (
+    <svg
+      {...props}
+      xmlns="http://www.w3.org/2000/svg"
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="animate-spin"
+    >
+      <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+    </svg>
   );
 }
