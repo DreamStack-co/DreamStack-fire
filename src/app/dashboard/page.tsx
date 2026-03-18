@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import { 
   Rocket, Sparkles, BookOpen, LayoutDashboard, 
   ChevronRight, Trophy, Plus, Bell, Settings, Star, TrendingUp, Zap,
@@ -114,6 +115,16 @@ export default function Dashboard() {
                <RoleIcon className="h-7 w-7 text-primary" /> {isOrg ? 'Institutional Portal' : 'Command Center'}
             </h1>
           </div>
+
+          {/* NEURAL SEARCH BAR */}
+          <div className="hidden md:flex flex-1 max-w-md mx-12 relative group">
+            <Search className="absolute left-5 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground/40 group-focus-within:text-primary transition-colors duration-300" />
+            <Input 
+              placeholder="Search missions, assets, or nodes..." 
+              className="h-14 pl-14 rounded-[1.5rem] bg-white/[0.03] border-white/[0.08] focus-visible:ring-primary/20 font-bold placeholder:text-muted-foreground/30 shadow-inner"
+            />
+          </div>
+
           <div className="flex items-center gap-8">
              <Button variant="ghost" size="icon" className="rounded-full hover:bg-white/[0.08] transition-colors h-14 w-14 border border-white/5">
                <Bell className="h-7 w-7 text-muted-foreground" />
