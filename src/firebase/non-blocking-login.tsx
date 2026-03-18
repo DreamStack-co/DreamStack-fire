@@ -5,6 +5,7 @@ import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   GoogleAuthProvider,
+  GithubAuthProvider,
   signInWithPopup,
 } from 'firebase/auth';
 
@@ -26,5 +27,11 @@ export function initiateEmailSignIn(authInstance: Auth, email: string, password:
 /** Initiate Google sign-in (non-blocking). */
 export function initiateGoogleSignIn(authInstance: Auth): void {
   const provider = new GoogleAuthProvider();
+  signInWithPopup(authInstance, provider);
+}
+
+/** Initiate GitHub sign-in (non-blocking). */
+export function initiateGithubSignIn(authInstance: Auth): void {
+  const provider = new GithubAuthProvider();
   signInWithPopup(authInstance, provider);
 }
