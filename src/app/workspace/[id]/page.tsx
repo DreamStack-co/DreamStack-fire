@@ -10,7 +10,7 @@ import {
   Rocket, MessageSquare, CheckCircle2, Paperclip, Send, Users, Layout, Settings,
   Sparkles, Calendar, ChevronRight, User, Zap, Star, BrainCircuit, TrendingUp,
   Loader2, ArrowLeft, PenTool, Type, Lightbulb, Target, Coins, BarChart3, Command,
-  Copy, RefreshCw, Cpu, MoreVertical, Trash2
+  Copy, RefreshCw, Cpu, MoreVertical, Trash2, History, Activity
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -78,11 +78,7 @@ export default function Workspace() {
 
   const handleCopy = (text: string) => {
     navigator.clipboard.writeText(text);
-    toast({ title: "Copied", description: "Signal content copied to ledger." });
-  };
-
-  const handleRegenerate = () => {
-    toast({ title: "Regenerating...", description: "AI Co-Architect is recalculating the mission parameters." });
+    toast({ title: "Signal Copied", description: "Content has been copied to your local ledger." });
   };
 
   const handleGetAdvice = async () => {
@@ -96,201 +92,230 @@ export default function Workspace() {
         completedTasks: tasks?.filter(t => t.status === 'Done').map(t => t.title) || []
       });
       setAiAdvice(advice);
-      toast({ title: "Analysis Complete", description: "AI Co-Architect has finished its strategic review." });
+      toast({ title: "Architecture Audit Complete", description: "Strategic review has been synchronized." });
     } finally {
       setIsAdvising(false);
     }
   };
 
-  if (isProjectLoading) return <div className="h-screen flex items-center justify-center bg-background"><Loader2 className="h-10 w-10 animate-spin text-primary" /></div>;
+  if (isProjectLoading) {
+    return (
+      <div className="h-screen flex items-center justify-center bg-background">
+        <Loader2 className="h-14 w-14 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-screen bg-[#020202] overflow-hidden">
-      {/* SIDEBAR PROTOCOL */}
-      <aside className="hidden lg:flex flex-col w-72 border-r border-white/[0.05] bg-black/40 backdrop-blur-3xl shrink-0">
-        <div className="p-8">
-          <Link href="/dashboard" className="flex items-center gap-4 font-black text-xl tracking-tighter group">
-            <div className="bg-primary rounded-xl p-2 group-hover:scale-110 transition-transform shadow-lg shadow-primary/20"><Rocket className="h-5 w-5 text-white" /></div>
-            <span className="truncate text-white/90">{project?.title}</span>
+      {/* ELITE WORKSPACE SIDEBAR */}
+      <aside className="hidden lg:flex flex-col w-80 border-r border-white/[0.05] bg-black/40 backdrop-blur-3xl shrink-0">
+        <div className="p-12">
+          <Link href="/dashboard" className="flex items-center gap-5 font-black text-2xl tracking-tighter group overflow-hidden">
+            <div className="bg-primary rounded-xl p-2.5 group-hover:scale-110 transition-transform shadow-xl shadow-primary/30 shrink-0">
+              <Rocket className="h-6 w-6 text-white" />
+            </div>
+            <span className="truncate text-white/95 uppercase tracking-tighter">{project?.title}</span>
           </Link>
         </div>
-        <nav className="flex-1 px-4 space-y-2 mt-4">
-          <Button variant="ghost" className="w-full justify-start gap-5 h-14 rounded-[1.25rem] font-black text-primary bg-primary/10 hover:bg-primary/20 hover:text-primary transition-all">
-            <Layout className="h-5 w-5" /> Hub
+        <nav className="flex-1 px-6 space-y-4 mt-8">
+          <Button variant="ghost" className="w-full justify-start gap-6 h-16 rounded-[2rem] font-black text-primary bg-primary/10 hover:bg-primary/20 hover:text-primary transition-all border border-primary/10">
+            <Layout className="h-6 w-6" /> Mission Hub
           </Button>
-          <Button variant="ghost" className="w-full justify-start gap-5 h-14 rounded-[1.25rem] font-bold text-muted-foreground hover:bg-white/[0.03] hover:text-white transition-all">
-            <BrainCircuit className="h-5 w-5" /> Co-Architect
+          <Button variant="ghost" className="w-full justify-start gap-6 h-16 rounded-[2rem] font-bold text-muted-foreground hover:bg-white/[0.04] hover:text-white transition-all group">
+            <BrainCircuit className="h-6 w-6 group-hover:text-primary transition-colors" /> Co-Architect
           </Button>
-          <Button variant="ghost" className="w-full justify-start gap-5 h-14 rounded-[1.25rem] font-bold text-muted-foreground hover:bg-white/[0.03] hover:text-white transition-all">
-            <PenTool className="h-5 w-5" /> Laboratory
+          <Button variant="ghost" className="w-full justify-start gap-6 h-16 rounded-[2rem] font-bold text-muted-foreground hover:bg-white/[0.04] hover:text-white transition-all group">
+            <PenTool className="h-6 w-6 group-hover:text-accent transition-colors" /> Lab Tools
+          </Button>
+          <Button variant="ghost" className="w-full justify-start gap-6 h-16 rounded-[2rem] font-bold text-muted-foreground hover:bg-white/[0.04] hover:text-white transition-all group">
+            <Users className="h-6 w-6 group-hover:text-emerald-400 transition-colors" /> Squad List
           </Button>
         </nav>
+        
+        <div className="p-10 border-t border-white/[0.05]">
+           <Card className="p-6 rounded-[2rem] bg-white/[0.02] border border-white/5 space-y-4">
+              <div className="flex justify-between items-center">
+                 <span className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground">Reputation Rank</span>
+                 <Trophy className="h-4 w-4 text-yellow-500" />
+              </div>
+              <p className="text-2xl font-black text-white/90">Prospect</p>
+           </Card>
+        </div>
       </aside>
 
-      {/* COMMAND CENTER: MAIN CONTENT */}
+      {/* CORE COMMAND VIEW */}
       <main className="flex-1 flex flex-col bg-black/20 overflow-hidden relative">
-        <header className="h-20 border-b border-white/[0.05] bg-black/40 px-10 flex items-center justify-between backdrop-blur-md z-10">
-          <div className="flex items-center gap-6">
-             <Link href="/dashboard" className="p-2.5 hover:bg-white/[0.05] rounded-full transition-colors text-muted-foreground hover:text-white"><ArrowLeft className="h-5 w-5" /></Link>
-             <h2 className="text-2xl font-black tracking-tighter text-white/90">{project?.title}</h2>
+        <header className="h-28 border-b border-white/[0.05] bg-black/40 px-12 flex items-center justify-between backdrop-blur-3xl z-10">
+          <div className="flex items-center gap-10">
+             <Link href="/dashboard" className="p-3.5 hover:bg-white/[0.08] rounded-full transition-all text-muted-foreground hover:text-white border border-transparent hover:border-white/10 group">
+               <ArrowLeft className="h-6 w-6 group-hover:-translate-x-1 transition-transform" />
+             </Link>
+             <div className="space-y-1">
+               <h2 className="text-3xl font-black tracking-tighter text-white/95">{project?.title}</h2>
+               <div className="flex items-center gap-4">
+                  <Badge variant="outline" className="text-[9px] font-black uppercase tracking-widest border-primary/20 text-primary bg-primary/5 px-3">Active Mission</Badge>
+                  <span className="text-[9px] font-black uppercase tracking-widest text-muted-foreground opacity-40">System Node: #0295</span>
+               </div>
+             </div>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-6">
             <Select value={selectedModel} onValueChange={setSelectedModel}>
-              <SelectTrigger className="w-[180px] h-10 rounded-full border-white/10 bg-white/5 font-bold text-xs">
-                <div className="flex items-center gap-2">
-                  <Cpu className="h-3.5 w-3.5 text-primary" />
-                  <SelectValue placeholder="Model Select" />
+              <SelectTrigger className="w-56 h-12 rounded-full border-white/10 bg-white/5 font-black text-[10px] uppercase tracking-widest text-white/80">
+                <div className="flex items-center gap-3">
+                  <Cpu className="h-4 w-4 text-primary" />
+                  <SelectValue placeholder="Neural Model" />
                 </div>
               </SelectTrigger>
               <SelectContent className="bg-zinc-950 border-white/10 text-white">
-                <SelectItem value="gemini-flash" className="font-bold">Gemini 2.5 Flash</SelectItem>
-                <SelectItem value="gemini-pro" className="font-bold">Gemini 2.5 Pro (Elite)</SelectItem>
+                <SelectItem value="gemini-flash" className="font-black text-xs uppercase tracking-widest">Flash 2.5</SelectItem>
+                <SelectItem value="gemini-pro" className="font-black text-xs uppercase tracking-widest text-primary">Pro 2.5 Elite</SelectItem>
               </SelectContent>
             </Select>
-            <Button variant="outline" className="rounded-full border-primary/40 bg-primary/5 text-primary font-black px-8 h-10 shadow-lg shadow-primary/5 hover:bg-primary/10 transition-all text-xs" onClick={handleGetAdvice} disabled={isAdvising}>
-              {isAdvising ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4 mr-2" />} Audit
+            <Button className="rounded-full bg-primary/10 border-2 border-primary/40 text-primary font-black px-12 h-12 shadow-[0_0_30px_rgba(83,54,226,0.3)] hover:bg-primary hover:text-white transition-all text-[11px] uppercase tracking-[0.2em]" onClick={handleGetAdvice} disabled={isAdvising}>
+              {isAdvising ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4 mr-3" />} Audit Strategic Pulse
             </Button>
           </div>
         </header>
 
         <Tabs defaultValue="chat" className="flex-1 flex flex-col overflow-hidden">
-          <div className="px-10 bg-black/20 border-b border-white/[0.05]">
-            <TabsList className="bg-transparent h-14 gap-10">
-              <TabsTrigger value="chat" className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:text-primary data-[state=active]:border-b-4 border-primary rounded-none font-black px-0 text-[10px] uppercase tracking-[0.3em] transition-all">Command Stream</TabsTrigger>
-              <TabsTrigger value="advisor" className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:text-primary data-[state=active]:border-b-4 border-primary rounded-none font-black px-0 text-[10px] uppercase tracking-[0.3em] transition-all">Architecture AI</TabsTrigger>
+          <div className="px-12 bg-black/30 border-b border-white/[0.05]">
+            <TabsList className="bg-transparent h-16 gap-16">
+              <TabsTrigger value="chat" className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:text-primary data-[state=active]:border-b-4 border-primary rounded-none font-black px-0 text-[11px] uppercase tracking-[0.4em] transition-all">Command Stream</TabsTrigger>
+              <TabsTrigger value="advisor" className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:text-primary data-[state=active]:border-b-4 border-primary rounded-none font-black px-0 text-[11px] uppercase tracking-[0.4em] transition-all">Co-Architect Intelligence</TabsTrigger>
             </TabsList>
           </div>
 
-          {/* CHAT INTERFACE PROTOCOL */}
           <TabsContent value="chat" className="flex-1 flex flex-col m-0 p-0 outline-none overflow-hidden relative">
-            <ScrollArea className="flex-1 p-8 md:p-12">
-              <div className="max-w-4xl mx-auto space-y-12 pb-24">
+            <ScrollArea className="flex-1 p-12 md:p-16">
+              <div className="max-w-5xl mx-auto space-y-16 pb-32">
                 {messages && messages.length > 0 ? messages.map((msg, i) => (
-                  <div key={msg.id} className={`flex gap-6 animate-in fade-in slide-in-from-bottom-4 duration-500 ${msg.senderId === user?.uid ? 'flex-row-reverse' : ''}`}>
-                    <Avatar className="h-10 w-10 border border-white/[0.08] shadow-2xl shrink-0">
-                      <AvatarImage src={`https://picsum.photos/seed/${msg.senderId}/48/48`} />
-                      <AvatarFallback className="font-black text-[10px]">{msg.senderId === user?.uid ? 'B' : 'AI'}</AvatarFallback>
+                  <div key={msg.id} className={`flex gap-8 animate-in fade-in slide-in-from-bottom-8 duration-700 ${msg.senderId === user?.uid ? 'flex-row-reverse' : ''}`}>
+                    <Avatar className="h-12 w-12 border-2 border-white/[0.1] shadow-2xl shrink-0 rounded-2xl">
+                      <AvatarImage src={`https://picsum.photos/seed/${msg.senderId}/64/64`} />
+                      <AvatarFallback className="font-black text-xs bg-primary/20 text-primary">{msg.senderId === user?.uid ? 'B' : 'AI'}</AvatarFallback>
                     </Avatar>
-                    <div className="flex flex-col gap-3 group max-w-[80%]">
-                      <div className={`p-6 md:p-8 rounded-[2rem] shadow-2xl font-bold text-lg leading-relaxed relative ${
+                    <div className="flex flex-col gap-4 group max-w-[85%]">
+                      <div className={`p-10 md:p-12 rounded-[3rem] shadow-[0_20px_60px_-15px_rgba(0,0,0,0.6)] font-bold text-xl leading-relaxed relative border border-transparent ${
                         msg.senderId === user?.uid 
-                          ? 'bg-primary text-white rounded-tr-none' 
-                          : 'glass-card text-white/90 rounded-tl-none'
+                          ? 'bg-primary text-white rounded-tr-none border-primary/20' 
+                          : 'glass-card text-white/95 rounded-tl-none border-white/5'
                       }`}>
                         {msg.content}
                         
-                        {/* MESSAGE ACTIONS */}
-                        <div className={`absolute top-4 ${msg.senderId === user?.uid ? '-left-12' : '-right-12'} opacity-0 group-hover:opacity-100 transition-opacity flex flex-col gap-2`}>
+                        <div className={`absolute top-6 ${msg.senderId === user?.uid ? '-left-16' : '-right-16'} opacity-0 group-hover:opacity-100 transition-all duration-300 flex flex-col gap-3`}>
                           <Button 
                             variant="ghost" 
                             size="icon" 
-                            className="h-8 w-8 rounded-full bg-black/40 border border-white/10 hover:bg-white/10"
+                            className="h-10 w-10 rounded-full bg-black/60 border border-white/10 hover:bg-white/10 hover:scale-110"
                             onClick={() => handleCopy(msg.content)}
                           >
-                            <Copy className="h-3.5 w-3.5" />
+                            <Copy className="h-4 w-4" />
                           </Button>
                           {msg.senderId !== user?.uid && (
                             <Button 
                               variant="ghost" 
                               size="icon" 
-                              className="h-8 w-8 rounded-full bg-black/40 border border-white/10 hover:bg-white/10"
-                              onClick={handleRegenerate}
+                              className="h-10 w-10 rounded-full bg-black/60 border border-white/10 hover:bg-white/10 hover:scale-110"
+                              onClick={() => toast({ title: "Recalculating...", description: "AI is re-architecting the response signal." })}
                             >
-                              <RefreshCw className="h-3.5 w-3.5" />
+                              <RefreshCw className="h-4 w-4" />
                             </Button>
                           )}
                         </div>
                       </div>
-                      <span className="text-[9px] font-black uppercase tracking-widest text-muted-foreground opacity-40 px-2">
-                        {msg.senderId === user?.uid ? 'Builder System' : `${msg.model || 'DreamStack'} AI`} • {msg.timestamp?.toDate ? new Date(msg.timestamp.toDate()).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : 'Syncing...'}
+                      <span className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground opacity-30 px-6">
+                        {msg.senderId === user?.uid ? 'Builder Command' : `${msg.model || 'Neural'} Instance`} • {msg.timestamp?.toDate ? new Date(msg.timestamp.toDate()).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : 'Initializing...'}
                       </span>
                     </div>
                   </div>
                 )) : (
-                  <div className="py-40 text-center">
-                    <div className="h-20 w-20 bg-primary/10 rounded-[2rem] flex items-center justify-center mx-auto mb-8 shadow-2xl shadow-primary/5">
-                      <MessageSquare className="h-10 w-10 text-primary opacity-40" />
+                  <div className="py-64 text-center">
+                    <div className="h-28 w-28 bg-primary/10 rounded-[2.5rem] flex items-center justify-center mx-auto mb-12 shadow-[0_0_60px_rgba(83,54,226,0.1)] border border-primary/10">
+                      <MessageSquare className="h-12 w-12 text-primary opacity-30" />
                     </div>
-                    <h3 className="text-2xl font-black text-white/90 mb-4">Initialize Signal</h3>
-                    <p className="text-muted-foreground font-bold max-w-sm mx-auto opacity-50">Transmitting first signal to the venture ledger. Start architecting your mission now.</p>
+                    <h3 className="text-4xl font-black text-white/90 mb-6">Initialize Communication</h3>
+                    <p className="text-muted-foreground font-bold text-xl max-w-md mx-auto opacity-40 leading-relaxed">Transmitting the first neural signal to the venture workspace. Start architecting your future mission now.</p>
                   </div>
                 )}
                 <div ref={scrollRef} />
               </div>
             </ScrollArea>
 
-            {/* FLOATING COMMAND INPUT */}
-            <div className="absolute bottom-0 left-0 w-full p-8 md:p-12 bg-gradient-to-t from-[#020202] via-[#020202]/90 to-transparent pointer-events-none">
-              <div className="max-w-4xl mx-auto flex gap-4 pointer-events-auto items-end">
+            {/* HIGH-FIDELITY COMMAND DOCK */}
+            <div className="absolute bottom-0 left-0 w-full p-12 md:p-16 bg-gradient-to-t from-[#020202] via-[#020202]/95 to-transparent pointer-events-none">
+              <div className="max-w-5xl mx-auto flex gap-6 pointer-events-auto items-end">
                 <div className="flex-1 relative group">
-                  <div className="absolute -inset-1 bg-gradient-to-r from-primary/20 to-accent/20 rounded-[2.5rem] blur opacity-0 group-focus-within:opacity-100 transition-all duration-500" />
+                  <div className="absolute -inset-1.5 bg-gradient-to-r from-primary/30 to-accent/30 rounded-[3rem] blur-xl opacity-0 group-focus-within:opacity-100 transition-all duration-700" />
                   <Input 
-                    className="h-16 md:h-18 rounded-[2.5rem] bg-zinc-900/80 border-white/10 px-8 text-lg md:text-xl font-bold focus-visible:ring-primary/40 backdrop-blur-3xl text-white relative border-2" 
-                    placeholder="Command AI Co-Architect..."
+                    className="h-20 md:h-24 rounded-[3rem] bg-zinc-900/90 border-white/10 px-12 text-xl md:text-2xl font-bold focus-visible:ring-primary/40 backdrop-blur-3xl text-white relative border-2 placeholder:text-muted-foreground/30" 
+                    placeholder="Command Neural Co-Architect..."
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && handleSendMessage()}
                   />
-                  <div className="absolute right-4 bottom-4 flex items-center gap-2">
-                     <Button variant="ghost" size="icon" className="h-10 w-10 rounded-full text-muted-foreground hover:text-white hover:bg-white/10">
-                        <Paperclip className="h-5 w-5" />
+                  <div className="absolute right-8 bottom-7 flex items-center gap-4">
+                     <Button variant="ghost" size="icon" className="h-12 w-12 rounded-full text-muted-foreground hover:text-white hover:bg-white/10 transition-colors">
+                        <Paperclip className="h-6 w-6" />
                      </Button>
                   </div>
                 </div>
                 <Button 
-                  className="h-16 w-16 md:h-18 md:w-18 rounded-full shadow-2xl shadow-primary/40 hover:scale-105 active:scale-95 transition-all bg-primary hover:bg-primary/90" 
+                  className="h-20 w-20 md:h-24 md:w-24 rounded-full shadow-[0_20px_60px_-10px_rgba(83,54,226,0.6)] hover:scale-105 active:scale-95 transition-all bg-primary hover:bg-primary/90 flex items-center justify-center shrink-0" 
                   onClick={handleSendMessage}
                   disabled={!message.trim()}
                 >
-                  <Send className="h-6 w-6 md:h-7 md:w-7" />
+                  <Send className="h-8 w-8 md:h-10 md:w-10 fill-white" />
                 </Button>
               </div>
-              <p className="text-center mt-4 text-[9px] font-black uppercase tracking-[0.3em] text-muted-foreground opacity-30">
-                Encrypted Peer-to-AI Protocol v2.5 • Mission Critical Signals Only
+              <p className="text-center mt-8 text-[11px] font-black uppercase tracking-[0.5em] text-muted-foreground opacity-20">
+                Encrypted Peer-to-Neural Protocol v2.5.0 • Mission Critical Signals Only
               </p>
             </div>
           </TabsContent>
 
-          {/* STRATEGIC ADVISOR PROTOCOL */}
           <TabsContent value="advisor" className="flex-1 m-0 p-0 overflow-y-auto bg-black/40">
-            <div className="p-10 md:p-20 max-w-5xl mx-auto space-y-20">
+            <div className="p-16 md:p-24 max-w-6xl mx-auto space-y-24">
                {!aiAdvice && (
-                 <div className="py-40 text-center glass-card rounded-[4rem] border-dashed border-2">
-                    <BrainCircuit className="h-24 w-24 text-primary mx-auto opacity-10 mb-10" />
-                    <h3 className="text-4xl font-black mb-6 text-white/90">Strategic Hub</h3>
-                    <p className="text-muted-foreground font-bold text-xl mb-12 max-w-lg mx-auto opacity-70">Analyze your current project trajectory and receive actionable architecture advice from DreamStack AI.</p>
-                    <Button size="lg" className="rounded-full px-16 h-20 font-black text-xl shadow-2xl shadow-primary/20 hover:scale-105 transition-all" onClick={handleGetAdvice} disabled={isAdvising}>
-                      {isAdvising ? <Loader2 className="h-6 w-6 animate-spin mr-4" /> : <Sparkles className="h-6 w-6 mr-4" />} Initiate Audit
+                 <div className="py-56 text-center glass-card rounded-[5rem] border-dashed border-2 border-white/10">
+                    <BrainCircuit className="h-32 w-32 text-primary mx-auto opacity-10 mb-14" />
+                    <h3 className="text-5xl font-black mb-8 text-white/95 leading-tight">Strategic Intelligence Hub</h3>
+                    <p className="text-muted-foreground font-bold text-2xl mb-16 max-w-xl mx-auto opacity-40 leading-relaxed">Analyze your current mission trajectory and receive actionable architecture advice from the DreamStack Neural Engine.</p>
+                    <Button size="lg" className="rounded-full px-20 h-24 font-black text-2xl shadow-[0_30px_80px_-15px_rgba(83,54,226,0.5)] hover:scale-105 transition-all uppercase tracking-widest" onClick={handleGetAdvice} disabled={isAdvising}>
+                      {isAdvising ? <Loader2 className="h-8 w-8 animate-spin mr-6" /> : <Sparkles className="h-8 w-8 mr-6" />} Initialize Neural Audit
                     </Button>
                  </div>
                )}
                {aiAdvice && (
-                 <div className="space-y-16 animate-in fade-in slide-in-from-bottom-12 duration-1000">
-                    <Card className="glass-card rounded-[3.5rem] p-12 border-none">
-                       <h4 className="text-[11px] font-black uppercase text-primary tracking-[0.4em] mb-8">Progress Assessment</h4>
-                       <p className="text-3xl font-bold italic leading-relaxed text-white/90">"{aiAdvice.progressAssessment}"</p>
+                 <div className="space-y-20 animate-in fade-in slide-in-from-bottom-16 duration-1000">
+                    <Card className="glass-card rounded-[4rem] p-16 border-none shadow-2xl relative overflow-hidden group">
+                       <div className="absolute -top-24 -right-24 h-64 w-64 bg-primary/10 blur-[80px] rounded-full group-hover:bg-primary/20 transition-all duration-700" />
+                       <h4 className="text-[12px] font-black uppercase text-primary tracking-[0.6em] mb-12 flex items-center gap-4">
+                          <Activity className="h-5 w-5" /> Progress Assessment
+                       </h4>
+                       <p className="text-4xl font-bold italic leading-relaxed text-white/95">"{aiAdvice.progressAssessment}"</p>
                     </Card>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-                       <Card className="glass-card rounded-[3.5rem] p-12 border-none space-y-10">
-                          <h4 className="text-[11px] font-black uppercase text-accent tracking-[0.4em] flex items-center gap-4">
-                             <Star className="h-5 w-5" /> Features
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-16">
+                       <Card className="glass-card rounded-[4rem] p-16 border-none space-y-12 group hover:bg-white/[0.04] transition-all duration-500">
+                          <h4 className="text-[12px] font-black uppercase text-accent tracking-[0.5em] flex items-center gap-5">
+                             <Star className="h-6 w-6 fill-accent" /> Innovation Features
                           </h4>
-                          <div className="space-y-6">
+                          <div className="space-y-8">
                              {aiAdvice.suggestedFeatures.map((f, i) => (
-                               <div key={i} className="flex gap-6 items-start font-bold text-lg text-white/80">
-                                  <div className="h-3 w-3 rounded-full bg-accent mt-2 shrink-0 shadow-[0_0_10px_rgba(136,165,225,0.5)]" /> {f}
+                               <div key={i} className="flex gap-8 items-start font-bold text-xl text-white/80 group">
+                                  <div className="h-4 w-4 rounded-full bg-accent mt-2.5 shrink-0 shadow-[0_0_15px_rgba(136,165,225,0.6)] group-hover:scale-125 transition-transform" /> {f}
                                </div>
                              ))}
                           </div>
                        </Card>
-                       <Card className="glass-card rounded-[3.5rem] p-12 border-none space-y-10">
-                          <h4 className="text-[11px] font-black uppercase text-primary tracking-[0.4em] flex items-center gap-4">
-                             <TrendingUp className="h-5 w-5" /> Next Steps
+                       <Card className="glass-card rounded-[4rem] p-16 border-none space-y-12 group hover:bg-white/[0.04] transition-all duration-500">
+                          <h4 className="text-[12px] font-black uppercase text-primary tracking-[0.5em] flex items-center gap-5">
+                             <TrendingUp className="h-6 w-6" /> Tactical Next Steps
                           </h4>
-                          <div className="space-y-6">
+                          <div className="space-y-8">
                              {aiAdvice.nextSteps.map((s, i) => (
-                               <div key={i} className="flex gap-6 items-start font-bold text-lg text-white/80">
-                                  <div className="h-3 w-3 rounded-full bg-primary mt-2 shrink-0 shadow-[0_0_10px_rgba(83,54,226,0.5)]" /> {s}
+                               <div key={i} className="flex gap-8 items-start font-bold text-xl text-white/80 group">
+                                  <div className="h-4 w-4 rounded-full bg-primary mt-2.5 shrink-0 shadow-[0_0_15px_rgba(83,54,226,0.6)] group-hover:scale-125 transition-transform" /> {s}
                                </div>
                              ))}
                           </div>
@@ -303,49 +328,51 @@ export default function Workspace() {
         </Tabs>
       </main>
 
-      {/* STATUS LEDGER: RIGHT PANEL */}
+      {/* MISSION LEDGER: RIGHT STATUS PANEL */}
       <aside className="command-panel-right">
-        <div className="p-10 border-b border-white/[0.05] bg-white/[0.02]">
-          <h3 className="font-black text-[10px] uppercase tracking-[0.4em] text-muted-foreground flex items-center gap-3">
-            <Command className="h-3.5 w-3.5 text-primary" /> Venture Ledger
+        <div className="p-14 border-b border-white/[0.05] bg-white/[0.02]">
+          <h3 className="font-black text-[11px] uppercase tracking-[0.6em] text-muted-foreground flex items-center gap-4">
+            <Command className="h-4 w-4 text-primary" /> Venture Ledger
           </h3>
         </div>
-        <ScrollArea className="flex-1 p-10">
-          <div className="space-y-16">
-            <div className="space-y-10">
-              <h4 className="text-[11px] font-black uppercase tracking-[0.3em] text-muted-foreground">Active Missions</h4>
-              <div className="space-y-8">
+        <ScrollArea className="flex-1 p-14">
+          <div className="space-y-20">
+            <div className="space-y-12">
+              <h4 className="text-[12px] font-black uppercase tracking-[0.4em] text-muted-foreground">Active Mission Stack</h4>
+              <div className="space-y-10">
                 {tasks && tasks.length > 0 ? tasks.map(task => (
-                  <div key={task.id} className="flex gap-5 group items-start">
-                    <div className={`mt-1.5 h-4 w-4 rounded-full border-2 shrink-0 transition-all duration-500 ${task.status === 'Done' ? 'bg-primary border-primary shadow-[0_0_15px_rgba(83,54,226,0.6)]' : 'border-white/20'}`} />
-                    <div className="space-y-1 overflow-hidden">
-                      <p className={`text-sm font-black truncate transition-colors ${task.status === 'Done' ? 'text-white/20 line-through' : 'text-white/80'}`}>{task.title}</p>
-                      <span className="text-[9px] uppercase font-black opacity-20 tracking-widest block">{task.assignedRole}</span>
+                  <div key={task.id} className="flex gap-6 group items-start">
+                    <div className={`mt-2 h-5 w-5 rounded-full border-2 shrink-0 transition-all duration-700 ${task.status === 'Done' ? 'bg-primary border-primary shadow-[0_0_20px_rgba(83,54,226,0.7)]' : 'border-white/10 group-hover:border-primary/40'}`} />
+                    <div className="space-y-2 overflow-hidden">
+                      <p className={`text-lg font-black truncate transition-all duration-500 ${task.status === 'Done' ? 'text-white/10 line-through' : 'text-white/80 group-hover:text-white'}`}>{task.title}</p>
+                      <span className="text-[10px] uppercase font-black opacity-20 tracking-widest block">{task.assignedRole}</span>
                     </div>
                   </div>
                 )) : (
-                  <p className="text-[10px] font-bold text-muted-foreground italic opacity-40">Initializing mission deck...</p>
+                  <p className="text-[11px] font-bold text-muted-foreground italic opacity-30 tracking-widest uppercase">Initializing mission ledger...</p>
                 )}
               </div>
             </div>
             
-            <div className="pt-10 border-t border-white/[0.05]">
-               <h4 className="text-[11px] font-black uppercase tracking-[0.3em] text-muted-foreground mb-8">System Pulse</h4>
-               <div className="space-y-6">
-                  <div className="glass-card p-6 rounded-[1.5rem] space-y-2 border-none hover:bg-white/5 transition-colors">
-                     <span className="text-[9px] font-black uppercase opacity-30 tracking-widest">Architect Instance</span>
-                     <p className="text-sm font-black flex items-center gap-2 text-white/90">
-                       <BrainCircuit className="h-4 w-4 text-primary" /> DreamStack v2.5
+            <div className="pt-14 border-t border-white/[0.05]">
+               <h4 className="text-[12px] font-black uppercase tracking-[0.4em] text-muted-foreground mb-10">Neural Pulse</h4>
+               <div className="space-y-8">
+                  <div className="glass-card p-8 rounded-[2rem] space-y-3 border-none hover:bg-white/5 transition-colors group">
+                     <span className="text-[10px] font-black uppercase opacity-20 tracking-[0.3em] group-hover:opacity-40">System Core</span>
+                     <p className="text-base font-black flex items-center gap-3 text-white/90">
+                       <BrainCircuit className="h-5 w-5 text-primary" /> DreamStack OS v2.5.0
                      </p>
                   </div>
-                  <div className="glass-card p-6 rounded-[1.5rem] space-y-2 border-none hover:bg-white/5 transition-colors">
-                     <span className="text-[9px] font-black uppercase opacity-30 tracking-widest">Protocol Signal</span>
-                     <p className="text-sm font-black text-emerald-400">Stable Node Locked</p>
+                  <div className="glass-card p-8 rounded-[2rem] space-y-3 border-none hover:bg-white/5 transition-colors group">
+                     <span className="text-[10px] font-black uppercase opacity-20 tracking-[0.3em] group-hover:opacity-40">Identity Signal</span>
+                     <p className="text-base font-black text-emerald-400 flex items-center gap-3">
+                       <ShieldCheck className="h-5 w-5" /> Neural Node Locked
+                     </p>
                   </div>
                </div>
             </div>
 
-            <Button variant="outline" className="w-full h-14 rounded-2xl border-white/10 bg-white/[0.02] hover:bg-white/[0.06] font-black text-[10px] uppercase tracking-widest transition-all">
+            <Button variant="outline" className="w-full h-16 rounded-[1.5rem] border-white/10 bg-white/[0.02] hover:bg-white/[0.08] font-black text-[11px] uppercase tracking-[0.4em] transition-all shadow-xl">
                Full Mission Audit
             </Button>
           </div>

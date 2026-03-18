@@ -4,7 +4,7 @@
 
 @layer base {
   :root {
-    /* Primary Color: #5336E2 -> HSL(250, 76%, 55%) */
+    /* Primary Color: Elite Violet -> HSL(250, 76%, 55%) */
     --background: 250 20% 4%;
     --foreground: 0 0% 98%;
     
@@ -33,7 +33,7 @@
     --input: 250 10% 15%;
     --ring: 250 76% 55%;
     
-    --radius: 1.5rem;
+    --radius: 2rem;
   }
 }
 
@@ -51,11 +51,11 @@
 
 /* Elite Component Utilities */
 .glass-card {
-  @apply bg-white/[0.03] backdrop-blur-3xl border border-white/[0.08] shadow-2xl transition-all duration-300;
+  @apply bg-white/[0.03] backdrop-blur-3xl border border-white/[0.08] shadow-[0_20px_50px_-15px_rgba(0,0,0,0.5)] transition-all duration-500;
 }
 
 .glass-panel {
-  @apply bg-black/40 backdrop-blur-2xl border-white/[0.05];
+  @apply bg-black/40 backdrop-blur-3xl border-white/[0.05];
 }
 
 .gradient-text {
@@ -74,16 +74,16 @@
 
 /* Scrollbar Refinement */
 ::-webkit-scrollbar {
-  width: 6px;
+  width: 5px;
 }
 ::-webkit-scrollbar-track {
   @apply bg-transparent;
 }
 ::-webkit-scrollbar-thumb {
-  @apply bg-white/10 rounded-full hover:bg-white/20 transition-colors;
+  @apply bg-white/5 rounded-full hover:bg-white/10 transition-colors;
 }
 
 /* Three-Column Command Layout */
 .command-panel-right {
-  @apply hidden xl:flex flex-col w-96 border-l border-white/[0.05] bg-black/20 shrink-0 backdrop-blur-3xl;
+  @apply hidden xl:flex flex-col w-[26rem] border-l border-white/[0.05] bg-black/20 shrink-0 backdrop-blur-3xl;
 }
