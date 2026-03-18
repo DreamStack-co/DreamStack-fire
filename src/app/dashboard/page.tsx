@@ -10,7 +10,7 @@ import {
   Rocket, Sparkles, BookOpen, LayoutDashboard, 
   ChevronRight, Trophy, Plus, Bell, Settings, Star, TrendingUp, Zap,
   History, BrainCircuit, Activity, GraduationCap, School, ShieldCheck,
-  Search, BarChart3, PenTool, Command, Cpu, Globe
+  Search, BarChart3, PenTool, Command, Cpu, Globe, Share2
 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -81,6 +81,9 @@ export default function Dashboard() {
           </Link>
           <Link href="/learn" className="flex items-center gap-6 px-8 py-5 text-muted-foreground hover:bg-white/[0.04] hover:text-white rounded-[2rem] font-bold transition-all group">
             <BrainCircuit className="h-6 w-6 group-hover:text-primary transition-colors" /> Academy
+          </Link>
+          <Link href="/integrations" className="flex items-center gap-6 px-8 py-5 text-muted-foreground hover:bg-white/[0.04] hover:text-white rounded-[2rem] font-bold transition-all group">
+            <Share2 className="h-6 w-6 group-hover:text-emerald-400 transition-colors" /> Connect
           </Link>
           <Link href="/automations" className="flex items-center gap-6 px-8 py-5 text-muted-foreground hover:bg-white/[0.04] hover:text-white rounded-[2rem] font-bold transition-all group">
             <Zap className="h-6 w-6 group-hover:text-yellow-400 transition-colors" /> Automate
