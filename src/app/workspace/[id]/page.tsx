@@ -11,7 +11,8 @@ import {
   Rocket, MessageSquare, CheckCircle2, Paperclip, Send, Users, Layout, Settings,
   Sparkles, Calendar, ChevronRight, User, Zap, Star, BrainCircuit, TrendingUp,
   Loader2, ArrowLeft, PenTool, Type, Lightbulb, Target, Coins, BarChart3, Command,
-  Copy, RefreshCw, Cpu, MoreVertical, Trash2, History, Activity, Share2, Globe, Phone
+  Copy, RefreshCw, Cpu, MoreVertical, Trash2, History, Activity, Share2, Globe, Phone,
+  Twitter, Linkedin, Instagram, Share, BarChart
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -35,22 +36,30 @@ import {
 } from "@/components/ui/dialog";
 import { aiSoloAdvisor, type AiSoloAdvisorOutput } from "@/ai/flows/ai-solo-advisor-flow";
 import { aiWhatsappSummary } from "@/ai/flows/ai-whatsapp-summary-flow";
+import { aiSocialBroadcast, type AiSocialBroadcastOutput } from "@/ai/flows/ai-social-broadcast-flow";
 import { toast } from "@/hooks/use-toast";
 import { useFirestore, useUser, useDoc, useCollection, useMemoFirebase } from '@/firebase';
 import { doc, collection, query, orderBy, serverTimestamp, addDoc, updateDoc } from 'firebase/firestore';
 import { sendDiscordNotification } from '@/lib/discord-service';
 import { sendWhatsAppSignal } from '@/lib/whatsapp-service';
+import { broadcastToSocial, fetchEngagementMetrics, type SocialPlatform } from '@/lib/social-service';
 
 export default function Workspace() {
   const { id: projectId } = useParams();
   const { firestore } = useFirestore();
   const { user } = useUser();
+  
   const [message, setMessage] = useState("");
   const [isAdvising, setIsAdvising] = useState(false);
   const [isBroadcasting, setIsBroadcasting] = useState(false);
   const [isSyncingMobile, setIsSyncingMobile] = useState(false);
+  const [isForgingSocial, setIsForgingSocial] = useState(false);
+  const [isPostingSocial, setIsPostingSocial] = useState(false);
+  
   const [aiAdvice, setAiAdvice] = useState<AiSoloAdvisorOutput | null>(null);
+  const [socialContent, setSocialContent] = useState<AiSocialBroadcastOutput | null>(null);
   const [selectedModel, setSelectedModel] = useState("gemini-flash");
+  const [selectedSocialPlatform, setSelectedSocialPlatform] = useState<SocialPlatform>("linkedin");
   const [webhookInput, setWebhookInput] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -96,6 +105,44 @@ export default function Workspace() {
     };
     addDoc(collection(firestore, 'projects', projectId as string, 'messages'), msgData);
     setMessage("");
+  };
+
+  const handleForgeSocial = async () => {
+    if (!project) return;
+    setIsForgingSocial(true);
+    try {
+      const result = await aiSocialBroadcast({
+        projectTitle: project.title,
+        projectDescription: project.description,
+        platform: selectedSocialPlatform,
+        recentProgress: tasks?.filter(t => t.status === 'Done').map(t => t.title).join(', ') || "Initializing mission",
+        tone: 'visionary'
+      });
+      setSocialContent(result);
+      toast({ title: "Neural Social Post Forged", description: `Content optimized for ${selectedSocialPlatform.toUpperCase()}.` });
+    } catch (e) {
+      toast({ variant: "destructive", title: "Forge Failed", description: "Could not generate social content." });
+    } finally {
+      setIsForgingSocial(false);
+    }
+  };
+
+  const handleBroadcastSocial = async () => {
+    if (!socialContent) return;
+    setIsPostingSocial(true);
+    try {
+      await broadcastToSocial({
+        platform: selectedSocialPlatform,
+        content: socialContent.content,
+        hashtags: socialContent.suggestedHashtags
+      });
+      toast({ title: "Signal Transmitted", description: `Post is now live on ${selectedSocialPlatform.toUpperCase()}.` });
+      setSocialContent(null);
+    } catch (e) {
+      toast({ variant: "destructive", title: "Broadcast Failed", description: "Social network handshake failed." });
+    } finally {
+      setIsPostingSocial(false);
+    }
   };
 
   const handleBroadcastSignal = async () => {
@@ -293,6 +340,7 @@ export default function Workspace() {
           <div className="px-12 bg-black/30 border-b border-white/[0.05]">
             <TabsList className="bg-transparent h-16 gap-16">
               <TabsTrigger value="chat" className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:text-primary data-[state=active]:border-b-4 border-primary rounded-none font-black px-0 text-[11px] uppercase tracking-[0.4em] transition-all">Command Stream</TabsTrigger>
+              <TabsTrigger value="social" className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:text-primary data-[state=active]:border-b-4 border-primary rounded-none font-black px-0 text-[11px] uppercase tracking-[0.4em] transition-all">Social Forge</TabsTrigger>
               <TabsTrigger value="advisor" className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:text-primary data-[state=active]:border-b-4 border-primary rounded-none font-black px-0 text-[11px] uppercase tracking-[0.4em] transition-all">Co-Architect Intelligence</TabsTrigger>
             </TabsList>
           </div>
@@ -323,16 +371,6 @@ export default function Workspace() {
                           >
                             <Copy className="h-4 w-4" />
                           </Button>
-                          {msg.senderId !== user?.uid && (
-                            <Button 
-                              variant="ghost" 
-                              size="icon" 
-                              className="h-10 w-10 rounded-full bg-black/60 border border-white/10 hover:bg-white/10 hover:scale-110"
-                              onClick={() => toast({ title: "Recalculating...", description: "AI is re-architecting the response signal." })}
-                            >
-                              <RefreshCw className="h-4 w-4" />
-                            </Button>
-                          )}
                         </div>
                       </div>
                       <span className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground opacity-30 px-6">
@@ -346,14 +384,13 @@ export default function Workspace() {
                       <MessageSquare className="h-12 w-12 text-primary opacity-30" />
                     </div>
                     <h3 className="text-4xl font-black text-white/90 mb-6">Initialize Communication</h3>
-                    <p className="text-muted-foreground font-bold text-xl max-w-md mx-auto opacity-40 leading-relaxed">Transmitting the first neural signal to the venture workspace. Start architecting your future mission now.</p>
+                    <p className="text-muted-foreground font-bold text-xl max-w-md mx-auto opacity-40 leading-relaxed">Transmitting the first neural signal to the venture workspace.</p>
                   </div>
                 )}
                 <div ref={scrollRef} />
               </div>
             </ScrollArea>
 
-            {/* HIGH-FIDELITY COMMAND DOCK */}
             <div className="absolute bottom-0 left-0 w-full p-12 md:p-16 bg-gradient-to-t from-[#020202] via-[#020202]/95 to-transparent pointer-events-none">
               <div className="max-w-5xl mx-auto flex gap-6 pointer-events-auto items-end">
                 <div className="flex-1 relative group">
@@ -365,11 +402,6 @@ export default function Workspace() {
                     onChange={(e) => setMessage(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && handleSendMessage()}
                   />
-                  <div className="absolute right-8 bottom-7 flex items-center gap-4">
-                     <Button variant="ghost" size="icon" className="h-12 w-12 rounded-full text-muted-foreground hover:text-white hover:bg-white/10 transition-colors">
-                        <Paperclip className="h-6 w-6" />
-                     </Button>
-                  </div>
                 </div>
                 <Button 
                   className="h-20 w-20 md:h-24 md:w-24 rounded-full shadow-[0_20px_60px_-10px_rgba(83,54,226,0.6)] hover:scale-105 active:scale-95 transition-all bg-primary hover:bg-primary/90 flex items-center justify-center shrink-0" 
@@ -379,10 +411,105 @@ export default function Workspace() {
                   <Send className="h-8 w-8 md:h-10 md:w-10 fill-white" />
                 </Button>
               </div>
-              <p className="text-center mt-8 text-[11px] font-black uppercase tracking-[0.5em] text-muted-foreground opacity-20">
-                Encrypted Peer-to-Neural Protocol v2.5.0 • Mission Critical Signals Only
-              </p>
             </div>
+          </TabsContent>
+
+          {/* SOCIAL FORGE CONTENT */}
+          <TabsContent value="social" className="flex-1 m-0 p-0 overflow-y-auto bg-black/40">
+             <div className="p-16 md:p-24 max-w-6xl mx-auto space-y-24">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
+                   <Card className="glass-card border-none rounded-[4rem] p-16 space-y-12">
+                      <h4 className="text-[12px] font-black uppercase text-primary tracking-[0.5em] flex items-center gap-5">
+                         <Share className="h-6 w-6" /> Social Signal Parameters
+                      </h4>
+                      <div className="space-y-10">
+                         <div className="space-y-4">
+                            <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-2">Target Node</label>
+                            <div className="grid grid-cols-3 gap-4">
+                               {[
+                                 { id: 'linkedin', icon: Linkedin, label: 'LinkedIn' },
+                                 { id: 'twitter', icon: Twitter, label: 'X (Twitter)' },
+                                 { id: 'instagram', icon: Instagram, label: 'Instagram' }
+                               ].map(p => (
+                                 <button
+                                   key={p.id}
+                                   onClick={() => setSelectedSocialPlatform(p.id as SocialPlatform)}
+                                   className={`flex flex-col items-center gap-3 p-6 rounded-[2rem] border-2 transition-all ${selectedSocialPlatform === p.id ? 'border-primary bg-primary/10' : 'border-white/5 hover:border-white/20'}`}
+                                 >
+                                   <p.icon className={`h-6 w-6 ${selectedSocialPlatform === p.id ? 'text-primary' : 'text-muted-foreground'}`} />
+                                   <span className="text-[10px] font-black uppercase tracking-widest">{p.label}</span>
+                                 </button>
+                               ))}
+                            </div>
+                         </div>
+                         <Button 
+                           className="w-full h-20 rounded-[2rem] font-black text-lg shadow-xl" 
+                           onClick={handleForgeSocial}
+                           disabled={isForgingSocial}
+                         >
+                           {isForgingSocial ? <Loader2 className="h-6 w-6 animate-spin" /> : <><Sparkles className="h-6 w-6 mr-4" /> Forge Neural Content</>}
+                         </Button>
+                      </div>
+                   </Card>
+
+                   <div className="space-y-12">
+                      <h4 className="text-[12px] font-black uppercase text-muted-foreground tracking-[0.4em] flex items-center gap-5">
+                         <BarChart className="h-6 w-6 text-accent" /> Engagement Pulse
+                      </h4>
+                      <div className="grid grid-cols-2 gap-8">
+                         {[
+                           { label: "Signal Strength", value: "84.2%", icon: Zap, color: "text-primary" },
+                           { label: "Network Reach", value: "1.2k", icon: Globe, color: "text-accent" }
+                         ].map((m, i) => (
+                           <Card key={i} className="glass-card border-none rounded-[3rem] p-10 flex flex-col items-center gap-4">
+                              <m.icon className={`h-8 w-8 ${m.color}`} />
+                              <div className="text-center">
+                                 <p className="text-3xl font-black">{m.value}</p>
+                                 <p className="text-[10px] font-black uppercase tracking-widest opacity-40">{m.label}</p>
+                              </div>
+                           </Card>
+                         ))}
+                      </div>
+                   </div>
+                </div>
+
+                {socialContent && (
+                  <Card className="glass-card border-none rounded-[4rem] p-16 space-y-12 animate-in slide-in-from-bottom-12 duration-1000">
+                     <div className="flex justify-between items-start">
+                        <div className="space-y-2">
+                           <h4 className="text-[11px] font-black uppercase text-primary tracking-[0.5em]">Neural Content Output</h4>
+                           <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground opacity-50">Optimized for {selectedSocialPlatform.toUpperCase()}</p>
+                        </div>
+                        <Button variant="ghost" className="h-10 w-10 p-0 rounded-full" onClick={() => handleCopy(socialContent.content)}>
+                           <Copy className="h-5 w-5" />
+                        </Button>
+                     </div>
+                     
+                     <div className="p-12 rounded-[3rem] bg-white/[0.03] border border-white/5 relative group">
+                        <p className="text-2xl font-bold leading-relaxed text-white/90 whitespace-pre-wrap">{socialContent.content}</p>
+                        <div className="flex flex-wrap gap-4 mt-10">
+                           {socialContent.suggestedHashtags.map(h => (
+                             <Badge key={h} className="bg-primary/20 text-primary border-none font-black px-4 py-1.5 rounded-full text-xs">{h}</Badge>
+                           ))}
+                        </div>
+                     </div>
+
+                     <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+                        <div className="space-y-6">
+                           <h5 className="text-[10px] font-black uppercase tracking-[0.4em] text-accent">Visual Neural Prompt</h5>
+                           <p className="text-sm font-medium italic opacity-60 leading-relaxed">"{socialContent.visualPrompt}"</p>
+                        </div>
+                        <Button 
+                          className="h-20 rounded-[2rem] bg-primary text-white font-black text-xl shadow-[0_20px_50px_rgba(var(--primary),0.3)]"
+                          onClick={handleBroadcastSocial}
+                          disabled={isPostingSocial}
+                        >
+                          {isPostingSocial ? <Loader2 className="h-6 w-6 animate-spin" /> : <><Share className="h-6 w-6 mr-4" /> Authorize Broadcast</>}
+                        </Button>
+                     </div>
+                  </Card>
+                )}
+             </div>
           </TabsContent>
 
           <TabsContent value="advisor" className="flex-1 m-0 p-0 overflow-y-auto bg-black/40">
@@ -391,8 +518,8 @@ export default function Workspace() {
                  <div className="py-56 text-center glass-card rounded-[5rem] border-dashed border-2 border-white/10">
                     <BrainCircuit className="h-32 w-32 text-primary mx-auto opacity-10 mb-14" />
                     <h3 className="text-5xl font-black mb-8 text-white/95 leading-tight">Strategic Intelligence Hub</h3>
-                    <p className="text-muted-foreground font-bold text-2xl mb-16 max-w-xl mx-auto opacity-40 leading-relaxed">Analyze your current mission trajectory and receive actionable architecture advice from the DreamStack Neural Engine.</p>
-                    <Button size="lg" className="rounded-full px-20 h-24 font-black text-2xl shadow-[0_30px_80px_-15px_rgba(83,54,226,0.5)] hover:scale-105 transition-all uppercase tracking-widest" onClick={handleGetAdvice} disabled={isAdvising}>
+                    <p className="text-muted-foreground font-bold text-2xl mb-16 max-w-xl mx-auto opacity-40 leading-relaxed">Analyze mission trajectory and receive architecture advice.</p>
+                    <Button size="lg" className="rounded-full px-20 h-24 font-black text-2xl shadow-2xl transition-all" onClick={handleGetAdvice} disabled={isAdvising}>
                       {isAdvising ? <Loader2 className="h-8 w-8 animate-spin mr-6" /> : <Sparkles className="h-8 w-8 mr-6" />} Initialize Neural Audit
                     </Button>
                  </div>
@@ -400,33 +527,32 @@ export default function Workspace() {
                {aiAdvice && (
                  <div className="space-y-20 animate-in fade-in slide-in-from-bottom-16 duration-1000">
                     <Card className="glass-card rounded-[4rem] p-16 border-none shadow-2xl relative overflow-hidden group">
-                       <div className="absolute -top-24 -right-24 h-64 w-64 bg-primary/10 blur-[80px] rounded-full group-hover:bg-primary/20 transition-all duration-700" />
                        <h4 className="text-[12px] font-black uppercase text-primary tracking-[0.6em] mb-12 flex items-center gap-4">
                           <Activity className="h-5 w-5" /> Progress Assessment
                        </h4>
                        <p className="text-4xl font-bold italic leading-relaxed text-white/95">"{aiAdvice.progressAssessment}"</p>
                     </Card>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-16">
-                       <Card className="glass-card rounded-[4rem] p-16 border-none space-y-12 group hover:bg-white/[0.04] transition-all duration-500">
+                       <Card className="glass-card rounded-[4rem] p-16 border-none space-y-12">
                           <h4 className="text-[12px] font-black uppercase text-accent tracking-[0.5em] flex items-center gap-5">
                              <Star className="h-6 w-6 fill-accent" /> Innovation Features
                           </h4>
                           <div className="space-y-8">
                              {aiAdvice.suggestedFeatures.map((f, i) => (
-                               <div key={i} className="flex gap-8 items-start font-bold text-xl text-white/80 group">
-                                  <div className="h-4 w-4 rounded-full bg-accent mt-2.5 shrink-0 shadow-[0_0_15px_rgba(136,165,225,0.6)] group-hover:scale-125 transition-transform" /> {f}
+                               <div key={i} className="flex gap-8 items-start font-bold text-xl text-white/80">
+                                  <div className="h-4 w-4 rounded-full bg-accent mt-2.5 shrink-0 shadow-[0_0_15px_rgba(136,165,225,0.6)]" /> {f}
                                </div>
                              ))}
                           </div>
                        </Card>
-                       <Card className="glass-card rounded-[4rem] p-16 border-none space-y-12 group hover:bg-white/[0.04] transition-all duration-500">
+                       <Card className="glass-card rounded-[4rem] p-16 border-none space-y-12">
                           <h4 className="text-[12px] font-black uppercase text-primary tracking-[0.5em] flex items-center gap-5">
                              <TrendingUp className="h-6 w-6" /> Tactical Next Steps
                           </h4>
                           <div className="space-y-8">
                              {aiAdvice.nextSteps.map((s, i) => (
-                               <div key={i} className="flex gap-8 items-start font-bold text-xl text-white/80 group">
-                                  <div className="h-4 w-4 rounded-full bg-primary mt-2.5 shrink-0 shadow-[0_0_15px_rgba(83,54,226,0.6)] group-hover:scale-125 transition-transform" /> {s}
+                               <div key={i} className="flex gap-8 items-start font-bold text-xl text-white/80">
+                                  <div className="h-4 w-4 rounded-full bg-primary mt-2.5 shrink-0 shadow-[0_0_15px_rgba(83,54,226,0.6)]" /> {s}
                                </div>
                              ))}
                           </div>

@@ -60,7 +60,8 @@
         "projectMembers": { "type": "object", "description": "Membership map {uid: role}" },
         "creatorId": { "type": "string" },
         "createdAt": { "type": "string", "format": "date-time" },
-        "discordWebhook": { "type": "string", "description": "Discord Webhook URL for mission notifications." }
+        "discordWebhook": { "type": "string", "description": "Discord Webhook URL for mission notifications." },
+        "socialMetrics": { "type": "object", "description": "Engagement data {platform: impressions}" }
       },
       "required": ["title", "description", "status", "projectType", "projectMembers", "creatorId"]
     },
