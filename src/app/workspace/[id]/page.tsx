@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect, useRef } from 'react';
@@ -10,7 +11,7 @@ import {
   Rocket, MessageSquare, CheckCircle2, Paperclip, Send, Users, Layout, Settings,
   Sparkles, Calendar, ChevronRight, User, Zap, Star, BrainCircuit, TrendingUp,
   Loader2, ArrowLeft, PenTool, Type, Lightbulb, Target, Coins, BarChart3, Command,
-  Copy, RefreshCw, Cpu, MoreVertical, Trash2, History, Activity
+  Copy, RefreshCw, Cpu, MoreVertical, Trash2, History, Activity, Share2, Globe
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -23,10 +24,20 @@ import {
   SelectTrigger, 
   SelectValue 
 } from "@/components/ui/select";
+import { 
+  Dialog, 
+  DialogContent, 
+  DialogDescription, 
+  DialogHeader, 
+  DialogTitle, 
+  DialogTrigger,
+  DialogFooter
+} from "@/components/ui/dialog";
 import { aiSoloAdvisor, type AiSoloAdvisorOutput } from "@/ai/flows/ai-solo-advisor-flow";
 import { toast } from "@/hooks/use-toast";
 import { useFirestore, useUser, useDoc, useCollection, useMemoFirebase } from '@/firebase';
 import { doc, collection, query, orderBy, serverTimestamp, addDoc, updateDoc } from 'firebase/firestore';
+import { sendDiscordNotification } from '@/lib/discord-service';
 
 export default function Workspace() {
   const { id: projectId } = useParams();
@@ -34,8 +45,10 @@ export default function Workspace() {
   const { user } = useUser();
   const [message, setMessage] = useState("");
   const [isAdvising, setIsAdvising] = useState(false);
+  const [isBroadcasting, setIsBroadcasting] = useState(false);
   const [aiAdvice, setAiAdvice] = useState<AiSoloAdvisorOutput | null>(null);
   const [selectedModel, setSelectedModel] = useState("gemini-flash");
+  const [webhookInput, setWebhookInput] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const projectRef = useMemoFirebase(() => {
@@ -74,6 +87,32 @@ export default function Workspace() {
     };
     addDoc(collection(firestore, 'projects', projectId as string, 'messages'), msgData);
     setMessage("");
+  };
+
+  const handleBroadcastSignal = async () => {
+    if (!project?.discordWebhook && !webhookInput) {
+      toast({ variant: "destructive", title: "Missing Protocol", description: "No Discord Webhook configured for this mission." });
+      return;
+    }
+
+    setIsBroadcasting(true);
+    try {
+      const summary = aiAdvice 
+        ? `Strategic Assessment: ${aiAdvice.progressAssessment}\n\nNext Tactical Steps:\n${aiAdvice.nextSteps.map(s => `- ${s}`).join('\n')}`
+        : `Venture "${project?.title}" mission update. Status: ${project?.status}. Total tasks: ${tasks?.length || 0}.`;
+
+      await sendDiscordNotification(project?.discordWebhook || webhookInput, summary, `Neural Broadcast: ${project?.title}`);
+      
+      if (webhookInput && projectRef) {
+        updateDoc(projectRef, { discordWebhook: webhookInput });
+      }
+
+      toast({ title: "Signal Broadcasted", description: "Venture status transmitted to Discord." });
+    } catch (e) {
+      toast({ variant: "destructive", title: "Broadcast Failed", description: "Neural connection to Discord failed." });
+    } finally {
+      setIsBroadcasting(false);
+    }
   };
 
   const handleCopy = (text: string) => {
@@ -128,9 +167,47 @@ export default function Workspace() {
           <Button variant="ghost" className="w-full justify-start gap-6 h-16 rounded-[2rem] font-bold text-muted-foreground hover:bg-white/[0.04] hover:text-white transition-all group">
             <PenTool className="h-6 w-6 group-hover:text-accent transition-colors" /> Lab Tools
           </Button>
-          <Button variant="ghost" className="w-full justify-start gap-6 h-16 rounded-[2rem] font-bold text-muted-foreground hover:bg-white/[0.04] hover:text-white transition-all group">
-            <Users className="h-6 w-6 group-hover:text-emerald-400 transition-colors" /> Squad List
-          </Button>
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button variant="ghost" className="w-full justify-start gap-6 h-16 rounded-[2rem] font-bold text-muted-foreground hover:bg-white/[0.04] hover:text-white transition-all group">
+                <Share2 className="h-6 w-6 group-hover:text-indigo-400 transition-colors" /> Discord Signal
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="glass-card border-white/10 text-white rounded-[3rem] p-10">
+              <DialogHeader>
+                <DialogTitle className="text-3xl font-black mb-2">Broadcast Protocol</DialogTitle>
+                <DialogDescription className="text-muted-foreground font-bold">
+                  Transmit venture status and AI summaries to your linked Discord channel.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="space-y-6 py-6">
+                <div className="space-y-3">
+                  <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-2">Discord Webhook URL</label>
+                  <Input 
+                    placeholder="https://discord.com/api/webhooks/..." 
+                    className="h-14 rounded-2xl bg-white/5 border-white/10 font-bold"
+                    value={webhookInput || project?.discordWebhook || ""}
+                    onChange={(e) => setWebhookInput(e.target.value)}
+                  />
+                </div>
+                <div className="p-6 rounded-2xl bg-indigo-500/5 border border-indigo-500/10 flex items-start gap-4">
+                   <Globe className="h-5 w-5 text-indigo-400 shrink-0 mt-1" />
+                   <p className="text-xs font-medium text-muted-foreground leading-relaxed">
+                     Broadcasting will send an elite embed featuring your current mission trajectory and AI-audited next steps.
+                   </p>
+                </div>
+              </div>
+              <DialogFooter>
+                <Button 
+                  className="w-full h-16 rounded-2xl bg-indigo-600 hover:bg-indigo-500 font-black text-lg shadow-xl shadow-indigo-600/20"
+                  onClick={handleBroadcastSignal}
+                  disabled={isBroadcasting}
+                >
+                  {isBroadcasting ? <><Loader2 className="h-5 w-5 animate-spin mr-3" /> Transmitting...</> : "Broadcast Neural Signal"}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </nav>
         
         <div className="p-10 border-t border-white/[0.05]">

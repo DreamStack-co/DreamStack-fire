@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "User": {
@@ -23,11 +24,12 @@
       "properties": {
         "fullName": { "type": "string" },
         "bio": { "type": "string" },
-        "skills": { "type": "array", "items": { "type": "string" } },
+        "skills": { "array": { "type": "string" } },
         "githubUrl": { "type": "string" },
         "portfolioUrl": { "type": "string" },
-        "verifiedSkills": { "type": "array", "items": { "type": "string" } },
-        "isElite": { "type": "boolean" }
+        "verifiedSkills": { "array": { "type": "string" } },
+        "isElite": { "type": "boolean" },
+        "discordId": { "type": "string" }
       }
     },
     "Institution": {
@@ -56,7 +58,8 @@
         "progressPercentage": { "type": "number" },
         "projectMembers": { "type": "object", "description": "Membership map {uid: role}" },
         "creatorId": { "type": "string" },
-        "createdAt": { "type": "string", "format": "date-time" }
+        "createdAt": { "type": "string", "format": "date-time" },
+        "discordWebhook": { "type": "string", "description": "Discord Webhook URL for mission notifications." }
       },
       "required": ["title", "description", "status", "projectType", "projectMembers", "creatorId"]
     },

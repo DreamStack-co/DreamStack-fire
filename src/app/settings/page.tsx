@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from 'react';
@@ -11,7 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { 
   User, Bell, Shield, Rocket, Command, ArrowLeft, 
   Settings as SettingsIcon, LogOut, Moon, Globe, Zap,
-  Key, ShieldCheck, Fingerprint, Sparkles
+  Key, ShieldCheck, Fingerprint, Sparkles, MessageCircle, Github
 } from "lucide-react";
 import Link from 'next/link';
 import { useUser, useFirestore, useDoc, useMemoFirebase, useAuth } from '@/firebase';
@@ -104,8 +105,8 @@ export default function SettingsPage() {
             <TabsTrigger value="security" className="font-black px-12 rounded-[2rem] data-[state=active]:bg-primary data-[state=active]:text-white data-[state=active]:shadow-2xl data-[state=active]:shadow-primary/30 transition-all h-full text-[10px] uppercase tracking-widest">
               <Shield className="h-4 w-4 mr-3" /> Security
             </TabsTrigger>
-            <TabsTrigger value="preferences" className="font-black px-12 rounded-[2rem] data-[state=active]:bg-primary data-[state=active]:text-white data-[state=active]:shadow-2xl data-[state=active]:shadow-primary/30 transition-all h-full text-[10px] uppercase tracking-widest">
-              <SettingsIcon className="h-4 w-4 mr-3" /> Config
+            <TabsTrigger value="integrations" className="font-black px-12 rounded-[2rem] data-[state=active]:bg-primary data-[state=active]:text-white data-[state=active]:shadow-2xl data-[state=active]:shadow-primary/30 transition-all h-full text-[10px] uppercase tracking-widest">
+              <Globe className="h-4 w-4 mr-3" /> Connect
             </TabsTrigger>
           </TabsList>
 
@@ -212,50 +213,45 @@ export default function SettingsPage() {
             </div>
           </TabsContent>
 
-          {/* PREFERENCES PROTOCOL */}
-          <TabsContent value="preferences" className="space-y-12 animate-in fade-in slide-in-from-bottom-8 duration-700 outline-none">
+          {/* INTEGRATIONS PROTOCOL */}
+          <TabsContent value="integrations" className="space-y-12 animate-in fade-in slide-in-from-bottom-8 duration-700 outline-none">
             <Card className="glass-card border-none rounded-[4rem] p-12 overflow-hidden">
               <CardHeader className="p-0 mb-12">
-                <CardTitle className="text-4xl font-black text-white/90">Environment Config</CardTitle>
-                <CardDescription className="text-xl font-bold opacity-60">Customize the command center interface.</CardDescription>
+                <CardTitle className="text-4xl font-black text-white/90">Connection Labs</CardTitle>
+                <CardDescription className="text-xl font-bold opacity-60">Link external command nodes to your Venture Hub.</CardDescription>
               </CardHeader>
-              <CardContent className="p-0 space-y-8">
+              <CardContent className="p-0 space-y-10">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                  <div className="flex items-center justify-between p-8 rounded-3xl bg-white/[0.03] border border-white/10 group hover:bg-white/[0.05] transition-all">
-                    <div className="space-y-2">
-                      <p className="font-black text-xl flex items-center gap-4">
-                        <Moon className="h-6 w-6 text-primary" /> Dark Protocol
-                      </p>
-                      <p className="text-sm text-muted-foreground font-bold opacity-60">Default elite obsidian interface.</p>
-                    </div>
-                    <Switch checked />
+                  <div className="p-8 rounded-[3rem] bg-indigo-500/5 border border-indigo-500/10 flex flex-col justify-between group hover:bg-indigo-500/10 transition-all">
+                     <div className="space-y-6">
+                        <div className="flex justify-between items-start">
+                           <div className="h-16 w-16 bg-indigo-500/20 rounded-2xl flex items-center justify-center text-indigo-400 group-hover:scale-110 transition-transform">
+                              <MessageCircle className="h-8 w-8" />
+                           </div>
+                           <Badge variant="outline" className="border-indigo-500/30 text-indigo-400 font-black uppercase text-[10px] tracking-widest px-4">Live Hub</Badge>
+                        </div>
+                        <div className="space-y-2">
+                           <h4 className="text-2xl font-black text-white">Discord Signal</h4>
+                           <p className="text-sm font-bold text-muted-foreground opacity-60 leading-relaxed">Broadcast strategic mission audits and venture status to Discord channels via neural webhooks.</p>
+                        </div>
+                     </div>
+                     <Button className="mt-10 h-14 rounded-2xl bg-indigo-600 hover:bg-indigo-500 font-black shadow-xl shadow-indigo-600/20">Authorize Discord Node</Button>
                   </div>
-                  <div className="flex items-center justify-between p-8 rounded-3xl bg-white/[0.03] border border-white/10 group hover:bg-white/[0.05] transition-all">
-                    <div className="space-y-2">
-                      <p className="font-black text-xl flex items-center gap-4">
-                        <Sparkles className="h-6 w-6 text-accent" /> Elite Mode
-                      </p>
-                      <p className="text-sm text-muted-foreground font-bold opacity-60">Activate advanced AI predictive suggestions.</p>
-                    </div>
-                    <Switch checked />
-                  </div>
-                  <div className="flex items-center justify-between p-8 rounded-3xl bg-white/[0.03] border border-white/10 group hover:bg-white/[0.05] transition-all">
-                    <div className="space-y-2">
-                      <p className="font-black text-xl flex items-center gap-4">
-                        <Globe className="h-6 w-6 text-emerald-400" /> Public Signal
-                      </p>
-                      <p className="text-sm text-muted-foreground font-bold opacity-60">Allow recruiters to see your verified ledger.</p>
-                    </div>
-                    <Switch checked />
-                  </div>
-                  <div className="flex items-center justify-between p-8 rounded-3xl bg-white/[0.03] border border-white/10 group hover:bg-white/[0.05] transition-all">
-                    <div className="space-y-2">
-                      <p className="font-black text-xl flex items-center gap-4">
-                        <Bell className="h-6 w-6 text-purple-400" /> Neural Alerts
-                      </p>
-                      <p className="text-sm text-muted-foreground font-bold opacity-60">Direct-to-OS high-priority notifications.</p>
-                    </div>
-                    <Switch checked />
+
+                  <div className="p-8 rounded-[3rem] bg-slate-500/5 border border-slate-500/10 flex flex-col justify-between group hover:bg-slate-500/10 transition-all">
+                     <div className="space-y-6">
+                        <div className="flex justify-between items-start">
+                           <div className="h-16 w-16 bg-slate-500/20 rounded-2xl flex items-center justify-center text-slate-400 group-hover:scale-110 transition-transform">
+                              <Github className="h-8 w-8" />
+                           </div>
+                           <Badge variant="outline" className="border-slate-500/30 text-slate-400 font-black uppercase text-[10px] tracking-widest px-4">Code Ledger</Badge>
+                        </div>
+                        <div className="space-y-2">
+                           <h4 className="text-2xl font-black text-white">GitHub Intelligence</h4>
+                           <p className="text-sm font-bold text-muted-foreground opacity-60 leading-relaxed">Sync repository signals for deep architectural audits and automated venture roadmap generation.</p>
+                        </div>
+                     </div>
+                     <Button variant="outline" className="mt-10 h-14 rounded-2xl border-white/10 bg-white/5 hover:bg-white/10 font-black text-white">Sync GitHub Identity</Button>
                   </div>
                 </div>
               </CardContent>
