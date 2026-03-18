@@ -20,6 +20,25 @@
       },
       "required": ["uid", "email", "userType", "createdAt"]
     },
+    "Integration": {
+      "title": "Integration",
+      "type": "object",
+      "description": "A secure link between DreamStack and a third-party service.",
+      "properties": {
+        "provider": { "type": "string", "enum": ["discord", "github", "whatsapp", "slack", "linkedin", "twitter"] },
+        "status": { "type": "string", "enum": ["connected", "disconnected", "error"] },
+        "config": {
+          "type": "object",
+          "properties": {
+            "webhookUrl": { "type": "string" },
+            "accessToken": { "type": "string" },
+            "phoneNumber": { "type": "string" }
+          }
+        },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["provider", "status", "updatedAt"]
+    },
     "SystemConfig": {
       "title": "SystemConfig",
       "type": "object",
@@ -97,6 +116,7 @@
   },
   "firestore": {
     "/users/{userId}": { "schema": "User", "description": "Owner access only." },
+    "/users/{userId}/integrations/{id}": { "schema": "Integration", "description": "Secure third-party nodes. Owner access only." },
     "/system/config": { "schema": "SystemConfig", "description": "Admin access only." },
     "/workspaces/{workspaceId}": { "schema": "Workspace", "description": "Member or owner access." },
     "/profiles/{userId}": { "schema": "Profile", "description": "Public read, owner write." }
