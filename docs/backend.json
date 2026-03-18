@@ -4,110 +4,97 @@
     "User": {
       "title": "User",
       "type": "object",
-      "description": "Base user account for authentication and institutional linking.",
+      "description": "Core account node for identity and institutional linking.",
       "properties": {
         "uid": { "type": "string" },
         "email": { "type": "string", "format": "email" },
         "name": { "type": "string" },
-        "role": { "type": "string", "description": "e.g., 'student', 'mentor', 'admin'" },
-        "isAdmin": { "type": "boolean", "description": "Global administrative access flag." },
+        "role": { "type": "string", "enum": ["student", "mentor", "admin", "entrepreneur"] },
+        "isAdmin": { "type": "boolean" },
         "userType": { "type": "string", "enum": ["individual", "student", "institution"] },
-        "orgId": { "type": "string", "description": "Reference to an Institution ID, null if solo." },
-        "workspaceId": { "type": "string", "description": "The active workspace node ID." },
+        "workspaceId": { "type": "string" },
+        "orgId": { "type": "string" },
         "reputation": { "type": "number" },
         "onboarded": { "type": "boolean" },
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["uid", "email", "userType", "createdAt"]
     },
-    "Integration": {
-      "title": "Integration",
+    "Profile": {
+      "title": "Profile",
       "type": "object",
-      "description": "A secure link between DreamStack and a third-party service.",
+      "description": "Public builder expertise node.",
       "properties": {
-        "provider": { "type": "string", "enum": ["discord", "github", "whatsapp", "slack", "linkedin", "twitter"] },
-        "status": { "type": "string", "enum": ["connected", "disconnected", "error"] },
-        "config": {
-          "type": "object",
-          "properties": {
-            "webhookUrl": { "type": "string" },
-            "accessToken": { "type": "string" },
-            "phoneNumber": { "type": "string" }
-          }
-        },
-        "updatedAt": { "type": "string", "format": "date-time" }
-      },
-      "required": ["provider", "status", "updatedAt"]
-    },
-    "SystemConfig": {
-      "title": "SystemConfig",
-      "type": "object",
-      "description": "Global platform state and feature flags.",
-      "properties": {
-        "globalMaintenance": { "type": "boolean" },
-        "enabledGlobalModules": { 
-          "type": "array", 
-          "items": { "type": "string" } 
-        },
-        "maxProjectsPerUser": { "type": "number" }
+        "fullName": { "type": "string" },
+        "bio": { "type": "string" },
+        "skills": { "type": "array", "items": { "type": "string" } },
+        "githubUrl": { "type": "string" },
+        "avatarUrl": { "type": "string" },
+        "whatsappNumber": { "type": "string" },
+        "verifiedSkills": { "type": "array", "items": { "type": "string" } }
       }
     },
     "Workspace": {
       "title": "Workspace",
       "type": "object",
-      "description": "A customizable command environment node (Shopify-like).",
+      "description": "The command environment configuration (SaaS settings).",
       "properties": {
         "ownerId": { "type": "string" },
         "name": { "type": "string" },
-        "slug": { "type": "string" },
         "theme": {
           "type": "object",
           "properties": {
-            "primaryColor": { "type": "string", "description": "HSL value for branding." },
-            "logoUrl": { "type": "string" },
+            "primaryColor": { "type": "string", "description": "HSL variable" },
             "borderRadius": { "type": "string" },
             "mode": { "type": "string", "enum": ["dark", "light"] }
           }
         },
         "enabledModules": {
           "type": "array",
-          "items": { "type": "string", "enum": ["academy", "forge", "signals", "auditor", "marketplace"] }
-        },
-        "layoutConfig": {
-          "type": "object",
-          "properties": {
-            "order": { "type": "array", "items": { "type": "string" } },
-            "widgets": { 
-              "type": "array", 
-              "items": { 
-                "type": "object",
-                "properties": {
-                  "id": { "type": "string" },
-                  "size": { "type": "string", "enum": ["sm", "md", "lg"] },
-                  "enabled": { "type": "boolean" }
-                }
-              }
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "Dashboard": {
+      "title": "Dashboard",
+      "type": "object",
+      "description": "Layout and widget configuration node.",
+      "properties": {
+        "layoutOrder": { "type": "array", "items": { "type": "string" } },
+        "widgets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "size": { "type": "string", "enum": ["sm", "md", "lg"] },
+              "enabled": { "type": "boolean" }
             }
           }
-        },
-        "createdAt": { "type": "string", "format": "date-time" }
-      },
-      "required": ["ownerId", "name", "enabledModules"]
+        }
+      }
     },
-    "Profile": {
-      "title": "Profile",
+    "Integration": {
+      "title": "Integration",
       "type": "object",
-      "description": "Detailed profile for builders (Solo or Student).",
+      "description": "Secure third-party network handshake.",
       "properties": {
-        "fullName": { "type": "string" },
-        "bio": { "type": "string" },
-        "skills": { "type": "array", "items": { "type": "string" } },
-        "githubUrl": { "type": "string" },
-        "portfolioUrl": { "type": "string" },
-        "verifiedSkills": { "type": "array", "items": { "type": "string" } },
-        "isElite": { "type": "boolean" },
-        "whatsappNumber": { "type": "string" },
-        "avatarUrl": { "type": "string" }
+        "provider": { "type": "string" },
+        "status": { "type": "string" },
+        "config": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "Feature": {
+      "title": "Feature",
+      "type": "object",
+      "description": "Global registry entry for platform capabilities.",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string" },
+        "minTier": { "type": "string" }
       }
     }
   },
@@ -115,10 +102,11 @@
     "providers": ["password", "google", "github"]
   },
   "firestore": {
-    "/users/{userId}": { "schema": "User", "description": "Owner access only." },
-    "/users/{userId}/integrations/{id}": { "schema": "Integration", "description": "Secure third-party nodes. Owner access only." },
-    "/system/config": { "schema": "SystemConfig", "description": "Admin access only." },
-    "/workspaces/{workspaceId}": { "schema": "Workspace", "description": "Member or owner access." },
-    "/profiles/{userId}": { "schema": "Profile", "description": "Public read, owner write." }
+    "/users/{userId}": { "schema": "User", "description": "Owner access." },
+    "/profiles/{userId}": { "schema": "Profile", "description": "Public read, owner write." },
+    "/workspaces/{workspaceId}": { "schema": "Workspace", "description": "Owner access." },
+    "/workspaces/{workspaceId}/dashboards/{dashboardId}": { "schema": "Dashboard", "description": "Owner access." },
+    "/users/{userId}/integrations/{id}": { "schema": "Integration", "description": "Secure owner-only node." },
+    "/system/features/{featureId}": { "schema": "Feature", "description": "Global registry." }
   }
 }
