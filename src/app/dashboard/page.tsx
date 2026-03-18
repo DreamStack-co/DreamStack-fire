@@ -6,7 +6,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/componen
 import { Badge } from "@/components/ui/badge";
 import { 
   Rocket, Sparkles, BookOpen, Layers, CircleDollarSign, LayoutDashboard, 
-  ChevronRight, Trophy, Plus, Bell, Command, Settings, Star, TrendingUp, Zap
+  ChevronRight, Trophy, Plus, Bell, Command, Settings, Star, TrendingUp, Zap,
+  History, BrainCircuit, Activity
 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -39,7 +40,7 @@ export default function Dashboard() {
 
   return (
     <div className="flex h-screen bg-background overflow-hidden">
-      {/* 1. ELITE SIDEBAR */}
+      {/* 1. ELITE SIDEBAR: NAVIGATION PROTOCOL */}
       <aside className="hidden lg:flex flex-col w-72 border-r border-white/[0.05] bg-black/40 backdrop-blur-3xl shrink-0">
         <div className="p-10">
           <Link href="/" className="flex items-center gap-4 group">
@@ -54,16 +55,13 @@ export default function Dashboard() {
             <LayoutDashboard className="h-5 w-5" /> Hub
           </Link>
           <Link href="/learn" className="flex items-center gap-5 px-6 py-4.5 text-muted-foreground hover:bg-white/[0.03] hover:text-white rounded-[1.5rem] font-bold transition-all">
-            <BookOpen className="h-5 w-5" /> Academy
+            <BrainCircuit className="h-5 w-5" /> AI Tools
           </Link>
           <Link href="/projects" className="flex items-center gap-5 px-6 py-4.5 text-muted-foreground hover:bg-white/[0.03] hover:text-white rounded-[1.5rem] font-bold transition-all">
-            <Layers className="h-5 w-5" /> Market
-          </Link>
-          <Link href="/earn" className="flex items-center gap-5 px-6 py-4.5 text-muted-foreground hover:bg-white/[0.03] hover:text-white rounded-[1.5rem] font-bold transition-all">
-            <CircleDollarSign className="h-5 w-5" /> Forge
+            <History className="h-5 w-5" /> History
           </Link>
           <Link href="/settings" className="flex items-center gap-5 px-6 py-4.5 text-muted-foreground hover:bg-white/[0.03] hover:text-white rounded-[1.5rem] font-bold transition-all">
-            <Settings className="h-5 w-5" /> Config
+            <Settings className="h-5 w-5" /> Settings
           </Link>
         </nav>
         
@@ -81,7 +79,7 @@ export default function Dashboard() {
         </div>
       </aside>
 
-      {/* 2. COMMAND CONTENT */}
+      {/* 2. COMMAND CONTENT: MAIN HUB */}
       <main className="flex-1 flex flex-col overflow-hidden bg-black/10">
         <header className="h-24 bg-black/20 border-b border-white/[0.05] px-12 flex items-center justify-between backdrop-blur-2xl">
           <div className="flex items-center gap-6">
@@ -166,10 +164,12 @@ export default function Dashboard() {
         </ScrollArea>
       </main>
 
-      {/* 3. STATUS PULSE */}
+      {/* 3. STATUS PULSE: RIGHT PANEL INTELLIGENCE */}
       <aside className="command-panel-right">
         <div className="p-12 border-b border-white/[0.05] bg-white/[0.02]">
-          <h3 className="font-black text-[11px] uppercase tracking-[0.5em] text-muted-foreground">Reputation Pulse</h3>
+          <h3 className="font-black text-[11px] uppercase tracking-[0.5em] text-muted-foreground flex items-center gap-3">
+            <Activity className="h-4 w-4 text-primary" /> System Pulse
+          </h3>
         </div>
         <ScrollArea className="flex-1 p-12">
           <div className="space-y-20">
