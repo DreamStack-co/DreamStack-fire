@@ -13,7 +13,8 @@ import {
   User, Bell, Shield, Rocket, Command, ArrowLeft, 
   LogOut, Moon, Globe, Zap, Phone,
   Key, ShieldCheck, Fingerprint, Sparkles, MessageCircle, Github,
-  Slack, Twitter, Linkedin, Instagram, Share2, Loader2, Link2, Unlink
+  Slack, Twitter, Linkedin, Instagram, Share2, Loader2, Link2, Unlink,
+  Camera, Upload
 } from "lucide-react";
 import Link from 'next/link';
 import { useUser, useFirestore, useDoc, useMemoFirebase, useAuth, useCollection } from '@/firebase';
@@ -22,6 +23,7 @@ import { toast } from '@/hooks/use-toast';
 import { signOut } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import { syncIntegration, disconnectIntegration, type IntegrationProvider } from '@/lib/integration-service';
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 export default function SettingsPage() {
   const { user } = useUser();
@@ -52,6 +54,7 @@ export default function SettingsPage() {
   const [name, setName] = useState("");
   const [bio, setBio] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
+  const [avatarUrl, setAvatarUrl] = useState("");
   const [isUpdating, setIsUpdating] = useState(false);
   const [isSyncing, setIsSyncing] = useState<string | null>(null);
 
@@ -60,6 +63,7 @@ export default function SettingsPage() {
     if (profileData) {
       setBio(profileData.bio || "");
       setWhatsapp(profileData.whatsappNumber || "");
+      setAvatarUrl(profileData.avatarUrl || "");
     }
   }, [userData, profileData]);
 
@@ -74,6 +78,7 @@ export default function SettingsPage() {
       await updateDoc(profileRef, { 
         bio: bio || profileData?.bio,
         whatsappNumber: whatsapp || profileData?.whatsappNumber,
+        avatarUrl: avatarUrl || profileData?.avatarUrl,
         updatedAt: serverTimestamp() 
       });
       toast({ title: "Protocol Synchronized", description: "Your elite identity has been updated across the network." });
@@ -92,7 +97,6 @@ export default function SettingsPage() {
         await disconnectIntegration(firestore, user.uid, provider);
         toast({ title: "Node Terminated", description: `The ${provider} handshake has been removed.` });
       } else {
-        // Example configuration trigger
         const mockConfig = provider === 'whatsapp' ? { phoneNumber: whatsapp } : { webhookUrl: 'https://api.dreamstack.io/v1/mock-node' };
         await syncIntegration(firestore, user.uid, provider, mockConfig);
         toast({ title: "Node Synchronized", description: `Elite connection to ${provider} is now active.` });
@@ -170,39 +174,65 @@ export default function SettingsPage() {
                 <CardTitle className="text-4xl font-black text-white/90">Identity Ledger</CardTitle>
                 <CardDescription className="text-xl font-bold opacity-60">Manage your public presence within the DreamStack network.</CardDescription>
               </CardHeader>
-              <CardContent className="p-0 space-y-10 max-w-2xl">
-                <div className="space-y-4">
-                  <Label className="font-black uppercase tracking-[0.3em] text-[10px] text-muted-foreground ml-3">Full Legal Name</Label>
-                  <Input 
-                    placeholder="e.g. Satoshi Nakamoto" 
-                    className="h-16 rounded-2xl bg-white/[0.03] border-white/[0.08] focus-visible:ring-primary/20 font-black text-xl px-6" 
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                  />
-                </div>
-                <div className="space-y-4">
-                  <Label className="font-black uppercase tracking-[0.3em] text-[10px] text-muted-foreground ml-3">Professional Bio</Label>
-                  <Textarea 
-                    placeholder="Describe your vision or primary focus..." 
-                    className="min-h-[160px] rounded-[2rem] bg-white/[0.03] border-white/[0.08] focus-visible:ring-primary/20 font-bold text-lg p-6" 
-                    value={bio}
-                    onChange={(e) => setBio(e.target.value)}
-                  />
-                </div>
-                <div className="space-y-4">
-                  <Label className="font-black uppercase tracking-[0.3em] text-[10px] text-muted-foreground ml-3">WhatsApp Neural Node (E.164)</Label>
-                  <div className="relative">
-                    <Phone className="absolute left-5 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground opacity-30" />
-                    <Input 
-                      placeholder="+1234567890" 
-                      className="h-16 rounded-2xl bg-white/[0.03] border-white/[0.08] focus-visible:ring-primary/20 font-bold text-lg px-14" 
-                      value={whatsapp}
-                      onChange={(e) => setWhatsapp(e.target.value)}
-                    />
-                  </div>
+              <CardContent className="p-0 space-y-12">
+                <div className="flex flex-col md:flex-row gap-16 items-start">
+                   <div className="space-y-6 flex flex-col items-center shrink-0">
+                      <div className="relative group">
+                         <Avatar className="h-40 w-40 border-4 border-white/10 rounded-[3rem]">
+                            <AvatarImage src={avatarUrl || `https://picsum.photos/seed/${user?.uid}/200/200`} />
+                            <AvatarFallback className="text-4xl font-black">U</AvatarFallback>
+                         </Avatar>
+                         <button className="absolute inset-0 bg-black/60 rounded-[3rem] opacity-0 group-hover:opacity-100 transition-all flex flex-col items-center justify-center gap-2">
+                            <Camera className="h-8 w-8 text-white" />
+                            <span className="text-[10px] font-black uppercase tracking-widest text-white">Update</span>
+                         </button>
+                      </div>
+                      <div className="flex flex-col items-center">
+                         <span className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground opacity-40">Identity Avatar</span>
+                         <Input 
+                           placeholder="Image URL" 
+                           className="mt-4 h-10 rounded-xl bg-white/5 border-white/5 text-[10px] text-center" 
+                           value={avatarUrl}
+                           onChange={(e) => setAvatarUrl(e.target.value)}
+                         />
+                      </div>
+                   </div>
+
+                   <div className="flex-1 space-y-10 w-full max-w-2xl">
+                      <div className="space-y-4">
+                        <Label className="font-black uppercase tracking-[0.3em] text-[10px] text-muted-foreground ml-3">Full Legal Name</Label>
+                        <Input 
+                          placeholder="e.g. Satoshi Nakamoto" 
+                          className="h-16 rounded-2xl bg-white/[0.03] border-white/[0.08] focus-visible:ring-primary/20 font-black text-xl px-6" 
+                          value={name}
+                          onChange={(e) => setName(e.target.value)}
+                        />
+                      </div>
+                      <div className="space-y-4">
+                        <Label className="font-black uppercase tracking-[0.3em] text-[10px] text-muted-foreground ml-3">Professional Bio</Label>
+                        <Textarea 
+                          placeholder="Describe your vision or primary focus..." 
+                          className="min-h-[160px] rounded-[2rem] bg-white/[0.03] border-white/[0.08] focus-visible:ring-primary/20 font-bold text-lg p-6" 
+                          value={bio}
+                          onChange={(e) => setBio(e.target.value)}
+                        />
+                      </div>
+                      <div className="space-y-4">
+                        <Label className="font-black uppercase tracking-[0.3em] text-[10px] text-muted-foreground ml-3">WhatsApp Neural Node (E.164)</Label>
+                        <div className="relative">
+                          <Phone className="absolute left-5 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground opacity-30" />
+                          <Input 
+                            placeholder="+1234567890" 
+                            className="h-16 rounded-2xl bg-white/[0.03] border-white/[0.08] focus-visible:ring-primary/20 font-bold text-lg px-14" 
+                            value={whatsapp}
+                            onChange={(e) => setWhatsapp(e.target.value)}
+                          />
+                        </div>
+                      </div>
+                   </div>
                 </div>
               </CardContent>
-              <CardFooter className="p-0 mt-16">
+              <CardFooter className="p-0 mt-16 flex justify-end">
                 <Button 
                   className="h-16 px-16 rounded-2xl font-black text-lg shadow-2xl shadow-primary/20 hover:scale-105 active:scale-95 transition-all" 
                   onClick={handleUpdateProfile}
@@ -312,25 +342,5 @@ export default function SettingsPage() {
         </Tabs>
       </main>
     </div>
-  );
-}
-
-function Loader2(props: any) {
-  return (
-    <svg
-      {...props}
-      xmlns="http://www.w3.org/2000/svg"
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="animate-spin"
-    >
-      <path d="M21 12a9 9 0 1 1-6.219-8.56" />
-    </svg>
   );
 }

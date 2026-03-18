@@ -12,11 +12,12 @@ import { Badge } from "@/components/ui/badge";
 import { 
   ArrowLeft, Palette, Layout, Box, Check, Sparkles, 
   Settings2, Loader2, Globe, ShieldCheck, Zap, Rocket,
-  BookOpen, Share2, Search, CodeXml, MessageCircle
+  BookOpen, Share2, Search, CodeXml, MessageCircle,
+  ArrowUp, ArrowDown, GripVertical
 } from "lucide-react";
 import { useFirestore, useUser, useDoc, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
-import { updateWorkspaceTheme, toggleWorkspaceModule, type AppModule } from '@/lib/workspace-service';
+import { updateWorkspaceTheme, toggleWorkspaceModule, updateLayoutOrder, toggleWidget, type AppModule } from '@/lib/workspace-service';
 import { toast } from '@/hooks/use-toast';
 
 export default function WorkspaceCustomizer() {
@@ -45,6 +46,12 @@ export default function WorkspaceCustomizer() {
     { id: 'marketplace', name: 'Venture Market', desc: 'Discover and join elite squads.', icon: Search },
   ];
 
+  const widgets = [
+    { id: 'ai-advisor', name: 'Neural Advisor', desc: 'Real-time strategic advice on your dashboard.', icon: BrainCircuit },
+    { id: 'task-pulse', name: 'Mission Pulse', desc: 'Dynamic task progress and timeline status.', icon: Activity },
+    { id: 'network-stats', name: 'Network Analytics', desc: 'Deep metrics on signal strength and impact.', icon: BarChart3 },
+  ];
+
   const handleToggleModule = async (moduleId: AppModule, enabled: boolean) => {
     if (!firestore || !workspace?.id) return;
     setIsUpdating(moduleId);
@@ -54,6 +61,29 @@ export default function WorkspaceCustomizer() {
     } finally {
       setIsUpdating(null);
     }
+  };
+
+  const handleToggleWidget = async (widgetId: string, enabled: boolean) => {
+    if (!firestore || !workspace?.id) return;
+    setIsUpdating(widgetId);
+    try {
+      await toggleWidget(firestore, workspace.id, widgetId, enabled);
+      toast({ title: enabled ? "Widget Active" : "Widget Suspended", description: `${widgetId.toUpperCase()} has been updated.` });
+    } finally {
+      setIsUpdating(null);
+    }
+  };
+
+  const handleMoveSection = async (index: number, direction: 'up' | 'down') => {
+    if (!firestore || !workspace?.id || !workspace.layoutConfig?.order) return;
+    const newOrder = [...workspace.layoutConfig.order];
+    const newIndex = direction === 'up' ? index - 1 : index + 1;
+    
+    if (newIndex < 0 || newIndex >= newOrder.length) return;
+    
+    [newOrder[index], newOrder[newIndex]] = [newOrder[newIndex], newOrder[index]];
+    await updateLayoutOrder(firestore, workspace.id, newOrder);
+    toast({ title: "Layout Reconfigured", description: "Dashboard section priority has been updated." });
   };
 
   const handleUpdateColor = async (color: string) => {
@@ -70,6 +100,8 @@ export default function WorkspaceCustomizer() {
     return <div className="h-screen flex items-center justify-center bg-background"><Loader2 className="h-10 w-10 animate-spin text-primary" /></div>;
   }
 
+  const layoutOrder = workspace.layoutConfig?.order || ['missions', 'academy', 'signals'];
+
   return (
     <div className="min-h-screen bg-[#020202]">
       {/* ELITE HEADER */}
@@ -80,9 +112,9 @@ export default function WorkspaceCustomizer() {
            </Link>
            <div className="space-y-1">
              <h2 className="text-3xl font-black tracking-tighter text-white/95 flex items-center gap-4">
-               Workspace Customizer
+               Workspace Architect
              </h2>
-             <p className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground opacity-50">Forge OS v3.0.0 - Modular Architecture</p>
+             <p className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground opacity-50">Forge OS v3.5.0 - Architect Pro</p>
            </div>
         </div>
         <div className="flex items-center gap-4">
@@ -93,8 +125,8 @@ export default function WorkspaceCustomizer() {
       </header>
 
       <main className="max-w-7xl mx-auto py-20 px-8 grid grid-cols-1 lg:grid-cols-3 gap-16">
-        {/* LEFT: VISUAL IDENTITY */}
-        <div className="lg:col-span-1 space-y-12">
+        {/* LEFT: VISUAL IDENTITY & WIDGETS */}
+        <div className="lg:col-span-1 space-y-16">
            <section className="space-y-8">
               <h3 className="text-xl font-black text-white/90 flex items-center gap-4 uppercase tracking-widest">
                  <Palette className="h-5 w-5 text-primary" /> Visual Identity
@@ -124,26 +156,78 @@ export default function WorkspaceCustomizer() {
                     <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Workspace Name</Label>
                     <Input defaultValue={workspace.name} className="h-14 rounded-xl bg-white/5 border-white/10 font-bold px-6" />
                  </div>
-                 <div className="pt-6 border-t border-white/5">
-                    <div className="flex items-center justify-between">
-                       <span className="text-sm font-bold text-muted-foreground">Dark Mode Protocol</span>
-                       <Switch checked disabled />
-                    </div>
-                 </div>
               </Card>
            </section>
 
-           <Card className="p-8 rounded-[3rem] bg-primary/5 border border-primary/10 space-y-6 relative overflow-hidden group">
-              <Sparkles className="absolute top-4 right-4 h-12 w-12 text-primary opacity-10 group-hover:scale-125 transition-transform" />
-              <h4 className="font-black text-xs uppercase tracking-widest text-primary">Architect Tip</h4>
-              <p className="text-sm font-bold text-muted-foreground leading-relaxed opacity-70">
-                Customizing your workspace's primary color updates the entire command hub interface, including mission workspace and AI outputs.
-              </p>
-           </Card>
+           <section className="space-y-8">
+              <h3 className="text-xl font-black text-white/90 flex items-center gap-4 uppercase tracking-widest">
+                 <Command className="h-5 w-5 text-primary" /> Active Widgets
+              </h3>
+              <div className="space-y-6">
+                 {widgets.map((w) => (
+                   <Card key={w.id} className="glass-card border-none rounded-3xl p-8 flex items-center justify-between group">
+                      <div className="flex items-center gap-6">
+                         <div className="h-12 w-12 rounded-xl bg-white/5 flex items-center justify-center text-muted-foreground group-hover:text-primary transition-colors">
+                            <w.icon className="h-6 w-6" />
+                         </div>
+                         <div className="space-y-1">
+                            <h4 className="font-black text-sm text-white/90">{w.name}</h4>
+                            <p className="text-[10px] font-bold text-muted-foreground opacity-50">{w.desc}</p>
+                         </div>
+                      </div>
+                      <Switch 
+                        checked={workspace.layoutConfig?.widgets?.includes(w.id)} 
+                        onCheckedChange={(val) => handleToggleWidget(w.id, val)}
+                      />
+                   </Card>
+                 ))}
+              </div>
+           </section>
         </div>
 
-        {/* RIGHT: MODULE COMMAND */}
-        <div className="lg:col-span-2 space-y-12">
+        {/* RIGHT: LAYOUT & MODULE COMMAND */}
+        <div className="lg:col-span-2 space-y-16">
+           <section className="space-y-8">
+              <h3 className="text-xl font-black text-white/90 flex items-center gap-4 uppercase tracking-widest">
+                 <Layout className="h-5 w-5 text-primary" /> Dashboard Architecture
+              </h3>
+              <div className="space-y-6">
+                 {layoutOrder.map((section, index) => (
+                   <Card key={section} className="glass-card border-none rounded-[2.5rem] p-10 flex items-center justify-between group animate-in fade-in slide-in-from-bottom-2">
+                      <div className="flex items-center gap-8">
+                         <div className="h-14 w-14 rounded-2xl bg-white/5 flex items-center justify-center">
+                            <GripVertical className="h-6 w-6 text-muted-foreground opacity-20" />
+                         </div>
+                         <div>
+                            <h4 className="text-2xl font-black text-white/95 uppercase tracking-tighter">{section}</h4>
+                            <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest opacity-40">Priority Node #{index + 1}</p>
+                         </div>
+                      </div>
+                      <div className="flex gap-4">
+                         <Button 
+                           variant="ghost" 
+                           size="icon" 
+                           className="h-12 w-12 rounded-xl hover:bg-white/10" 
+                           disabled={index === 0}
+                           onClick={() => handleMoveSection(index, 'up')}
+                         >
+                            <ArrowUp className="h-5 w-5" />
+                         </Button>
+                         <Button 
+                           variant="ghost" 
+                           size="icon" 
+                           className="h-12 w-12 rounded-xl hover:bg-white/10" 
+                           disabled={index === layoutOrder.length - 1}
+                           onClick={() => handleMoveSection(index, 'down')}
+                         >
+                            <ArrowDown className="h-5 w-5" />
+                         </Button>
+                      </div>
+                   </Card>
+                 ))}
+              </div>
+           </section>
+
            <section className="space-y-8">
               <h3 className="text-xl font-black text-white/90 flex items-center gap-4 uppercase tracking-widest">
                  <Box className="h-5 w-5 text-primary" /> Feature Modules

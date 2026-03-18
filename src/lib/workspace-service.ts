@@ -3,7 +3,7 @@
 
 /**
  * @fileOverview Forge OS Workspace Management Service.
- * Handles modular feature toggles and dynamic UI customization.
+ * Handles modular feature toggles, layout reordering, and dynamic UI customization.
  */
 
 import { Firestore, doc, setDoc, getDoc, serverTimestamp, updateDoc } from 'firebase/firestore';
@@ -19,8 +19,13 @@ export interface WorkspaceConfig {
     primaryColor: string; // HSL format e.g. "250 76% 55%"
     logoUrl?: string;
     borderRadius?: string;
+    mode?: 'dark' | 'light';
   };
   enabledModules: AppModule[];
+  layoutConfig: {
+    order: string[]; // ['missions', 'academy', 'analytics', 'signals']
+    widgets: string[]; // ['ai-advisor', 'task-pulse', 'network-stats']
+  };
 }
 
 /**
@@ -36,9 +41,14 @@ export async function initializeWorkspace(db: Firestore, userId: string, name: s
     slug: name.toLowerCase().replace(/\s+/g, '-'),
     theme: {
       primaryColor: "250 76% 55%", // Default Elite Violet
-      borderRadius: "2rem"
+      borderRadius: "2rem",
+      mode: 'dark'
     },
-    enabledModules: ['academy', 'forge', 'signals'] // Default starter pack
+    enabledModules: ['academy', 'forge', 'signals'], // Default starter pack
+    layoutConfig: {
+      order: ['missions', 'academy', 'signals'],
+      widgets: ['ai-advisor', 'task-pulse']
+    }
   };
 
   await setDoc(workspaceRef, {
@@ -77,7 +87,37 @@ export async function toggleWorkspaceModule(db: Firestore, workspaceId: string, 
  */
 export async function updateWorkspaceTheme(db: Firestore, workspaceId: string, theme: Partial<WorkspaceConfig['theme']>) {
   const workspaceRef = doc(db, 'workspaces', workspaceId);
-  await updateDoc(workspaceRef, {
-    [`theme.${Object.keys(theme)[0]}`]: Object.values(theme)[0]
+  const updates: any = {};
+  Object.entries(theme).forEach(([key, value]) => {
+    updates[`theme.${key}`] = value;
   });
+  await updateDoc(workspaceRef, updates);
+}
+
+/**
+ * Updates the order of dashboard sections.
+ */
+export async function updateLayoutOrder(db: Firestore, workspaceId: string, newOrder: string[]) {
+  const workspaceRef = doc(db, 'workspaces', workspaceId);
+  await updateDoc(workspaceRef, { 'layoutConfig.order': newOrder });
+}
+
+/**
+ * Toggles a dashboard widget.
+ */
+export async function toggleWidget(db: Firestore, workspaceId: string, widgetId: string, enabled: boolean) {
+  const workspaceRef = doc(db, 'workspaces', workspaceId);
+  const snap = await getDoc(workspaceRef);
+  if (!snap.exists()) return;
+
+  const data = snap.data() as WorkspaceConfig;
+  let widgets = [...(data.layoutConfig?.widgets || [])];
+
+  if (enabled && !widgets.includes(widgetId)) {
+    widgets.push(widgetId);
+  } else if (!enabled) {
+    widgets = widgets.filter(w => w !== widgetId);
+  }
+
+  await updateDoc(workspaceRef, { 'layoutConfig.widgets': widgets });
 }

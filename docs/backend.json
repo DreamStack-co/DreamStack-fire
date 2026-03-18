@@ -32,12 +32,20 @@
           "properties": {
             "primaryColor": { "type": "string", "description": "HSL value for branding." },
             "logoUrl": { "type": "string" },
-            "borderRadius": { "type": "string" }
+            "borderRadius": { "type": "string" },
+            "mode": { "type": "string", "enum": ["dark", "light"] }
           }
         },
         "enabledModules": {
           "type": "array",
           "items": { "type": "string", "enum": ["academy", "forge", "signals", "auditor", "marketplace"] }
+        },
+        "layoutConfig": {
+          "type": "object",
+          "properties": {
+            "order": { "type": "array", "items": { "type": "string" } },
+            "widgets": { "type": "array", "items": { "type": "string" } }
+          }
         },
         "createdAt": { "type": "string", "format": "date-time" }
       },
@@ -50,12 +58,13 @@
       "properties": {
         "fullName": { "type": "string" },
         "bio": { "type": "string" },
-        "skills": { "array": { "type": "string" } },
+        "skills": { "type": "array", "items": { "type": "string" } },
         "githubUrl": { "type": "string" },
         "portfolioUrl": { "type": "string" },
-        "verifiedSkills": { "array": { "type": "string" } },
-        "isElite": { "boolean": true },
-        "whatsappNumber": { "type": "string" }
+        "verifiedSkills": { "type": "array", "items": { "type": "string" } },
+        "isElite": { "type": "boolean" },
+        "whatsappNumber": { "type": "string" },
+        "avatarUrl": { "type": "string" }
       }
     },
     "Project": {
@@ -69,7 +78,9 @@
         "status": { "type": "string", "enum": ["Idea", "InProgress", "Completed"] },
         "creatorId": { "type": "string" },
         "createdAt": { "type": "string", "format": "date-time" },
-        "projectMembers": { "type": "object" }
+        "projectMembers": { "type": "object" },
+        "discordWebhook": { "type": "string" },
+        "progressPercentage": { "type": "number" }
       },
       "required": ["title", "workspaceId", "creatorId"]
     }
