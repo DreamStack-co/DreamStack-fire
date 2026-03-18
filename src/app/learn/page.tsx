@@ -22,7 +22,8 @@ export default function LearnPage() {
       desc: "AI-powered career ledger generation with verified proof integration.", 
       icon: FileUser,
       color: "text-blue-400",
-      bg: "bg-blue-400/10"
+      bg: "bg-blue-400/10",
+      path: "/tools/resume"
     },
     { 
       id: "content", 
@@ -30,7 +31,8 @@ export default function LearnPage() {
       desc: "Generate high-stakes marketing and strategic content for your ventures.", 
       icon: PenTool,
       color: "text-purple-400",
-      bg: "bg-purple-400/10"
+      bg: "bg-purple-400/10",
+      path: "/tools/content"
     },
     { 
       id: "code", 
@@ -38,7 +40,8 @@ export default function LearnPage() {
       desc: "Real-time logic auditing and boilerplate generation for elite builders.", 
       icon: CodeXml,
       color: "text-emerald-400",
-      bg: "bg-emerald-400/10"
+      bg: "bg-emerald-400/10",
+      path: "/tools/code"
     }
   ];
 
@@ -99,7 +102,7 @@ export default function LearnPage() {
                 </CardContent>
                 <CardFooter className="p-10 pt-0">
                   <Button asChild className="w-full h-14 rounded-2xl font-black text-xs uppercase tracking-[0.3em] shadow-xl shadow-primary/10 hover:shadow-primary/30 transition-all">
-                    <Link href={`/tools/${tool.id}`}>Launch Protocol</Link>
+                    <Link href={tool.path}>Launch Protocol</Link>
                   </Button>
                 </CardFooter>
               </Card>
@@ -198,4 +201,3 @@ export default function LearnPage() {
     </div>
   );
 }
-
