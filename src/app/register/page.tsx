@@ -8,13 +8,11 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { 
-  Rocket, Mail, Lock, Loader2, User, BookOpen, GraduationCap, School, Check, Github 
-} from "lucide-react";
+import { Rocket, Mail, Lock, Loader2, User, BookOpen, GraduationCap, School, Check, Github } from "lucide-react";
 import { useAuth, useUser, useFirestore } from "@/firebase";
-import { initiateEmailSignUp, initiateGoogleSignIn, initiateGithubSignIn } from "@/firebase/non-blocking-login";
+import { createUserWithEmailAndPassword, GoogleAuthProvider, GithubAuthProvider, signInWithPopup } from "firebase/auth";
 import { toast } from "@/hooks/use-toast";
-import { doc, setDoc, getDoc, serverTimestamp } from "firebase/firestore";
+import { doc, setDoc, serverTimestamp } from "firebase/firestore";
 import { initializeWorkspace } from "@/lib/workspace-service";
 
 type RoleType = "student" | "solo" | "teacher" | "org";
@@ -30,77 +28,91 @@ export default function RegisterPage() {
   const [name, setName] = useState("");
   const [role, setRole] = useState<RoleType>("student");
   const [isLoading, setIsLoading] = useState(false);
-  const [isPendingDoc, setIsPendingDoc] = useState(false);
 
+  // Persistence Check
   useEffect(() => {
-    const synchronizeIdentity = async () => {
-      if (user && isPendingDoc && firestore) {
-        const userRef = doc(firestore, 'users', user.uid);
-        const userSnap = await getDoc(userRef);
-
-        if (!userSnap.exists()) {
-          // Initialize Shopify-like Workspace first
-          const workspaceId = await initializeWorkspace(firestore, user.uid, `${name || 'Elite'}'s Workspace`);
-
-          const userData = {
-            uid: user.uid,
-            email: user.email,
-            name: name || user.displayName || user.email?.split('@')[0],
-            userType: role === 'org' ? 'institution' : (role === 'student' ? 'student' : 'individual'),
-            role: role === 'teacher' ? 'mentor' : (role === 'org' ? 'admin' : 'student'),
-            workspaceId: workspaceId,
-            createdAt: serverTimestamp(),
-            reputation: 0,
-            orgId: null,
-            onboarded: false
-          };
-
-          await setDoc(userRef, userData, { merge: true });
-          
-          const profileRef = doc(firestore, 'profiles', user.uid);
-          await setDoc(profileRef, {
-            fullName: userData.name,
-            createdAt: serverTimestamp()
-          }, { merge: true });
-        }
-
-        setIsPendingDoc(false);
-        router.push("/onboarding");
-      } else if (user && !isUserLoading && !isPendingDoc) {
-        const userRef = doc(firestore!, 'users', user.uid);
-        const userSnap = await getDoc(userRef);
-        if (userSnap.exists()) {
-          router.push("/dashboard");
-        }
-      }
-    };
-
-    if (user && firestore) {
-      synchronizeIdentity();
+    if (user && !isUserLoading && !isLoading) {
+      router.push("/dashboard");
     }
-  }, [user, isUserLoading, isPendingDoc, firestore, name, role, router]);
+  }, [user, isUserLoading, router, isLoading]);
 
-  const handleRegister = (e: React.FormEvent) => {
+  const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email || !password || !name) {
-      toast({ variant: "destructive", title: "Missing Fields", description: "Please provide a name, email, and password." });
+      toast({ variant: "destructive", title: "Missing Signals", description: "Please provide a name, email, and password." });
       return;
     }
+    
     setIsLoading(true);
-    setIsPendingDoc(true);
-    initiateEmailSignUp(auth, email, password);
+    try {
+      const result = await createUserWithEmailAndPassword(auth, email, password);
+      
+      // Atomic Minting of Identity and Workspace
+      const workspaceId = await initializeWorkspace(firestore!, result.user.uid, `${name}'s Workspace`);
+
+      const userData = {
+        uid: result.user.uid,
+        email: result.user.email,
+        name: name,
+        userType: role === 'org' ? 'institution' : (role === 'student' ? 'student' : 'individual'),
+        role: role === 'teacher' ? 'mentor' : (role === 'org' ? 'admin' : 'student'),
+        workspaceId: workspaceId,
+        createdAt: serverTimestamp(),
+        reputation: 0,
+        onboarded: false
+      };
+
+      await setDoc(doc(firestore!, 'users', result.user.uid), userData);
+      
+      // Initialize Profile
+      await setDoc(doc(firestore!, 'profiles', result.user.uid), {
+        fullName: name,
+        createdAt: serverTimestamp()
+      });
+
+      toast({ title: "Identity Minted", description: "Venture environment initialized." });
+      router.push("/onboarding");
+    } catch (error: any) {
+      let message = "Could not initialize identity protocol.";
+      if (error.code === 'auth/email-already-in-use') {
+        message = "This email node is already registered on the network.";
+      } else if (error.code === 'auth/weak-password') {
+        message = "Encryption key too weak. Use a more complex signal.";
+      }
+      toast({ variant: "destructive", title: "Registration Failed", description: message });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  const handleGoogleLogin = () => {
+  const handleSocialHandshake = async (providerName: 'google' | 'github') => {
     setIsLoading(true);
-    setIsPendingDoc(true);
-    initiateGoogleSignIn(auth);
-  };
+    try {
+      const provider = providerName === 'google' ? new GoogleAuthProvider() : new GithubAuthProvider();
+      const result = await signInWithPopup(auth, provider);
+      
+      // Check if user exists, if not initialize
+      const workspaceId = await initializeWorkspace(firestore!, result.user.uid, `${result.user.displayName || 'Elite'}'s Workspace`);
+      
+      await setDoc(doc(firestore!, 'users', result.user.uid), {
+        uid: result.user.uid,
+        email: result.user.email,
+        name: result.user.displayName || name || 'Anonymous Builder',
+        userType: role === 'org' ? 'institution' : (role === 'student' ? 'student' : 'individual'),
+        role: role === 'teacher' ? 'mentor' : (role === 'org' ? 'admin' : 'student'),
+        workspaceId: workspaceId,
+        createdAt: serverTimestamp(),
+        reputation: 0,
+        onboarded: false
+      }, { merge: true });
 
-  const handleGithubLogin = () => {
-    setIsLoading(true);
-    setIsPendingDoc(true);
-    initiateGithubSignIn(auth);
+      toast({ title: "Social Node Linked", description: "Identity synchronized via social handshake." });
+      router.push("/onboarding");
+    } catch (error) {
+      toast({ variant: "destructive", title: "Handshake Failed", description: "Social identity signal lost." });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const roles = [
@@ -203,7 +215,7 @@ export default function RegisterPage() {
               </div>
 
               <Button type="submit" className="w-full h-20 rounded-[1.75rem] font-black text-xl shadow-2xl shadow-primary/30 hover:scale-[1.01] active:scale-95 transition-all" disabled={isLoading}>
-                {isLoading ? <Loader2 className="h-6 w-6 animate-spin" /> : "Initialize Identity Hub"}
+                {isLoading ? <Loader2 className="h-6 w-6 animate-spin" /> : "Authorize Entry"}
               </Button>
             </form>
 
@@ -218,7 +230,7 @@ export default function RegisterPage() {
               <Button 
                 variant="outline" 
                 className="h-16 rounded-[1.5rem] border-white/10 bg-white/[0.02] hover:bg-white/[0.05] font-black gap-4 transition-all"
-                onClick={handleGoogleLogin}
+                onClick={() => handleSocialHandshake('google')}
                 disabled={isLoading}
               >
                 <svg className="h-6 w-6" viewBox="0 0 24 24">
@@ -232,7 +244,7 @@ export default function RegisterPage() {
               <Button 
                 variant="outline" 
                 className="h-16 rounded-[1.5rem] border-white/10 bg-white/[0.02] hover:bg-white/[0.05] font-black gap-4 transition-all"
-                onClick={handleGithubLogin}
+                onClick={() => handleSocialHandshake('github')}
                 disabled={isLoading}
               >
                 <Github className="h-6 w-6" />

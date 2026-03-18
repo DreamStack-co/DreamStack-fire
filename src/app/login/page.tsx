@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -9,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Rocket, Mail, Lock, Loader2, Github } from "lucide-react";
 import { useAuth, useUser, useFirestore } from "@/firebase";
-import { initiateEmailSignIn, initiateGoogleSignIn, initiateGithubSignIn } from "@/firebase/non-blocking-login";
+import { signInWithEmailAndPassword, GoogleAuthProvider, GithubAuthProvider, signInWithPopup } from "firebase/auth";
 import { toast } from "@/hooks/use-toast";
 import { doc, getDoc } from "firebase/firestore";
 
@@ -18,48 +19,62 @@ export default function LoginPage() {
   const { user, isUserLoading } = useUser();
   const { firestore } = useFirestore();
   const router = useRouter();
+  
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
+  // Persistence Check: If already logged in, move to dashboard
   useEffect(() => {
-    const checkUserIdentity = async () => {
-      if (user && firestore) {
-        const userRef = doc(firestore, 'users', user.uid);
-        const userSnap = await getDoc(userRef);
-        
-        if (userSnap.exists()) {
-          router.push("/dashboard");
-        } else {
-          // New social user - redirect to registration/onboarding to pick role
-          router.push("/register");
-        }
-      }
-    };
     if (user && !isUserLoading) {
-      checkUserIdentity();
+      router.push("/dashboard");
     }
-  }, [user, isUserLoading, router, firestore]);
+  }, [user, isUserLoading, router]);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email || !password) return;
+    
     setIsLoading(true);
-    initiateEmailSignIn(auth, email, password);
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      toast({ title: "Access Authorized", description: "Identity node synchronized." });
+      router.push("/dashboard");
+    } catch (error: any) {
+      let message = "Could not authenticate session.";
+      if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password') {
+        message = "Invalid credentials. Identity match failed.";
+      } else if (error.code === 'auth/invalid-email') {
+        message = "Malformed email signal detected.";
+      }
+      toast({ variant: "destructive", title: "Authentication Failed", description: message });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  const handleGoogleLogin = () => {
+  const handleSocialLogin = async (providerName: 'google' | 'github') => {
     setIsLoading(true);
-    initiateGoogleSignIn(auth);
-  };
-
-  const handleGithubLogin = () => {
-    setIsLoading(true);
-    initiateGithubSignIn(auth);
+    try {
+      const provider = providerName === 'google' ? new GoogleAuthProvider() : new GithubAuthProvider();
+      const result = await signInWithPopup(auth, provider);
+      
+      // Check if user has an identity doc
+      const userDoc = await getDoc(doc(firestore!, 'users', result.user.uid));
+      if (!userDoc.exists()) {
+        router.push("/register"); // Redirect to establish role
+      } else {
+        router.push("/dashboard");
+      }
+    } catch (error) {
+      toast({ variant: "destructive", title: "Handshake Failed", description: "Social identity synchronization failed." });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   if (isUserLoading) {
-    return <div className="h-screen flex items-center justify-center bg-background"><Loader2 className="h-10 w-10 animate-spin text-primary" /></div>;
+    return <div className="h-screen flex items-center justify-center bg-[#020202]"><Loader2 className="h-12 w-12 animate-spin text-primary" /></div>;
   }
 
   return (
@@ -77,7 +92,7 @@ export default function LoginPage() {
           <h2 className="text-xl font-bold text-muted-foreground opacity-60">Initialize your session.</h2>
         </div>
 
-        <Card className="glass-card border-none rounded-[3rem] p-4 shadow-2xl">
+        <Card className="glass-card border-none rounded-[3.5rem] p-4 shadow-2xl">
           <CardHeader className="p-8 pb-4 text-center">
             <CardTitle className="text-3xl font-black">Welcome Back</CardTitle>
             <CardDescription className="font-bold opacity-60">Access your elite command hub.</CardDescription>
@@ -99,7 +114,10 @@ export default function LoginPage() {
                 </div>
               </div>
               <div className="space-y-2">
-                <Label className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground ml-2">Password</Label>
+                <div className="flex justify-between items-center ml-2">
+                  <Label className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">Password</Label>
+                  <Link href="/forgot-password" title="Recover Access" className="text-[9px] font-black uppercase text-primary hover:underline">Forgot Access Key?</Link>
+                </div>
                 <div className="relative">
                   <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground/40" />
                   <Input 
@@ -128,7 +146,7 @@ export default function LoginPage() {
               <Button 
                 variant="outline" 
                 className="h-14 rounded-2xl border-white/10 bg-white/[0.02] hover:bg-white/[0.05] font-black gap-3 transition-all"
-                onClick={handleGoogleLogin}
+                onClick={() => handleSocialLogin('google')}
                 disabled={isLoading}
               >
                 <svg className="h-5 w-5" viewBox="0 0 24 24">
@@ -142,7 +160,7 @@ export default function LoginPage() {
               <Button 
                 variant="outline" 
                 className="h-14 rounded-2xl border-white/10 bg-white/[0.02] hover:bg-white/[0.05] font-black gap-3 transition-all"
-                onClick={handleGithubLogin}
+                onClick={() => handleSocialLogin('github')}
                 disabled={isLoading}
               >
                 <Github className="h-5 w-5" />
