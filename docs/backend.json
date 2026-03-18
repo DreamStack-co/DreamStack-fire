@@ -13,6 +13,7 @@
         "userType": { "type": "string", "enum": ["individual", "student", "institution"] },
         "orgId": { "type": "string", "description": "Reference to an Institution ID, null if solo." },
         "reputation": { "type": "number" },
+        "onboarded": { "type": "boolean" },
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["uid", "email", "userType", "createdAt"]
@@ -32,6 +33,18 @@
         "discordId": { "type": "string" },
         "whatsappNumber": { "type": "string", "description": "E.164 formatted phone number for WhatsApp protocols." }
       }
+    },
+    "Integration": {
+      "title": "Integration",
+      "type": "object",
+      "description": "Configuration for a third-party service connection.",
+      "properties": {
+        "provider": { "type": "string", "enum": ["discord", "github", "whatsapp", "slack", "linkedin", "twitter"] },
+        "status": { "type": "string", "enum": ["connected", "disconnected", "error"] },
+        "config": { "type": "object", "description": "Provider-specific settings (e.g., webhookUrl, accessToken)" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["provider", "status", "updatedAt"]
     },
     "Institution": {
       "title": "Institution",
@@ -97,6 +110,7 @@
   },
   "firestore": {
     "/users/{userId}": { "schema": "User", "description": "Owner access only." },
+    "/users/{userId}/integrations/{integrationId}": { "schema": "Integration", "description": "User specific third-party integrations." },
     "/profiles/{userId}": { "schema": "Profile", "description": "Public read, owner write." },
     "/institutions/{institutionId}": { "schema": "Institution", "description": "Public read, members or owner write." },
     "/projects/{projectId}": { "schema": "Project", "description": "Member access based on projectMembers map." },
