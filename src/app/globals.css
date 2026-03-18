@@ -1,10 +1,11 @@
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    /* Primary Color: Elite Violet -> HSL(250, 76%, 55%) */
+    /* Primary Color: Dynamically Injected via Theme Engine */
     --background: 250 20% 4%;
     --foreground: 0 0% 98%;
     
@@ -31,8 +32,9 @@
     
     --border: 250 10% 15%;
     --input: 250 10% 15%;
-    --ring: 250 76% 55%;
+    --ring: var(--primary);
     
+    /* Structural Hardness Variable */
     --radius: 2rem;
   }
 }

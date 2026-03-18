@@ -1,7 +1,9 @@
+
 import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 import { FirebaseClientProvider } from '@/firebase/client-provider';
+import { ThemeRegistry } from '@/components/ThemeRegistry';
 
 export const metadata: Metadata = {
   title: 'DreamStack | AI-Powered Elite Venture Command',
@@ -22,6 +24,9 @@ export default function RootLayout({
       </head>
       <body className="font-body antialiased selection:bg-primary/20">
         <FirebaseClientProvider>
+          {/* Neural Theme Engine */}
+          <ThemeRegistry />
+          
           {children}
           <Toaster />
         </FirebaseClientProvider>
