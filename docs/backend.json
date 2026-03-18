@@ -10,6 +10,7 @@
         "email": { "type": "string", "format": "email" },
         "name": { "type": "string" },
         "role": { "type": "string", "description": "e.g., 'student', 'mentor', 'admin'" },
+        "isAdmin": { "type": "boolean", "description": "Global administrative access flag." },
         "userType": { "type": "string", "enum": ["individual", "student", "institution"] },
         "orgId": { "type": "string", "description": "Reference to an Institution ID, null if solo." },
         "workspaceId": { "type": "string", "description": "The active workspace node ID." },
@@ -18,6 +19,19 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["uid", "email", "userType", "createdAt"]
+    },
+    "SystemConfig": {
+      "title": "SystemConfig",
+      "type": "object",
+      "description": "Global platform state and feature flags.",
+      "properties": {
+        "globalMaintenance": { "type": "boolean" },
+        "enabledGlobalModules": { 
+          "type": "array", 
+          "items": { "type": "string" } 
+        },
+        "maxProjectsPerUser": { "type": "number" }
+      }
     },
     "Workspace": {
       "title": "Workspace",
@@ -76,33 +90,6 @@
         "whatsappNumber": { "type": "string" },
         "avatarUrl": { "type": "string" }
       }
-    },
-    "Project": {
-      "title": "Project",
-      "type": "object",
-      "description": "A venture being built on the platform.",
-      "properties": {
-        "title": { "type": "string" },
-        "description": { "type": "string" },
-        "workspaceId": { "type": "string" },
-        "status": { "type": "string", "enum": ["Idea", "InProgress", "Completed"] },
-        "creatorId": { "type": "string" },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "projectMembers": { "type": "object" },
-        "discordWebhook": { "type": "string" },
-        "progressPercentage": { "type": "number" }
-      },
-      "required": ["title", "workspaceId", "creatorId"]
-    },
-    "Note": {
-      "title": "Note",
-      "type": "object",
-      "description": "A mission-critical scratchpad note.",
-      "properties": {
-        "userId": { "type": "string" },
-        "content": { "type": "string" },
-        "updatedAt": { "type": "string", "format": "date-time" }
-      }
     }
   },
   "auth": {
@@ -110,9 +97,8 @@
   },
   "firestore": {
     "/users/{userId}": { "schema": "User", "description": "Owner access only." },
+    "/system/config": { "schema": "SystemConfig", "description": "Admin access only." },
     "/workspaces/{workspaceId}": { "schema": "Workspace", "description": "Member or owner access." },
-    "/profiles/{userId}": { "schema": "Profile", "description": "Public read, owner write." },
-    "/projects/{projectId}": { "schema": "Project", "description": "Workspace member access." },
-    "/notes/{userId}": { "schema": "Note", "description": "Owner access scratchpad." }
+    "/profiles/{userId}": { "schema": "Profile", "description": "Public read, owner write." }
   }
 }

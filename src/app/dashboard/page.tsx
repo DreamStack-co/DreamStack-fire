@@ -9,10 +9,10 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { 
   Rocket, Sparkles, BookOpen, LayoutDashboard, 
-  ChevronRight, Trophy, Plus, Bell, Settings, Star, TrendingUp, Zap,
-  History, BrainCircuit, Activity, GraduationCap, School, ShieldCheck,
-  Search, BarChart3, PenTool, Command, Cpu, Globe, Share2, Settings2, Box,
-  ArrowUp, ArrowDown, GripVertical, Loader2, StickyNote, Send, Copy, RefreshCw
+  ChevronRight, Plus, Bell, Star, Zap,
+  History, BrainCircuit, Activity, ShieldCheck,
+  Search, Command, Box, Settings2, Loader2, StickyNote,
+  UserCheck
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Progress } from "@/components/ui/progress";
@@ -81,7 +81,7 @@ export default function Dashboard() {
 
   if (isUserLoading || !userData) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
+      <div className="min-h-screen flex items-center justify-center bg-[#020202]">
         <div className="relative">
            <div className="absolute -inset-8 bg-primary/20 blur-[60px] rounded-full animate-pulse" />
            <Sparkles className="h-16 w-16 text-primary animate-spin relative z-10" />
@@ -179,18 +179,23 @@ export default function Dashboard() {
         </div>
         <Card className="glass-card border-none rounded-[3.5rem] p-12 overflow-hidden relative group">
           <div className="absolute top-0 right-0 p-12 opacity-5 group-hover:opacity-10 transition-opacity">
-            <Share2 className="h-40 w-40" />
+            <Activity className="h-40 w-40" />
           </div>
           <div className="flex flex-col md:flex-row justify-between items-center gap-12 relative z-10">
             <div className="space-y-6 flex-1">
               <h4 className="text-3xl font-black text-white/95">Autonomous Node Network</h4>
               <p className="text-lg font-bold text-muted-foreground opacity-60 leading-relaxed max-w-md">Your venture signals are currently transmitting via 3 active neural nodes.</p>
-              <Button asChild className="h-14 px-10 rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl">
-                <Link href="/automations">Manage Automations</Link>
-              </Button>
+              <div className="flex gap-4">
+                <Button asChild className="h-14 px-10 rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl">
+                  <Link href="/automations">Manage Automations</Link>
+                </Button>
+                <Button asChild variant="outline" className="h-14 px-10 rounded-2xl font-black text-xs uppercase tracking-widest border-white/10">
+                  <Link href="/integrations">Integration Hub</Link>
+                </Button>
+              </div>
             </div>
             <div className="grid grid-cols-2 gap-6 w-full md:w-auto">
-              {['Discord', 'WhatsApp', 'Social Forge', 'Slack'].map((node) => (
+              {['Discord', 'WhatsApp', 'GitHub', 'Slack'].map((node) => (
                 <div key={node} className="flex items-center gap-4 p-6 rounded-2xl bg-white/[0.03] border border-white/5">
                   <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
                   <span className="font-black text-[10px] uppercase tracking-widest text-white/80">{node}</span>
@@ -224,7 +229,7 @@ export default function Dashboard() {
     'reputation': (config) => (
       <Card key="reputation" className={`glass-card rounded-[3rem] p-12 border-none relative overflow-hidden group flex flex-col justify-center ${config.size === 'lg' ? 'col-span-12' : config.size === 'md' ? 'col-span-8' : 'col-span-4'}`}>
         <div className="absolute top-0 right-0 p-12 opacity-5">
-           <Trophy className="h-32 w-32" />
+           <Star className="h-32 w-32" />
         </div>
         <div className="space-y-6 relative z-10">
           <div className="flex items-center gap-5 text-primary">
@@ -302,6 +307,12 @@ export default function Dashboard() {
             <LayoutDashboard className="h-6 w-6" /> Hub
           </Link>
           
+          {userData?.isAdmin && (
+            <Link href="/admin" className="flex items-center gap-6 px-8 py-5 text-primary hover:bg-primary/5 rounded-[2rem] font-black transition-all border border-primary/20 animate-pulse">
+              <ShieldCheck className="h-6 w-6" /> Overlord
+            </Link>
+          )}
+
           {SYSTEM_MODULES.filter(m => m.category === 'core' && isModuleEnabled(m.id)).map((module) => (
             <Link 
               key={module.id} 
@@ -375,7 +386,7 @@ export default function Dashboard() {
                    </Badge>
                 </div>
                 <Button asChild variant="ghost" size="sm" className="rounded-full font-black text-[10px] uppercase tracking-[0.3em] hover:bg-primary/10 text-primary">
-                   <Link href="/settings/workspace"><Settings className="h-4 w-4 mr-3" /> Dashboard Builder</Link>
+                   <Link href="/settings/workspace"><Settings2 className="h-4 w-4 mr-3" /> Dashboard Builder</Link>
                 </Button>
               </div>
             </div>
@@ -393,7 +404,7 @@ export default function Dashboard() {
         </ScrollArea>
       </main>
 
-      {/* REPUTATION PULSE: RIGHT PANEL (Optional, keeping for layout consistency) */}
+      {/* REPUTATION PULSE: RIGHT PANEL */}
       <aside className="command-panel-right">
         <div className="p-14 border-b border-white/[0.05] bg-white/[0.02]">
           <h3 className="font-black text-[12px] uppercase tracking-[0.6em] text-muted-foreground flex items-center gap-4">
@@ -402,15 +413,19 @@ export default function Dashboard() {
         </div>
         <ScrollArea className="flex-1 p-14">
           <div className="space-y-24">
-            <Card className="p-10 rounded-[3rem] bg-primary/5 border border-primary/10 space-y-6">
-               <h5 className="font-black text-xs uppercase tracking-widest text-primary">Workspace Management</h5>
-               <p className="text-sm font-bold text-muted-foreground leading-relaxed opacity-70">
-                 Environment "{workspace?.name || 'Default'}" protocol is active. Customize widgets and sections in builder.
-               </p>
-               <Button asChild variant="ghost" className="w-full text-primary font-black text-[10px] uppercase tracking-widest hover:bg-primary/10">
-                 <Link href="/settings/workspace">Architect Forge OS</Link>
-               </Button>
-            </Card>
+            {userData?.isAdmin && (
+              <Card className="p-10 rounded-[3rem] bg-primary/10 border border-primary/30 space-y-6 animate-in zoom-in-95">
+                 <h5 className="font-black text-xs uppercase tracking-widest text-primary flex items-center gap-3">
+                   <ShieldCheck className="h-4 w-4" /> Operator Oversight
+                 </h5>
+                 <p className="text-sm font-bold text-muted-foreground leading-relaxed opacity-70">
+                   System-wide administrative protocol is active. You have oversight over 1,240 builder nodes.
+                 </p>
+                 <Button asChild variant="default" className="w-full text-white font-black text-[10px] uppercase tracking-widest bg-primary shadow-xl">
+                   <Link href="/admin">Enter Overlord Hub</Link>
+                 </Button>
+              </Card>
+            )}
             
             <div className="space-y-12">
                <h4 className="text-[10px] font-black uppercase tracking-[0.5em] text-muted-foreground ml-2">System Resources</h4>
@@ -427,29 +442,5 @@ export default function Dashboard() {
         </ScrollArea>
       </aside>
     </div>
-  );
-}
-
-function Trophy(props: any) {
-  return (
-    <svg
-      {...props}
-      xmlns="http://www.w3.org/2000/svg"
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
-      <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
-      <path d="M4 22h16" />
-      <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
-      <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
-      <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
-    </svg>
   );
 }

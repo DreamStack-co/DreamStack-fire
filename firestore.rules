@@ -13,74 +13,48 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    function isExistingOwner(userId) {
-      return resource != null && isOwner(userId);
-    }
-
-    function isProjectMember(data) {
-      return isSignedIn() && data.projectMembers[request.auth.uid] != null;
-    }
-
-    function isProjectAdmin(data) {
-      return isSignedIn() && (data.projectMembers[request.auth.uid] == 'admin' || data.projectMembers[request.auth.uid] == 'owner');
-    }
-
-    function isInstitutionMember(institutionData) {
-      return isSignedIn() && (request.auth.uid in institutionData.members);
+    function isAdmin() {
+      return isSignedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true;
     }
 
     // --- COLLECTION RULES ---
 
     match /users/{userId} {
-      allow get: if isOwner(userId);
-      allow list: if false;
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin();
       allow create: if isOwner(userId);
-      allow update: if isExistingOwner(userId);
-      allow delete: if isExistingOwner(userId);
+      allow update: if isOwner(userId) || isAdmin();
+      allow delete: if isAdmin();
     }
 
-    match /users/{userId}/integrations/{integrationId} {
-      allow read, write: if isOwner(userId);
-    }
-
-    match /users/{userId}/automations/{automationId} {
-      allow read, write: if isOwner(userId);
+    match /system/config {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
     }
 
     match /profiles/{userId} {
       allow get: if isSignedIn();
       allow list: if isSignedIn();
       allow create: if isOwner(userId);
-      allow update: if isExistingOwner(userId);
-      allow delete: if isExistingOwner(userId);
+      allow update: if isOwner(userId) || isAdmin();
+      allow delete: if isAdmin();
     }
 
-    match /institutions/{institutionId} {
-      allow get: if isSignedIn();
-      allow list: if isSignedIn();
-      allow create: if isSignedIn(); // Owner logic handled by initial members array
-      allow update: if isInstitutionMember(resource.data);
-      allow delete: if isInstitutionMember(resource.data); // Should ideally check for admin role in members
+    match /workspaces/{workspaceId} {
+      allow read: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow write: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
     }
 
     match /projects/{projectId} {
-      allow get, list: if isSignedIn();
-      allow create: if isSignedIn() && request.resource.data.projectMembers[request.auth.uid] == 'owner';
-      allow update: if isProjectAdmin(resource.data);
-      allow delete: if resource != null && resource.data.projectMembers[request.auth.uid] == 'owner';
+      allow read: if isSignedIn();
+      allow create: if isSignedIn();
+      allow update: if isSignedIn() || isAdmin();
+      allow delete: if isAdmin();
     }
-
-    match /projects/{projectId}/tasks/{taskId} {
-      allow get, list: if isProjectMember(resource.data);
-      allow create: if isProjectMember(request.resource.data);
-      allow update: if resource != null && isProjectMember(resource.data);
-      allow delete: if resource != null && isProjectAdmin(resource.data);
-    }
-
-    match /projects/{projectId}/messages/{messageId} {
-      allow get, list: if isProjectMember(resource.data);
-      allow create: if isProjectMember(request.resource.data) && request.resource.data.senderId == request.auth.uid;
-      allow update, delete: if false;
+    
+    // Default fallback
+    match /{document=**} {
+      allow read, write: if isAdmin();
     }
   }
 }
