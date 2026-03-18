@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from 'next/link';
@@ -79,6 +80,9 @@ export default function Dashboard() {
           </Link>
           <Link href="/learn" className="flex items-center gap-6 px-8 py-5 text-muted-foreground hover:bg-white/[0.04] hover:text-white rounded-[2rem] font-bold transition-all group">
             <BrainCircuit className="h-6 w-6 group-hover:text-primary transition-colors" /> Academy
+          </Link>
+          <Link href="/automations" className="flex items-center gap-6 px-8 py-5 text-muted-foreground hover:bg-white/[0.04] hover:text-white rounded-[2rem] font-bold transition-all group">
+            <Zap className="h-6 w-6 group-hover:text-yellow-400 transition-colors" /> Automate
           </Link>
           <Link href="/projects" className="flex items-center gap-6 px-8 py-5 text-muted-foreground hover:bg-white/[0.04] hover:text-white rounded-[2rem] font-bold transition-all group">
             <Search className="h-6 w-6 group-hover:text-accent transition-colors" /> Discovery

@@ -46,6 +46,31 @@
       },
       "required": ["provider", "status", "updatedAt"]
     },
+    "Automation": {
+      "title": "Automation",
+      "type": "object",
+      "description": "A Trigger-Action workflow for mission scaling.",
+      "properties": {
+        "name": { "type": "string" },
+        "trigger": { 
+          "type": "object",
+          "properties": {
+            "type": { "type": "string", "enum": ["task_completed", "project_launched", "skill_verified"] },
+            "config": { "type": "object" }
+          }
+        },
+        "action": {
+          "type": "object",
+          "properties": {
+            "type": { "type": "string", "enum": ["discord_notify", "whatsapp_signal", "social_broadcast"] },
+            "config": { "type": "object" }
+          }
+        },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "trigger", "action", "isActive"]
+    },
     "Institution": {
       "title": "Institution",
       "type": "object",
@@ -111,6 +136,7 @@
   "firestore": {
     "/users/{userId}": { "schema": "User", "description": "Owner access only." },
     "/users/{userId}/integrations/{integrationId}": { "schema": "Integration", "description": "User specific third-party integrations." },
+    "/users/{userId}/automations/{automationId}": { "schema": "Automation", "description": "User specific workflows." },
     "/profiles/{userId}": { "schema": "Profile", "description": "Public read, owner write." },
     "/institutions/{institutionId}": { "schema": "Institution", "description": "Public read, members or owner write." },
     "/projects/{projectId}": { "schema": "Project", "description": "Member access based on projectMembers map." },
