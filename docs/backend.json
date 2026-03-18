@@ -85,6 +85,30 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       }
     },
+    "Automation": {
+      "title": "Automation",
+      "type": "object",
+      "description": "Trigger-Action workflow node.",
+      "properties": {
+        "name": { "type": "string" },
+        "trigger": {
+          "type": "object",
+          "properties": {
+            "type": { "type": "string", "enum": ["task_completed", "project_launched", "skill_verified"] },
+            "config": { "type": "object" }
+          }
+        },
+        "action": {
+          "type": "object",
+          "properties": {
+            "type": { "type": "string", "enum": ["discord_notify", "whatsapp_signal", "social_broadcast"] },
+            "config": { "type": "object" }
+          }
+        },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
     "Feature": {
       "title": "Feature",
       "type": "object",
@@ -107,6 +131,7 @@
     "/workspaces/{workspaceId}": { "schema": "Workspace", "description": "Owner access." },
     "/workspaces/{workspaceId}/dashboards/{dashboardId}": { "schema": "Dashboard", "description": "Owner access." },
     "/users/{userId}/integrations/{id}": { "schema": "Integration", "description": "Secure owner-only node." },
+    "/users/{userId}/automations/{id}": { "schema": "Automation", "description": "Private Trigger-Action ledger." },
     "/system/features/{featureId}": { "schema": "Feature", "description": "Global registry." }
   }
 }

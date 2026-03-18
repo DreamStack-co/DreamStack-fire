@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { 
@@ -23,7 +23,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 export default function AutomationHub() {
   const { firestore } = useFirestore();
   const { user } = useUser();
-  const [isCreating, setIsUpdating] = useState(false);
+  const [isCreating, setIsCreating] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   // Form State
@@ -39,7 +39,7 @@ export default function AutomationHub() {
 
   const handleCreate = async () => {
     if (!firestore || !user || !newName) return;
-    setIsUpdating(true);
+    setIsCreating(true);
     try {
       await createAutomation(firestore, user.uid, {
         name: newName,
@@ -53,7 +53,7 @@ export default function AutomationHub() {
     } catch (e) {
       toast({ variant: "destructive", title: "Minting Failed", description: "Could not authorize automation creation." });
     } finally {
-      setIsUpdating(false);
+      setIsCreating(false);
     }
   };
 
@@ -167,7 +167,6 @@ export default function AutomationHub() {
       </header>
 
       <main className="max-w-7xl mx-auto py-20 px-8 space-y-24">
-        {/* DASHBOARD HERO */}
         <section className="relative p-16 rounded-[4rem] bg-white/[0.01] border border-white/[0.05] overflow-hidden group">
            <div className="absolute top-0 right-0 p-16 opacity-5 group-hover:opacity-10 transition-opacity pointer-events-none">
               <BrainCircuit className="h-64 w-64" />
@@ -183,7 +182,6 @@ export default function AutomationHub() {
            </div>
         </section>
 
-        {/* WORKFLOW GRID */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
           {isLoading ? (
             <div className="col-span-full py-48 text-center glass-card rounded-[4rem] border-dashed">
@@ -198,8 +196,8 @@ export default function AutomationHub() {
                 <Card key={flow.id} className={`glass-card border-none rounded-[3.5rem] p-10 flex flex-col justify-between group transition-all duration-700 ${!flow.isActive ? 'opacity-40 grayscale' : 'hover:bg-white/[0.05]'}`}>
                   <div className="space-y-10">
                     <div className="flex justify-between items-start">
-                       <div className="h-14 w-14 rounded-2xl bg-primary/10 flex items-center justify-center text-primary shadow-xl">
-                          <Zap className="h-6 w-6 fill-primary" />
+                       <div className={`h-14 w-14 rounded-2xl ${flow.isActive ? 'bg-primary/10 text-primary' : 'bg-white/5 text-muted-foreground'} flex items-center justify-center shadow-xl`}>
+                          <Zap className="h-6 w-6 fill-current" />
                        </div>
                        <Switch 
                          checked={flow.isActive} 
@@ -228,15 +226,17 @@ export default function AutomationHub() {
                        </div>
                        <div className="flex-1 text-right">
                           <p className="text-[10px] font-black uppercase tracking-widest text-white/80">Synchronized</p>
-                          <p className="text-[8px] font-bold text-muted-foreground opacity-40">Every 5 mins</p>
+                          <p className="text-[8px] font-bold text-muted-foreground opacity-40">Live Sync</p>
                        </div>
                     </div>
                   </div>
 
                   <div className="mt-12 flex items-center justify-between pt-8 border-t border-white/5">
                      <div className="flex items-center gap-3">
-                        <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_10px_rgba(16,185,129,0.5)]" />
-                        <span className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">Flow Active</span>
+                        <div className={`h-2 w-2 rounded-full ${flow.isActive ? 'bg-emerald-500 animate-pulse shadow-[0_0_10px_rgba(16,185,129,0.5)]' : 'bg-red-500'}`} />
+                        <span className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">
+                          {flow.isActive ? 'Flow Active' : 'Node Offline'}
+                        </span>
                      </div>
                      <Button 
                        variant="ghost" 
@@ -262,7 +262,6 @@ export default function AutomationHub() {
           )}
         </div>
 
-        {/* SYSTEM AUDIT PANEL */}
         <section className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
            <Card className="border-none bg-primary text-primary-foreground p-16 rounded-[4rem] shadow-2xl overflow-hidden relative group">
               <div className="absolute top-0 right-0 p-16 opacity-10 group-hover:scale-110 transition-transform duration-700">

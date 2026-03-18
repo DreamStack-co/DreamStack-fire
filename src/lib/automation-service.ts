@@ -6,7 +6,9 @@
  * Manages the Trigger-Action ledger and execution signals.
  */
 
-import { Firestore, collection, doc, setDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
+import { Firestore, collection, doc, setDoc, deleteDoc, serverTimestamp, updateDoc } from 'firebase/firestore';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 export type TriggerType = 'task_completed' | 'project_launched' | 'skill_verified';
 export type ActionType = 'discord_notify' | 'whatsapp_signal' | 'social_broadcast';
@@ -42,13 +44,15 @@ export async function createAutomation(db: Firestore, userId: string, workflow: 
     createdAt: serverTimestamp()
   };
 
-  try {
-    await setDoc(newDocRef, payload);
-    return { success: true, id: newDocRef.id };
-  } catch (error) {
-    console.error("[Automation Engine] Failed to mint workflow:", error);
-    throw error;
-  }
+  return setDoc(newDocRef, payload)
+    .catch(async (error) => {
+      errorEmitter.emit('permission-error', new FirestorePermissionError({
+        path: newDocRef.path,
+        operation: 'create',
+        requestResourceData: payload,
+      }));
+      throw error;
+    });
 }
 
 /**
@@ -56,13 +60,15 @@ export async function createAutomation(db: Firestore, userId: string, workflow: 
  */
 export async function toggleAutomation(db: Firestore, userId: string, automationId: string, status: boolean) {
   const automationRef = doc(db, 'users', userId, 'automations', automationId);
-  try {
-    await setDoc(automationRef, { isActive: status }, { merge: true });
-    return { success: true };
-  } catch (error) {
-    console.error("[Automation Engine] Status toggle failed:", error);
-    throw error;
-  }
+  return updateDoc(automationRef, { isActive: status })
+    .catch(async (error) => {
+      errorEmitter.emit('permission-error', new FirestorePermissionError({
+        path: automationRef.path,
+        operation: 'update',
+        requestResourceData: { isActive: status },
+      }));
+      throw error;
+    });
 }
 
 /**
@@ -70,11 +76,12 @@ export async function toggleAutomation(db: Firestore, userId: string, automation
  */
 export async function deleteAutomation(db: Firestore, userId: string, automationId: string) {
   const automationRef = doc(db, 'users', userId, 'automations', automationId);
-  try {
-    await deleteDoc(automationRef);
-    return { success: true };
-  } catch (error) {
-    console.error("[Automation Engine] Termination failed:", error);
-    throw error;
-  }
+  return deleteDoc(automationRef)
+    .catch(async (error) => {
+      errorEmitter.emit('permission-error', new FirestorePermissionError({
+        path: automationRef.path,
+        operation: 'delete',
+      }));
+      throw error;
+    });
 }
