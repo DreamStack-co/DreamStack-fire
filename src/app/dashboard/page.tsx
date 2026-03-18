@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from 'next/link';
@@ -121,10 +120,11 @@ export default function Dashboard() {
 
           {/* NEURAL SEARCH BAR */}
           <div className="hidden md:flex flex-1 max-w-md mx-12 relative group">
-            <Search className="absolute left-5 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground/40 group-focus-within:text-primary transition-colors duration-300" />
+            <div className="absolute -inset-1.5 bg-primary/20 blur-xl opacity-0 group-focus-within:opacity-100 transition-opacity duration-500 rounded-[1.5rem]" />
+            <Search className="absolute left-5 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground/40 group-focus-within:text-primary transition-colors duration-300 relative z-10" />
             <Input 
               placeholder="Search missions, assets, or nodes..." 
-              className="h-14 pl-14 rounded-[1.5rem] bg-white/[0.03] border-white/[0.08] focus-visible:ring-primary/20 font-bold placeholder:text-muted-foreground/30 shadow-inner"
+              className="h-14 pl-14 rounded-[1.5rem] bg-white/[0.03] border-white/[0.08] focus-visible:ring-primary/20 font-bold placeholder:text-muted-foreground/30 shadow-inner relative z-10"
             />
           </div>
 

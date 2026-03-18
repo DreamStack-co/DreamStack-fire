@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect, useRef } from 'react';
@@ -370,6 +369,13 @@ export default function Workspace() {
                             onClick={() => handleCopy(msg.content)}
                           >
                             <Copy className="h-4 w-4" />
+                          </Button>
+                          <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="h-10 w-10 rounded-full bg-black/60 border border-white/10 hover:bg-white/10 hover:scale-110"
+                          >
+                            <RefreshCw className="h-4 w-4" />
                           </Button>
                         </div>
                       </div>
